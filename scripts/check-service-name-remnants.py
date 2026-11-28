@@ -57,6 +57,12 @@ def legacy_aliases() -> tuple[str, ...]:
         "pf" + "-rate",
         "pf" + "rates",
         "pf" + "rate",
+        "pf" + "common",
+        "pf" + "-common",
+        "pf" + "_common",
+        "pf" + "gatewayproxy",
+        "pf" + "-gateway-proxy",
+        "pf" + "_gateway_proxy",
     )
 
 
