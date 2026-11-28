@@ -101,3 +101,30 @@ Gateway/OpenAPI backend address from the old URL to that exact value.
 - Old service accounts and WIF bindings remain until the rollback window closes.
 - Postman keeps the existing `PF_GATEWAY_API_KEY_*` secret names unless a separate secret
   migration is approved.
+
+## Implementation checkpoint — 2026-11-28
+
+Completed:
+
+- Created the new runtime, builder, deployer and API Gateway backend-auth service accounts.
+- Added the new repository to WIF and updated the provider condition.
+- Deployed Cloud Run service `pf-svc` at:
+  `https://pf-svc-yqd4p7fzaa-uc.a.run.app`.
+- Verified the backend-auth identity can call `/health` directly from the authorized
+  GitHub Actions workflow.
+- Updated the OpenAPI backend addresses and created API Gateway configs
+  `full-proxy-pf-svc-20261128`, `full-proxy-pf-svc-20261128b`, and
+  `full-proxy-pf-svc-20261128c` while diagnosing the auth path.
+
+Blocked/corrective action:
+
+- Public API Gateway requests through the new config returned `403` with
+  `www-authenticate: Bearer error="insufficient_scope"`.
+- The gateway was rolled back to `full-proxy-headers-20261122`.
+- Production health validation after rollback passed:
+  `/reference/health` = 200 and `/income/health` = 200.
+- The old Cloud Run service and old public backend remain the active rollback path.
+
+The cutover must not resume until the API Gateway-to-Cloud Run backend-auth chain is
+validated end to end. The new `pf-svc` service remains deployed but receives no public
+API Gateway traffic.

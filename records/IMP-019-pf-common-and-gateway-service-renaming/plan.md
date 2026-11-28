@@ -1,7 +1,7 @@
 # Plan: complete shared and gateway service-name normalization
 
 Date: 2026-11-28
-Status: planned — infrastructure execution not started
+Status: in progress — pf-svc deployed; API Gateway cutover blocked by backend-auth 403
 Level: L  
 Approved: owner authorized preparation of the complete infrastructure plan on 2026-11-28.
 
