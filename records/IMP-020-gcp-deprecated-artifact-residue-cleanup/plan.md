@@ -53,7 +53,30 @@ Only for individually approved candidates:
       integration path.
 - [ ] Save sanitized post-change evidence.
 
-## 5. Documentation and registry cleanup
+## 5. API-key consolidation sequence
+
+This sequence is the required order for the four API-key secret candidates. It is
+separate from the generic cleanup checklist so that a future implementation cannot
+accidentally delete a secret before removing its runtime reference and validating the
+consumer contract.
+
+1. [ ] Confirm API Gateway is the only production API-key validation boundary, including
+       gateway configuration, Cloud Run IAM, Sheets, Postman, and direct-service policy.
+2. [ ] Remove `PF_SVC_INCOME_API_KEY` and `PF_SVC_REFERENCE_API_KEY` from the active
+       Cloud Run templates through a normal reviewed deployment; do not replace them with
+       unrelated Secret Manager bindings.
+3. [ ] Remove only IAM bindings proven unnecessary, beginning with deleted legacy
+       principals and then current principals after rollback review.
+4. [ ] Observe and validate API Gateway, `pf-svc-reference`, `pf-svc-income`, Sheets, and
+       Postman using the canonical `PF_SVC_API_KEY` contract where applicable.
+5. [ ] Delete `PF_INCOME_API_KEY`, `PF_REFERENCE_API_KEY`, `PF_SVC_INCOME_API_KEY`, and
+       `PF_SVC_REFERENCE_API_KEY` individually, only after per-secret approval and the
+       validation window pass.
+6. [ ] Retain `PF_SVC_API_KEY` for consumers that explicitly require the canonical
+       client/gateway contract; do not delete or repurpose it as a backend compatibility
+       secret without a separate contract decision.
+
+## 6. Documentation and registry cleanup
 
 - [ ] Update current workflow comments and operational documentation so they do not
       instruct operators to recreate obsolete secret names.
