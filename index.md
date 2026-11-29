@@ -42,6 +42,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-017` | `gateway-api-key-ownership` | Issue pending intake | [artifact](records/IMP-017-gateway-api-key-ownership/recommendation.md) |
 | `IMP-018` | `active-service-name-normalization` | Issue pending intake | [artifact](records/IMP-018-active-service-name-normalization/recommendation.md) |
 | `IMP-019` | `pf-common-and-gateway-service-renaming` | Issue pending intake | [artifact](records/IMP-019-pf-common-and-gateway-service-renaming/recommendation.md) |
+| `IMP-020` | `gcp-deprecated-artifact-residue-cleanup` | Issue pending intake | [artifact](records/IMP-020-gcp-deprecated-artifact-residue-cleanup/recommendation.md) |
 
 ## Source-of-truth rules
 

@@ -1,0 +1,93 @@
+# Plan: GCP deprecated artifact and secret residue cleanup
+
+Date: 2026-11-29  
+Status: proposed  
+Level: L  
+Approved: preparation of this plan was requested by the owner; destructive cleanup remains separately gated.
+
+## 1. Baseline and ownership
+
+- [x] Record the project and read-only inventory scope.
+- [x] Inventory Cloud Run services, revisions, jobs, Artifact Registry repositories,
+      API Gateway resources, service accounts, Secret Manager names, and Cloud SQL.
+- [x] Capture active Cloud Run Secret Manager references without values.
+- [x] Classify historical repository/improvement references separately from live GCP
+      resources.
+- [ ] Assign an owner and expected retention period to each candidate secret.
+
+## 2. Consumer reconciliation
+
+For each candidate secret:
+
+- [ ] Search all active deployment workflows and reusable workflow inputs.
+- [ ] Search service configuration, scripts, scheduled triggers, and rollback manifests.
+- [ ] Inspect current and rollback Cloud Run revisions for secret references.
+- [ ] Check API Gateway, Apps Script/Sheets, Postman, and approved external integration
+      contracts where applicable.
+- [ ] Review IAM bindings and service-account access.
+- [ ] Review Secret Manager data-access logs after confirming audit-log coverage and
+      retention.
+- [ ] Record a sanitized per-secret disposition: active, compatibility, historical, or
+      unreferenced.
+
+## 3. Safe cleanup gate
+
+No deletion may proceed until:
+
+- [ ] Every candidate has an explicit owner decision.
+- [ ] No active or approved rollback consumer remains.
+- [ ] A rollback procedure exists without placing secret values in Git.
+- [ ] The maintenance window and validation checks are defined.
+- [ ] The owner explicitly approves the destructive command for each resource.
+
+## 4. Execute approved cleanup
+
+Only for individually approved candidates:
+
+- [ ] Save sanitized pre-change metadata and IAM evidence.
+- [ ] Remove obsolete IAM access or apply the approved quarantine step first, where
+      supported by policy.
+- [ ] Delete the secret only after the quarantine/observation gate passes.
+- [ ] Confirm the resource is absent and no active service template changed unexpectedly.
+- [ ] Validate gateway health, reference health, income health, and the affected export or
+      integration path.
+- [ ] Save sanitized post-change evidence.
+
+## 5. Documentation and registry cleanup
+
+- [ ] Update current workflow comments and operational documentation so they do not
+      instruct operators to recreate obsolete secret names.
+- [ ] Preserve old names in historical records when they describe past state.
+- [ ] Add explicit historical annotations where a retained old name could be mistaken for
+      an active resource.
+- [ ] Review Artifact Registry lifecycle policies for untagged or unreferenced images.
+- [ ] Review old Cloud Run revisions after the approved rollback window; do not delete
+      revisions solely because they are not latest.
+
+## Validation gates
+
+- [ ] Static search finds no obsolete secret name in current executable deployment paths.
+- [ ] Current Cloud Run services still reference only approved current secret names.
+- [ ] Public API Gateway `/reference/health` and `/income/health` pass.
+- [ ] Representative authenticated reference and income requests pass without exposing
+      credentials or production payloads.
+- [ ] Export/Sheets integration validation passes if its candidate secret is affected.
+- [ ] No old-name Cloud Run service, registry repository, service account, or gateway is
+      present in the final active-resource inventory.
+- [ ] The final record contains sanitized evidence and per-resource disposition.
+
+## Rollback
+
+If validation fails, stop further cleanup and restore the last approved IAM binding or
+secret from the authorized recovery process. Do not rewrite history, commit secret values,
+or delete historical evidence.
+
+## Delivery order
+
+1. Consumer and logging reconciliation.
+2. Per-secret owner decisions.
+3. Approved quarantine and observation.
+4. Individually approved deletion.
+5. Runtime and integration validation.
+6. Documentation and lifecycle-policy cleanup.
+7. Final sanitized inventory and closure decision.
