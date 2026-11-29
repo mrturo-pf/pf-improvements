@@ -1,7 +1,7 @@
 # Plan: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: Secret Manager cleanup completed; Artifact Registry and Cloud Run lifecycle review deferred
+Status: cleanup completed; consumer smoke tests and audit-log review deferred
 Level: L  
 Approved: preparation of this plan was requested by the owner; destructive cleanup remains separately gated.
 
@@ -42,7 +42,8 @@ No deletion may proceed until:
       Secret Manager candidates; the active replacement names remain in service.
 - [x] A rollback procedure exists without placing secret values in Git.
 - [x] The maintenance window and validation checks are defined.
-- [x] The owner explicitly approves the destructive command for each API-key resource.
+- [x] The owner explicitly approves the destructive command for all seven Secret Manager
+      resources and the retired Artifact Registry/revision cleanup.
 
 ## 4. Execute approved cleanup
 
@@ -53,7 +54,7 @@ Only for individually approved candidates:
       supported by policy.
 - [x] Delete all seven legacy Secret Manager secrets only after the quarantine/observation
       gate passed.
-- [x] Confirm the four resources are absent and no active service template changed
+- [x] Confirm all seven resources are absent and no active service template changed
       unexpectedly.
 - [x] Validate gateway health, reference health, income health, and the affected export
       or integration path. Gateway/reference/income health passed; export integration
@@ -124,3 +125,4 @@ or delete historical evidence.
 5. Runtime and integration validation.
 6. Documentation and lifecycle-policy cleanup.
 7. Final sanitized inventory and closure decision.
+8. Continue consumer smoke coverage and audit-log review through IMP-021/operational follow-up.
