@@ -90,9 +90,9 @@ consumer contract.
 - [x] Preserve old names in historical records when they describe past state.
 - [x] Add explicit historical annotations where a retained old name could be mistaken for
       an active resource.
-- [ ] Review Artifact Registry lifecycle policies for untagged or unreferenced images;
-      deferred to the infrastructure lifecycle follow-up. Retired gateway packages were
-      separately verified and deleted.
+- [x] Apply and document cleanup policies for `pf-svc-reference` and `pf-svc-income`;
+      `cloud-run-source-deploy` remains deferred for separate package ownership review.
+      Retired gateway packages were separately verified and deleted.
 - [ ] Review old Cloud Run revisions after the approved rollback window; do not delete
       revisions solely because they are not latest. Deferred to the infrastructure lifecycle
       follow-up.
