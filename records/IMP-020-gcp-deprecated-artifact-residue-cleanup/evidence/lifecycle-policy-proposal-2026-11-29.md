@@ -52,4 +52,8 @@ Before applying a cleanup policy:
 5. apply the policy during a monitored window;
 6. validate Gateway health and the rollback target afterward.
 
-No lifecycle policy was applied by IMP-020.
+A dry-run policy draft is stored in
+`artifact-registry-cleanup-policy-dry-run.json`. It targets the service-specific repositories
+only. No lifecycle policy was applied by IMP-020 because the installed gcloud 590 CLI does
+not expose cleanup-policy flags; applying it would require a supported CLI/API workflow
+from the approved perimeter.

@@ -1,0 +1,18 @@
+{
+  "cleanupPolicyDryRun": true,
+  "cleanupPolicies": {
+    "delete-untagged-after-30d": {
+      "action": "DELETE",
+      "condition": {
+        "tagState": "UNTAGGED",
+        "olderThan": "2592000s"
+      }
+    },
+    "keep-six-most-recent": {
+      "action": "KEEP",
+      "mostRecentVersions": {
+        "keepCount": 6
+      }
+    }
+  }
+}
