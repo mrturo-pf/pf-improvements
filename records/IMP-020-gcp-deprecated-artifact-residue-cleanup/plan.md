@@ -90,9 +90,9 @@ consumer contract.
 - [x] Preserve old names in historical records when they describe past state.
 - [x] Add explicit historical annotations where a retained old name could be mistaken for
       an active resource.
-- [x] Apply and document cleanup policies for `pf-svc-reference` and `pf-svc-income`;
-      `cloud-run-source-deploy` remains deferred for separate package ownership review.
-      Retired gateway packages were separately verified and deleted.
+- [x] Apply and document cleanup policies for `pf-svc-reference`, `pf-svc-income`, and
+      `cloud-run-source-deploy` after retired package ownership was resolved. Retired
+      gateway packages were separately verified and deleted.
 - [ ] Review old Cloud Run revisions after the approved rollback window; do not delete
       revisions solely because they are not latest. Deferred to the infrastructure lifecycle
       follow-up.
