@@ -69,10 +69,10 @@ consumer contract.
        principals and then current principals after rollback review.
 4. [ ] Observe and validate API Gateway, `pf-svc-reference`, `pf-svc-income`, Sheets, and
        Postman using the canonical `PF_SVC_API_KEY` contract where applicable.
-5. [ ] Delete `PF_INCOME_API_KEY`, `PF_REFERENCE_API_KEY`, `PF_SVC_INCOME_API_KEY`, and
+5. [x] Delete `PF_INCOME_API_KEY`, `PF_REFERENCE_API_KEY`, `PF_SVC_INCOME_API_KEY`, and
        `PF_SVC_REFERENCE_API_KEY` individually, only after per-secret approval and the
        validation window pass.
-6. [ ] Retain `PF_SVC_API_KEY` for consumers that explicitly require the canonical
+6. [x] Retain `PF_SVC_API_KEY` for consumers that explicitly require the canonical
        client/gateway contract; do not delete or repurpose it as a backend compatibility
        secret without a separate contract decision.
 
