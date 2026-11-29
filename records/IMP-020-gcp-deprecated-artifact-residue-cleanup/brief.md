@@ -1,7 +1,7 @@
 # Brief: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: proposed  
+Status: completed for the API-key cleanup slice; non-API-key candidates deferred
 Level: L  
 Scope: read-only inventory and safe retirement of GCP resources left behind by PF service renames.
 
@@ -17,8 +17,8 @@ A read-only inventory of project `coreassistant-474022` found no active Cloud Ru
 Artifact Registry repository, or service account named `pf-rates` or `pf-payroll`. The
 active runtime uses `pf-svc-reference`, `pf-svc-income`, and `pf-svc-gateway-proxy`.
 
-Five Secret Manager resources are strong residue candidates because they are not
-referenced by the active Cloud Run service templates:
+Five Secret Manager resources were initially identified as residue candidates because
+they were not referenced by the active Cloud Run service templates:
 
 ```text
 PF_INCOME_API_KEY
@@ -28,9 +28,11 @@ PF_REFERENCE_DATABASE_URL
 PF_REFERENCE_GDRIVE_EXPORT_FOLDER_ID
 ```
 
-This is a candidate list, not deletion authorization. Secret access logs returned no
-matching `AccessSecretVersion` events in the inspected 30-day window, but logging
-coverage must be confirmed before treating that as proof of non-use.
+The four API-key candidates were quarantined, removed from active runtime mappings,
+and deleted individually after IAM and health validation. The three non-API-key candidates
+remain deferred for a separate reference/Drive/database review. Secret access logs were
+not treated as conclusive because access-log coverage was restricted by VPC Service
+Controls.
 
 ## Non-objectives
 

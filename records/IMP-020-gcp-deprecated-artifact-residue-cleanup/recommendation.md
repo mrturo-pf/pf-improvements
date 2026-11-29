@@ -1,15 +1,16 @@
 # Recommendation: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: proposed  
+Status: completed for the API-key cleanup slice; remaining reference/Drive/database candidates deferred
 Level: L
 
 ## Recommendation
 
 Treat the active compute and identity inventory as clean for the former `pf-rates` and
 `pf-payroll` names. Do not perform broad deletion. Instead, execute a narrow, evidence-led
-Secret Manager reconciliation for the five candidate legacy secrets, followed by a
-separate documentation cleanup.
+Secret Manager reconciliation for the five candidate legacy secrets. The API-key slice
+is complete; the remaining reference/Drive/database candidates require a separate
+follow-up decision and must not be deleted by this record.
 
 The recommended order is:
 
@@ -30,14 +31,14 @@ The recommended order is:
 
 ## Candidate disposition
 
-The following are candidates only:
+The initial candidate set was:
 
 ```text
-PF_INCOME_API_KEY
-PF_RATES_GDRIVE_EXPORT_FOLDER_ID
-PF_REFERENCE_API_KEY
-PF_REFERENCE_DATABASE_URL
-PF_REFERENCE_GDRIVE_EXPORT_FOLDER_ID
+PF_INCOME_API_KEY              # deleted
+PF_RATES_GDRIVE_EXPORT_FOLDER_ID # deferred
+PF_REFERENCE_API_KEY             # deleted
+PF_REFERENCE_DATABASE_URL        # deferred
+PF_REFERENCE_GDRIVE_EXPORT_FOLDER_ID # deferred
 ```
 
 Keep these active references unchanged unless a separate contract migration is approved:
@@ -45,8 +46,6 @@ Keep these active references unchanged unless a separate contract migration is a
 ```text
 PF_DATABASE_URL
 PF_SVC_API_KEY
-PF_SVC_INCOME_API_KEY
-PF_SVC_REFERENCE_API_KEY
 PF_SVC_REFERENCE_DATABASE_URL
 PF_SVC_REFERENCE_GDRIVE_EXPORT_FOLDER_ID
 ```

@@ -1,7 +1,7 @@
 # Plan: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: proposed  
+Status: API-key cleanup completed; three non-API-key candidates and lifecycle review deferred
 Level: L  
 Approved: preparation of this plan was requested by the owner; destructive cleanup remains separately gated.
 
@@ -13,7 +13,8 @@ Approved: preparation of this plan was requested by the owner; destructive clean
 - [x] Capture active Cloud Run Secret Manager references without values.
 - [x] Classify historical repository/improvement references separately from live GCP
       resources.
-- [ ] Assign an owner and expected retention period to each candidate secret.
+- [ ] Assign an owner and expected retention period to the three deferred non-API-key
+      candidates.
 
 ## 2. Consumer reconciliation
 
@@ -23,10 +24,11 @@ For each candidate secret:
 - [x] Search service configuration, scripts, scheduled triggers, and rollback manifests.
 - [x] Inspect current and rollback Cloud Run revisions for secret references.
 - [ ] Check API Gateway, Apps Script/Sheets, Postman, and approved external integration
-      contracts where applicable.
-- [ ] Review IAM bindings and service-account access.
+      contracts where applicable. Gateway validation is complete; Sheets/Postman remain
+      outside this execution window.
+- [x] Review IAM bindings and service-account access.
 - [ ] Review Secret Manager data-access logs after confirming audit-log coverage and
-      retention.
+      retention; VPC Service Controls blocked this review from the local environment.
 - [x] Record a sanitized per-secret disposition: active, compatibility, historical, or
       unreferenced.
 
@@ -35,23 +37,26 @@ For each candidate secret:
 No deletion may proceed until:
 
 - [ ] Every candidate has an explicit owner decision.
-- [ ] No active or approved rollback consumer remains.
-- [ ] A rollback procedure exists without placing secret values in Git.
-- [ ] The maintenance window and validation checks are defined.
-- [ ] The owner explicitly approves the destructive command for each resource.
+- [x] No active or approved rollback consumer remains for the four API-key candidates;
+      the three non-API-key candidates are explicitly deferred.
+- [x] A rollback procedure exists without placing secret values in Git.
+- [x] The maintenance window and validation checks are defined.
+- [x] The owner explicitly approves the destructive command for each API-key resource.
 
 ## 4. Execute approved cleanup
 
 Only for individually approved candidates:
 
-- [ ] Save sanitized pre-change metadata and IAM evidence.
-- [ ] Remove obsolete IAM access or apply the approved quarantine step first, where
+- [x] Save sanitized pre-change metadata and IAM evidence.
+- [x] Remove obsolete IAM access or apply the approved quarantine step first, where
       supported by policy.
-- [ ] Delete the secret only after the quarantine/observation gate passes.
-- [ ] Confirm the resource is absent and no active service template changed unexpectedly.
+- [x] Delete the four API-key secrets only after the quarantine/observation gate passed.
+- [x] Confirm the four resources are absent and no active service template changed
+      unexpectedly.
 - [ ] Validate gateway health, reference health, income health, and the affected export or
-      integration path.
-- [ ] Save sanitized post-change evidence.
+      integration path. Gateway/reference/income health passed; export integration remains
+      deferred.
+- [x] Save sanitized post-change evidence.
 
 ## 5. API-key consolidation sequence
 
@@ -78,26 +83,29 @@ consumer contract.
 
 ## 6. Documentation and registry cleanup
 
-- [ ] Update current workflow comments and operational documentation so they do not
-      instruct operators to recreate obsolete secret names.
-- [ ] Preserve old names in historical records when they describe past state.
-- [ ] Add explicit historical annotations where a retained old name could be mistaken for
+- [x] Update current workflow comments and operational documentation so they do not
+      instruct operators to recreate obsolete API-key secret names.
+- [x] Preserve old names in historical records when they describe past state.
+- [x] Add explicit historical annotations where a retained old name could be mistaken for
       an active resource.
-- [ ] Review Artifact Registry lifecycle policies for untagged or unreferenced images.
+- [ ] Review Artifact Registry lifecycle policies for untagged or unreferenced images;
+      deferred to the infrastructure lifecycle follow-up.
 - [ ] Review old Cloud Run revisions after the approved rollback window; do not delete
-      revisions solely because they are not latest.
+      revisions solely because they are not latest. Deferred to the infrastructure lifecycle
+      follow-up.
 
 ## Validation gates
 
-- [ ] Static search finds no obsolete secret name in current executable deployment paths.
-- [ ] Current Cloud Run services still reference only approved current secret names.
-- [ ] Public API Gateway `/reference/health` and `/income/health` pass.
+- [x] Static search finds no obsolete API-key secret name in current executable deployment
+      paths.
+- [x] Current Cloud Run services still reference only approved current secret names.
+- [x] Public API Gateway `/reference/health` and `/income/health` pass.
 - [ ] Representative authenticated reference and income requests pass without exposing
-      credentials or production payloads.
+      credentials or production payloads; consumer smoke coverage remains deferred.
 - [ ] Export/Sheets integration validation passes if its candidate secret is affected.
-- [ ] No old-name Cloud Run service, registry repository, service account, or gateway is
+- [x] No old-name Cloud Run service, registry repository, service account, or gateway is
       present in the final active-resource inventory.
-- [ ] The final record contains sanitized evidence and per-resource disposition.
+- [x] The final record contains sanitized evidence and per-resource disposition.
 
 ## Rollback
 
