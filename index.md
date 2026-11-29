@@ -43,6 +43,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-018` | `active-service-name-normalization` | Issue pending intake | [artifact](records/IMP-018-active-service-name-normalization/recommendation.md) |
 | `IMP-019` | `pf-common-and-gateway-service-renaming` | Issue pending intake | [artifact](records/IMP-019-pf-common-and-gateway-service-renaming/recommendation.md) |
 | `IMP-020` | `gcp-deprecated-artifact-residue-cleanup` | Issue pending intake | [artifact](records/IMP-020-gcp-deprecated-artifact-residue-cleanup/recommendation.md) |
+| `IMP-021` | `scheduled-cloud-run-lifecycle-audit` | Issue pending intake | [artifact](records/IMP-021-scheduled-cloud-run-lifecycle-audit/recommendation.md) |
 
 ## Source-of-truth rules
 
