@@ -93,9 +93,8 @@ consumer contract.
 - [x] Apply and document cleanup policies for `pf-svc-reference`, `pf-svc-income`, and
       `cloud-run-source-deploy` after retired package ownership was resolved. Retired
       gateway packages were separately verified and deleted.
-- [ ] Review old Cloud Run revisions after the approved rollback window; do not delete
-      revisions solely because they are not latest. Deferred to the infrastructure lifecycle
-      follow-up.
+- [x] Review old Cloud Run revisions after the approved rollback window and retain six
+      per service. Older no-traffic revisions were deleted; active traffic remained intact.
 
 ## Validation gates
 
