@@ -1,7 +1,7 @@
 # Brief: shared repository service-name normalization
 
 Date: 2026-11-27  
-Status: in progress  
+Status: completed
 Level: L  
 Scope: repository identities, workspace paths, shared tooling references, gateway runtime/package identity, Cloud Run, IAM, Workload Identity Federation, API Gateway backends, secrets, deployment workflows, and architecture metadata.
 Related artifacts: investigation.md · recommendation.md · plan.md
