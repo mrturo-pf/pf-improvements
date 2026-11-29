@@ -83,7 +83,6 @@ for package in "${RETIRED_PACKAGES[@]}"; do
     --project "$PROJECT_ID" \
     --location "$REGION" \
     --repository "$REPOSITORY" \
-    --delete-tags \
     --quiet \
     || fail "package deletion failed: $package"
   if gcloud artifacts packages describe "$package" --project "$PROJECT_ID" \
