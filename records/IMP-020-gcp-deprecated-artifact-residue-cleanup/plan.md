@@ -19,15 +19,15 @@ Approved: preparation of this plan was requested by the owner; destructive clean
 
 For each candidate secret:
 
-- [ ] Search all active deployment workflows and reusable workflow inputs.
-- [ ] Search service configuration, scripts, scheduled triggers, and rollback manifests.
-- [ ] Inspect current and rollback Cloud Run revisions for secret references.
+- [x] Search all active deployment workflows and reusable workflow inputs.
+- [x] Search service configuration, scripts, scheduled triggers, and rollback manifests.
+- [x] Inspect current and rollback Cloud Run revisions for secret references.
 - [ ] Check API Gateway, Apps Script/Sheets, Postman, and approved external integration
       contracts where applicable.
 - [ ] Review IAM bindings and service-account access.
 - [ ] Review Secret Manager data-access logs after confirming audit-log coverage and
       retention.
-- [ ] Record a sanitized per-secret disposition: active, compatibility, historical, or
+- [x] Record a sanitized per-secret disposition: active, compatibility, historical, or
       unreferenced.
 
 ## 3. Safe cleanup gate
