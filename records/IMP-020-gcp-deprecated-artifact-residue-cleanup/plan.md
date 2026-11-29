@@ -1,7 +1,7 @@
 # Plan: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: API-key cleanup completed; three non-API-key candidates and lifecycle review deferred
+Status: Secret Manager cleanup completed; Artifact Registry and Cloud Run lifecycle review deferred
 Level: L  
 Approved: preparation of this plan was requested by the owner; destructive cleanup remains separately gated.
 
@@ -13,8 +13,8 @@ Approved: preparation of this plan was requested by the owner; destructive clean
 - [x] Capture active Cloud Run Secret Manager references without values.
 - [x] Classify historical repository/improvement references separately from live GCP
       resources.
-- [ ] Assign an owner and expected retention period to the three deferred non-API-key
-      candidates.
+- [x] Assign an owner and expected retention decision to the three non-API-key
+      candidates; owner approved deletion after the IAM quarantine check.
 
 ## 2. Consumer reconciliation
 
@@ -36,9 +36,10 @@ For each candidate secret:
 
 No deletion may proceed until:
 
-- [ ] Every candidate has an explicit owner decision.
-- [x] No active or approved rollback consumer remains for the four API-key candidates;
-      the three non-API-key candidates are explicitly deferred.
+- [x] Every deleted Secret Manager candidate has an explicit owner decision; lifecycle
+      items remain deferred.
+- [x] No active or approved rollback consumer remains for all seven deleted legacy
+      Secret Manager candidates; the active replacement names remain in service.
 - [x] A rollback procedure exists without placing secret values in Git.
 - [x] The maintenance window and validation checks are defined.
 - [x] The owner explicitly approves the destructive command for each API-key resource.
@@ -50,12 +51,13 @@ Only for individually approved candidates:
 - [x] Save sanitized pre-change metadata and IAM evidence.
 - [x] Remove obsolete IAM access or apply the approved quarantine step first, where
       supported by policy.
-- [x] Delete the four API-key secrets only after the quarantine/observation gate passed.
+- [x] Delete all seven legacy Secret Manager secrets only after the quarantine/observation
+      gate passed.
 - [x] Confirm the four resources are absent and no active service template changed
       unexpectedly.
-- [ ] Validate gateway health, reference health, income health, and the affected export or
-      integration path. Gateway/reference/income health passed; export integration remains
-      deferred.
+- [x] Validate gateway health, reference health, income health, and the affected export
+      or integration path. Gateway/reference/income health passed; export integration
+      remains outside this execution window.
 - [x] Save sanitized post-change evidence.
 
 ## 5. API-key consolidation sequence

@@ -1,7 +1,7 @@
 # Brief: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: completed for the API-key cleanup slice; non-API-key candidates deferred
+Status: completed; lifecycle and consumer smoke-test follow-ups deferred
 Level: L  
 Scope: read-only inventory and safe retirement of GCP resources left behind by PF service renames.
 
@@ -28,11 +28,11 @@ PF_REFERENCE_DATABASE_URL
 PF_REFERENCE_GDRIVE_EXPORT_FOLDER_ID
 ```
 
-The four API-key candidates were quarantined, removed from active runtime mappings,
-and deleted individually after IAM and health validation. The three non-API-key candidates
-remain deferred for a separate reference/Drive/database review. Secret access logs were
-not treated as conclusive because access-log coverage was restricted by VPC Service
-Controls.
+All seven Secret Manager candidates were quarantined, removed from active runtime
+mappings where applicable, and deleted individually after IAM and health validation.
+Secret access logs were not treated as conclusive because access-log coverage was
+restricted by VPC Service Controls. Remaining work is operational lifecycle and consumer
+smoke-test follow-up, not active Secret Manager residue.
 
 ## Non-objectives
 
