@@ -40,6 +40,17 @@ accounts for the renamed reference/income services. Their presence requires an o
 review before removing access because it may represent an incomplete migration or a
 rollback compatibility grant.
 
+## Version and audit findings
+
+All five candidates have at least one enabled secret version. The GDrive folder candidate
+under the former rates identity has two enabled versions; the other candidates each have
+one enabled version. Version metadata was inspected without reading values.
+
+The project returned no explicit Secret Manager data-access audit configuration. Only the
+standard required/default logging sinks were observed. Therefore the empty 30-day
+`AccessSecretVersion` query cannot establish non-use. Audit-log coverage must be enabled
+or otherwise verified before relying on access absence as a deletion signal.
+
 ## Disposition
 
 No mutation was performed. The following gates remain open:
