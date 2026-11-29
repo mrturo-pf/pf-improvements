@@ -10,14 +10,20 @@
 # is ignored automatically. Multiple roots and exclusions may be supplied by
 # repeating the corresponding options. Exit codes:
 # 0 means no remnants were found, 1 means findings were found, and 2 means the
-# scan could not be completed.
+# scan could not be completed. Each finding also includes the ISO-8601 timestamp
+# of the last Git commit that changed its file. Historical pf-db migration files
+# under modules/pf-db/alembic/versions are ignored when that timestamp is before
+# 2026-11-21T00:00:00Z.
 
 from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
+from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 
 EVIDENCE_DIR = Path("records/IMP-018-active-service-name-normalization/evidence")
@@ -38,6 +44,7 @@ IGNORED_DIRECTORIES = {
 }
 IGNORED_FILES = {".DS_Store", ".coverage"}
 IGNORED_SUFFIXES = {".pdf"}
+HISTORICAL_MIGRATION_CUTOFF = date(2026, 11, 21)
 
 
 @dataclass(frozen=True)
@@ -145,8 +152,18 @@ def scan_paths(
         for component in relative.parts:
             matches = pattern.findall(component)
             if matches:
+                updated_at = last_updated_at(path)
+                if is_ignored_historical_migration(path, updated_at):
+                    continue
                 findings.append(
-                    Finding("path", relative, detail=f"aliases={','.join(matches)}")
+                    Finding(
+                        "path",
+                        relative,
+                        detail=(
+                            f"aliases={','.join(matches)}; "
+                            f"last_updated={updated_at}"
+                        ),
+                    )
                 )
                 break
     return findings
@@ -172,15 +189,62 @@ def scan_contents(
         for line_number, line in enumerate(lines, start=1):
             matches = pattern.findall(line)
             if matches:
+                updated_at = last_updated_at(path)
+                if is_ignored_historical_migration(path, updated_at):
+                    continue
                 findings.append(
                     Finding(
                         "content",
                         relative,
                         line_number,
-                        f"aliases={','.join(matches)}",
+                        (
+                            f"aliases={','.join(matches)}; "
+                            f"last_updated={updated_at}"
+                        ),
                     )
                 )
     return findings
+
+
+@lru_cache(maxsize=None)
+def last_updated_at(path: Path) -> str:
+    """Return the last Git commit timestamp for a reported file."""
+
+    repository = subprocess.run(
+        ["git", "-C", str(path.parent), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    git_root = repository.stdout.strip()
+    if repository.returncode != 0 or not git_root:
+        return "unknown (Git metadata unavailable)"
+
+    relative_path = path.resolve().relative_to(Path(git_root).resolve())
+    result = subprocess.run(
+        ["git", "-C", git_root, "log", "-1", "--format=%cI", "--", str(relative_path)],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    timestamp = result.stdout.strip()
+    return timestamp or "unknown (file not committed)"
+
+
+def is_ignored_historical_migration(path: Path, updated_at: str) -> bool:
+    """Ignore old pf-db migration history outside the active scan scope."""
+
+    parts = path.resolve().parts
+    marker = ("modules", "pf-db", "alembic", "versions")
+    if not any(parts[index : index + len(marker)] == marker for index in range(len(parts))):
+        return False
+    if updated_at.startswith("unknown"):
+        return False
+    try:
+        timestamp = datetime.fromisoformat(updated_at)
+    except ValueError:
+        return False
+    return timestamp.date() < HISTORICAL_MIGRATION_CUTOFF
 
 
 def parse_args() -> argparse.Namespace:
