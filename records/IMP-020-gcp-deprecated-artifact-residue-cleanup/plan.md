@@ -65,7 +65,7 @@ consumer contract.
 2. [x] Remove `PF_SVC_INCOME_API_KEY` and `PF_SVC_REFERENCE_API_KEY` from the active
        Cloud Run templates through a normal reviewed deployment; do not replace them with
        unrelated Secret Manager bindings.
-3. [ ] Remove only IAM bindings proven unnecessary, beginning with deleted legacy
+3. [x] Remove only IAM bindings proven unnecessary, beginning with deleted legacy
        principals and then current principals after rollback review.
 4. [ ] Observe and validate API Gateway, `pf-svc-reference`, `pf-svc-income`, Sheets, and
        Postman using the canonical `PF_SVC_API_KEY` contract where applicable.
