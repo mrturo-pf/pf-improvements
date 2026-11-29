@@ -7,9 +7,10 @@ Scope: repository identity and active ecosystem references.
 
 ## Recommendation
 
-Implementation is now in progress on coordinated branches. The GitHub repositories have
-been renamed, local checkouts and active references are being migrated, and protected
-`main` branches will receive the changes through pull requests.
+Implementation is complete. The GitHub repositories were renamed, local checkouts and
+active references were migrated, and the runtime infrastructure cutover was completed
+with the owner-authorized observation window skipped. Final operational evidence is
+recorded in `investigation.md`.
 
 Proceed with the already-completed repository rename, then execute a separate,
 backward-compatible infrastructure migration for the gateway:

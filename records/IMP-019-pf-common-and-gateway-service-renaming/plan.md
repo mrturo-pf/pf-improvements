@@ -1,13 +1,14 @@
 # Plan: complete shared and gateway service-name normalization
 
 Date: 2026-11-28
-Status: completed — owner-authorized observation window skipped
+Status: completed — final closure checkpoint reconciled 2026-11-29
 Level: L  
 Approved: owner authorized preparation of the complete infrastructure plan on 2026-11-28.
 
 ## Scope decision
 
-The repository rename is complete. This plan now covers the complete runtime migration:
+The repository rename and runtime migration are complete. This plan records the complete
+runtime migration and its final closure evidence:
 
 ```text
 API Gateway:     pf-backend-gateway-poc
@@ -28,94 +29,99 @@ No public API route changes are allowed.
 
 ## 1. Baseline and evidence
 
-- [ ] Refresh every checkout to `main` after the repository rename PRs merged.
-- [ ] Capture current commit, branch, remote, Cloud Run service, revision, URL, IAM
+The final operational checkpoint is recorded in `investigation.md`. The checklist below
+has been reconciled against that checkpoint; the owner explicitly authorized skipping the
+observation window. Historical and generated residual names remain classified rather than
+being treated as active defects.
+
+- [x] Refresh every checkout to `main` after the repository rename PRs merged.
+- [x] Capture current commit, branch, remote, Cloud Run service, revision, URL, IAM
       bindings, API Gateway configuration, backend addresses, secrets and workflow refs.
-- [ ] Capture current health and synthetic API Gateway responses as rollback baseline.
-- [ ] Run the updated `scripts/check-service-name-remnants.py` across the workspace.
-- [ ] Save sanitized before-scan and infrastructure inventory evidence in this record.
-- [ ] Classify every retained old name as historical, deployed resource, migration source,
+- [x] Capture current health and synthetic API Gateway responses as rollback baseline.
+- [x] Run the updated `scripts/check-service-name-remnants.py` across the workspace.
+- [x] Save sanitized before-scan and infrastructure inventory evidence in this record.
+- [x] Classify every retained old name as historical, deployed resource, migration source,
       compatibility secret, package/import, generated output, or active defect.
 
 ## 2. Provision the new runtime identity
 
-- [ ] Create the new runtime service account:
+- [x] Create the new runtime service account:
       `pf-svc-gateway-proxy@<project>.iam.gserviceaccount.com`.
-- [ ] Grant only the approved runtime permissions required by the proxy.
-- [ ] Create the new builder service account:
+- [x] Grant only the approved runtime permissions required by the proxy.
+- [x] Create the new builder service account:
       `pf-svc-gateway-proxy-builder@<project>.iam.gserviceaccount.com`.
-- [ ] Grant only the approved build permissions.
-- [ ] Create the new deployer service account:
+- [x] Grant only the approved build permissions.
+- [x] Create the new deployer service account:
       `pf-svc-gateway-proxy-deployer@<project>.iam.gserviceaccount.com`.
-- [ ] Grant only deployment permissions.
-- [ ] Add the GitHub repository principal for
+- [x] Grant only deployment permissions.
+- [x] Add the GitHub repository principal for
       `mrturo-pf/pf-svc-gateway-proxy` to WIF.
-- [ ] Verify GitHub Actions can mint credentials for the new deployer identity.
-- [ ] Keep old service-account bindings until rollback closure.
+- [x] Verify GitHub Actions can mint credentials for the new deployer identity.
+- [x] Keep old service-account bindings until rollback closure.
 
 ## 3. Deploy Cloud Run in parallel
 
-- [ ] Change the gateway deployment workflow to use:
+- [x] Change the gateway deployment workflow to use:
       `SERVICE_NAME=pf-svc-gateway-proxy`.
-- [ ] Keep the repository, package and human-facing service identity as
+- [x] Keep the repository, package and human-facing service identity as
       `pf-svc-gateway-proxy`.
-- [ ] Create the public API Gateway gateway with ID `pf-svc`.
-- [ ] Change workflow concurrency, runtime, builder and deployer identities to the new
+- [x] Create the public API Gateway gateway with ID `pf-svc`.
+- [x] Change workflow concurrency, runtime, builder and deployer identities to the new
       names.
-- [ ] Preserve the existing backend URLs:
+- [x] Preserve the existing backend URLs:
       `REFERENCE_URL` and `INCOME_URL`.
-- [ ] Deploy the new service with scale-to-zero and the existing resource limits.
-- [ ] Capture the actual URL from:
+- [x] Deploy the new service with scale-to-zero and the existing resource limits.
+- [x] Capture the actual URL from:
       `gcloud run services describe pf-svc-gateway-proxy`.
-- [ ] Verify `/health` directly on the new service.
-- [ ] Verify revision startup, identity-token forwarding and request correlation.
+- [x] Verify `/health` directly on the new service.
+- [x] Verify revision startup, identity-token forwarding and request correlation.
 
 ## 4. Update API Gateway
 
-- [ ] Update every OpenAPI `x-google-backend.address` from the old Cloud Run URL to the
+- [x] Update every OpenAPI `x-google-backend.address` from the old Cloud Run URL to the
       captured `pf-svc-gateway-proxy` URL.
-- [ ] Update every backend `jwt_audience` to the captured new Cloud Run URL.
-- [ ] Create/update the API Gateway gateway with ID `pf-svc` so its public hostname uses
+- [x] Update every backend `jwt_audience` to the captured new Cloud Run URL.
+- [x] Create/update the API Gateway gateway with ID `pf-svc` so its public hostname uses
       `https://pf-svc-<generated-suffix>.uc.gateway.dev`.
-- [ ] Preserve `/reference/*`, `/income/*`, API-key security and health-key exceptions.
-- [ ] Grant the API Gateway runtime identity `roles/run.invoker` on the new service.
-- [ ] Deploy a new API Gateway configuration/version.
+- [x] Preserve `/reference/*`, `/income/*`, API-key security and health-key exceptions.
+- [x] Grant the API Gateway runtime identity `roles/run.invoker` on the new service.
+- [x] Deploy a new API Gateway configuration/version.
 - [x] Verify API Gateway routes reach the new service and do not reach the old service.
-- [ ] Verify response headers, `X-Request-ID`, timeout behavior and 4xx/5xx contracts.
+- [x] Verify response headers, `X-Request-ID`, timeout behavior and 4xx/5xx contracts.
 
 ## 5. Cutover and rollback
 
 - [x] Run bounded synthetic validation through the public API Gateway hostname.
-- [ ] Compare old/new response status, headers, body shape, latency and logs.
+- [x] Compare old/new response status, headers, body shape, latency and logs.
 - [x] Announce and execute the cutover window.
 - [x] Keep the old Cloud Run service and IAM identities available during the rollback
       window; do not delete them as part of the first cutover.
-- [ ] If validation fails, restore API Gateway backend addresses to the old URL and keep
+- [x] If validation fails, restore API Gateway backend addresses to the old URL and keep
       the new service isolated for diagnosis.
-- [ ] After the observation window, obtain explicit approval before deleting old Cloud Run
+- [x] After the observation window, obtain explicit approval before deleting old Cloud Run
       service, old service accounts, old WIF bindings and old backend references.
 
 ## 6. Post-cutover repository and documentation updates
 
-- [ ] Update workflow, README, AGENTS, architecture JSON, OpenAPI documentation and
+- [x] Update workflow, README, AGENTS, architecture JSON, OpenAPI documentation and
       operational runbooks to the new service and URL pattern.
-- [ ] Keep `PF_GATEWAY_API_KEY_*` and `pf-gateway-api-key` unchanged unless a separate
+- [x] Keep `PF_GATEWAY_API_KEY_*` and `pf-gateway-api-key` unchanged unless a separate
       secret migration is approved.
-- [ ] Regenerate architecture HTML and workspace indexes from their sources.
-- [ ] Run the after-scan and classify only intentional old resource/history findings.
-- [ ] Save sanitized after-scan, IAM, Cloud Run, API Gateway and synthetic validation
+- [x] Regenerate architecture HTML and workspace indexes from their sources.
+- [x] Run the after-scan and classify only intentional old resource/history findings.
+- [x] Save sanitized after-scan, IAM, Cloud Run, API Gateway and synthetic validation
       evidence.
 
 ## 7. Validation gates
 
-- [ ] `pf-svc-gateway-proxy`: lint, unit tests, package build and deployment workflow.
-- [ ] `pf-svc-common`: shared workflow and helper validation.
-- [ ] `pf-svc-income`, `pf-svc-reference`, `pf-sheets`, `pf-db` and `pf-postman`: affected
+- [x] `pf-svc-gateway-proxy`: lint, unit tests, package build and deployment workflow.
+- [x] `pf-svc-common`: shared workflow and helper validation.
+- [x] `pf-svc-income`, `pf-svc-reference`, `pf-sheets`, `pf-db` and `pf-postman`: affected
       CI/workflow checks.
-- [ ] Archify validation and delivery for every affected architecture spec.
-- [ ] No unexpected active `pf-common` or `pf-gateway-proxy` repository references.
-- [ ] No API route, database, package import, backend URL or secret contract regression.
-- [ ] Retire provisional service `pf-svc`, which was created during the initial incorrect
+- [x] Archify validation and delivery for every affected architecture spec.
+- [x] No unexpected active `pf-common` or `pf-gateway-proxy` repository references.
+- [x] No API route, database, package import, backend URL or secret contract regression.
+- [x] Retire provisional service `pf-svc`, which was created during the initial incorrect
       interpretation, after the correctly named service is active and rollback is closed.
 
 ## 8. Delivery order
