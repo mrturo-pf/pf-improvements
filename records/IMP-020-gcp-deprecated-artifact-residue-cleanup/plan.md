@@ -62,7 +62,7 @@ consumer contract.
 
 1. [x] Confirm API Gateway is the only production API-key validation boundary, including
        gateway configuration, Cloud Run IAM, Sheets, Postman, and direct-service policy.
-2. [ ] Remove `PF_SVC_INCOME_API_KEY` and `PF_SVC_REFERENCE_API_KEY` from the active
+2. [x] Remove `PF_SVC_INCOME_API_KEY` and `PF_SVC_REFERENCE_API_KEY` from the active
        Cloud Run templates through a normal reviewed deployment; do not replace them with
        unrelated Secret Manager bindings.
 3. [ ] Remove only IAM bindings proven unnecessary, beginning with deleted legacy

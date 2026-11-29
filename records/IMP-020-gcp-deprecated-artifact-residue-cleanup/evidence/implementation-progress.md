@@ -36,10 +36,19 @@ Pre-commit and pre-push checks passed. Pull request checks passed, but the pull 
 is currently blocked by repository branch-protection requirements and has not been
 merged. Therefore no production deployment was triggered for this change.
 
+## Deployment closure checkpoint
+
+PR #53 and PR #38 were subsequently merged. Deployment run `46313881825` completed
+successfully. The active service now has:
+
+- revision `pf-svc-income-00031-9h7` at 100% traffic;
+- `PF_SVC_API_KEY` as the only API-key secret reference;
+- no `PF_SVC_INCOME_API_KEY` or `PF_SVC_REFERENCE_API_KEY` reference;
+- public gateway `/income/health` returning `200`;
+- direct unauthenticated Cloud Run access returning `403`.
+
 ## Next gate
 
-Merge PR #37 through the repository's protected-main process, then run/monitor the
-resulting deployment and verify the active `pf-svc-income` template contains the
-canonical `PF_SVC_API_KEY` reference and no `PF_SVC_INCOME_API_KEY` or
-`PF_SVC_REFERENCE_API_KEY` references. Only after that validation may IAM cleanup and
-per-secret retirement continue.
+Run the approved observation and consumer-validation window. Then remove stale IAM
+bindings from the four legacy Secret Manager resources and retire those resources
+individually, with per-secret approval and sanitized post-change evidence.
