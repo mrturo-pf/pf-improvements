@@ -57,6 +57,20 @@ The hypothesis is directionally correct but needs one distinction:
   gateway/client contract deliberately and validate it; it should not merely relabel
   unrelated Secret Manager bindings.
 
+## Boundary validation
+
+The active API Gateway `pf-svc` points to the current configuration and exposes the
+reference and income health routes. Read-only IAM inspection showed the gateway/proxy
+identities have `roles/run.invoker` on the backend services, while direct unauthenticated
+requests to all three Cloud Run URLs returned `403`. Public gateway health requests to
+both `/reference/health` and `/income/health` returned `200`.
+
+The gateway proxy source explicitly strips the public `X-API-Key` before forwarding and
+uses Google identity tokens for backend calls. Sheets, Postman, and local integration
+surfaces use the canonical `PF_SVC_API_KEY` contract. This validates the API Gateway /
+Cloud Run IAM boundary for the inspected routes; it does not authorize deletion of
+secrets or removal of current IAM bindings yet.
+
 ## Evidence limitation
 
 Secret Manager Data Access audit logging is not explicitly configured at project level,

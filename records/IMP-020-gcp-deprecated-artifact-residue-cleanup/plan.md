@@ -60,7 +60,7 @@ separate from the generic cleanup checklist so that a future implementation cann
 accidentally delete a secret before removing its runtime reference and validating the
 consumer contract.
 
-1. [ ] Confirm API Gateway is the only production API-key validation boundary, including
+1. [x] Confirm API Gateway is the only production API-key validation boundary, including
        gateway configuration, Cloud Run IAM, Sheets, Postman, and direct-service policy.
 2. [ ] Remove `PF_SVC_INCOME_API_KEY` and `PF_SVC_REFERENCE_API_KEY` from the active
        Cloud Run templates through a normal reviewed deployment; do not replace them with
