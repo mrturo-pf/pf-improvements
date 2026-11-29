@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Find legacy PF service aliases in file paths and UTF-8 text."""
 
+# Usage (run from the pf workspace repository root):
+#   python3 improvements/scripts/check-service-name-remnants.py
+#   python3 improvements/scripts/check-service-name-remnants.py path/to/root
+#   python3 improvements/scripts/check-service-name-remnants.py --root modules/pf-svc-reference
+#   python3 improvements/scripts/check-service-name-remnants.py --exclude-path records/archive
+# The default root is the current working directory; its improvements/ directory
+# is ignored automatically. Multiple roots and exclusions may be supplied by
+# repeating the corresponding options. Exit codes:
+# 0 means no remnants were found, 1 means findings were found, and 2 means the
+# scan could not be completed.
+
 from __future__ import annotations
 
 import argparse
@@ -204,7 +215,7 @@ def main() -> int:
     args = parse_args()
     roots = [*args.roots, *args.option_roots]
     if not roots:
-        roots = [Path(__file__).resolve().parents[1]]
+        roots = [Path.cwd()]
 
     pattern = alias_pattern()
     all_findings: list[Finding] = []
