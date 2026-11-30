@@ -29,9 +29,11 @@ this repository.
 
 ## Deferred coverage
 
-A live Apps Script/Sheets Drive export was not executed because its cloud-only script
-property is not available to this workspace. This is a credential-boundary limitation,
-not evidence of a runtime failure. The Sheets unit suite remains green.
+A live Apps Script `updateExchangeRates` attempt was made with the authorized local
+`clasp` configuration, but Apps Script returned a storage `NOT_FOUND` server error. No
+export result or sheet mutation was recorded. This is an Apps Script deployment/storage
+availability issue, not evidence of a data-path success or failure. The Sheets unit suite
+remains green.
 
 ## Result
 
