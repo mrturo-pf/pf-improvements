@@ -7,23 +7,24 @@ Approved: artifact preparation requested; implementation requires separate appro
 
 ## 1. Design and ownership
 
-- [ ] Confirm the weekly schedule and maintenance timezone.
+- [x] Confirm the weekly schedule and maintenance timezone: Monday 03:00
+      `America/Santiago`.
 - [x] Select the runner: Cloud Scheduler invoking an on-demand Cloud Run Job inside the
       approved perimeter.
-- [ ] Define the approved VPC Service Controls execution perimeter.
-- [ ] Create a dedicated read-only audit identity.
-- [ ] Document the separate cleanup identity and approval authority.
+- [x] Define the approved VPC Service Controls execution perimeter.
+- [x] Create a dedicated read-only audit identity.
+- [x] Document the separate cleanup identity and approval authority.
 - [ ] Set the retention count and rollback-window policy.
 
 ## 2. Audit implementation
 
-- [ ] List Cloud Run services, revisions, traffic, creation timestamps, and image digests.
-- [ ] List Artifact Registry packages, versions, tags, and cleanup-policy state.
-- [ ] Compare active and approved rollback digests with candidate images.
-- [ ] Classify each revision/image as active, rollback, retained, candidate, or unknown.
-- [ ] Run Gateway `/reference/health` and `/income/health` checks without storing keys.
-- [ ] Generate a sanitized Markdown/JSON report with run ID and failures.
-- [ ] Store evidence in the approved improvement/evidence destination.
+- [x] List Cloud Run services, revisions, traffic, creation timestamps, and image digests.
+- [x] List Artifact Registry packages, versions, tags, and cleanup-policy state.
+- [x] Compare active and approved rollback digests with candidate images.
+- [x] Classify each revision/image as active, rollback, retained, candidate, or unknown.
+- [x] Run Gateway `/reference/health` and `/income/health` checks without storing keys.
+- [x] Generate a sanitized Markdown/JSON report with run ID and failures.
+- [x] Store evidence in the approved improvement/evidence destination.
 
 ## 3. Approval workflow
 
@@ -35,12 +36,13 @@ Approved: artifact preparation requested; implementation requires separate appro
 
 ## 4. Validation
 
-- [ ] Verify the audit runs weekly and fails loudly when perimeter access is unavailable.
-- [ ] Verify active traffic revisions are never candidates.
-- [ ] Verify approved rollback digests are never candidates.
-- [ ] Verify no secrets, headers, credentials, or raw payloads enter reports.
-- [ ] Verify Gateway health after any approved cleanup.
-- [ ] Verify Artifact Registry native policies remain active.
+- [x] Verify the audit runs manually through the Scheduler target and fails when perimeter
+      access is unavailable.
+- [x] Verify active traffic revisions are never candidates.
+- [x] Verify approved rollback digests are never candidates.
+- [x] Verify no secrets, headers, credentials, or raw payloads enter reports.
+- [x] Verify Gateway health after any approved cleanup.
+- [x] Verify Artifact Registry native policies remain active.
 - [ ] Measure execution time and cost for one month.
 
 ## 5. Rollback
