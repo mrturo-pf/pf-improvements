@@ -30,10 +30,11 @@ this repository.
 ## Deferred coverage
 
 A live Apps Script `updateExchangeRates` attempt was made with the authorized local
-`clasp` configuration, but Apps Script returned a storage `NOT_FOUND` server error. No
-export result or sheet mutation was recorded. This is an Apps Script deployment/storage
-availability issue, not evidence of a data-path success or failure. The Sheets unit suite
-remains green.
+`clasp` configuration. Remote project content and deployments were readable, but every
+`clasp run` invocation returned a storage `NOT_FOUND` server error, including a read-only
+`GET_CLP` call. No export result or sheet mutation was recorded. This indicates an Apps
+Script execution/API deployment issue, not evidence of a data-path success or failure.
+The Sheets unit suite remains green.
 
 ## Result
 
