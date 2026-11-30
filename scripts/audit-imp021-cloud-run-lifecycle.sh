@@ -31,7 +31,17 @@ gcloud projects describe "$PROJECT_ID" --format='value(projectId)' >/dev/null \
   || fail 'cannot access project; run from an approved perimeter'
 
 REPORT="$(mktemp)"
-trap 'rm -f "$REPORT"' EXIT
+TOKEN_FILE="$(mktemp)"
+trap 'rm -f "$REPORT" "$TOKEN_FILE"' EXIT
+
+# Cloud Run Jobs provide identity through the metadata server, while local runs may
+# already have an active gcloud account. Use a short-lived metadata token when present.
+if curl --silent --show-error --fail \
+    -H 'Metadata-Flavor: Google' \
+    'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token' \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' > "$TOKEN_FILE" 2>/dev/null; then
+  gcloud() { command gcloud --access-token-file="$TOKEN_FILE" "$@"; }
+fi
 
 {
   printf '# IMP-021 Cloud Run lifecycle audit\n\n'
