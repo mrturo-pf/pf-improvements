@@ -36,11 +36,11 @@ trap 'rm -f "$REPORT" "$TOKEN_FILE"' EXIT
 
 # Cloud Run Jobs provide identity through the metadata server, while local runs may
 # already have an active gcloud account. Use a short-lived metadata token when present.
-if curl --silent --show-error --fail \
+if curl --silent --show-error --fail --connect-timeout 3 --max-time 10 \
     -H 'Metadata-Flavor: Google' \
     'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token' \
     | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' > "$TOKEN_FILE" 2>/dev/null; then
-  gcloud() { command gcloud --access-token-file="$TOKEN_FILE" "$@"; }
+  export CLOUDSDK_AUTH_ACCESS_TOKEN="$(cat "$TOKEN_FILE")"
 fi
 
 {
