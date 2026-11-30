@@ -8,7 +8,8 @@ Approved: artifact preparation requested; implementation requires separate appro
 ## 1. Design and ownership
 
 - [ ] Confirm the weekly schedule and maintenance timezone.
-- [ ] Select the runner: scheduled GitHub workflow or Cloud Scheduler/on-demand runner.
+- [x] Select the runner: Cloud Scheduler invoking an on-demand Cloud Run Job inside the
+      approved perimeter.
 - [ ] Define the approved VPC Service Controls execution perimeter.
 - [ ] Create a dedicated read-only audit identity.
 - [ ] Document the separate cleanup identity and approval authority.
