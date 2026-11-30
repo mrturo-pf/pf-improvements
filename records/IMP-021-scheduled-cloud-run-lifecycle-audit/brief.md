@@ -1,7 +1,7 @@
 # Brief: scheduled Cloud Run lifecycle audit
 
 Date: 2026-11-29  
-Status: proposed  
+Status: implemented; observation pending
 Level: L  
 Scope: weekly read-only lifecycle audit for Cloud Run revisions and Artifact Registry candidates.
 

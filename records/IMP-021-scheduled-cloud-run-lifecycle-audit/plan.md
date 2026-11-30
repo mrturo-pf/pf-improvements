@@ -1,9 +1,9 @@
 # Plan: scheduled Cloud Run lifecycle audit
 
 Date: 2026-11-29  
-Status: proposed  
+Status: implemented; observation pending
 Level: L  
-Approved: artifact preparation requested; implementation requires separate approval.
+Approved: implementation authorized; formal closure remains gated by the observation window.
 
 ## 1. Design and ownership
 
