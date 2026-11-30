@@ -103,8 +103,8 @@ consumer contract.
       paths.
 - [x] Current Cloud Run services still reference only approved current secret names.
 - [x] Public API Gateway `/reference/health` and `/income/health` pass.
-- [ ] Representative authenticated reference and income requests pass without exposing
-      credentials or production payloads; consumer smoke coverage remains deferred.
+- [x] Representative authenticated reference and income requests pass through the
+      canonical Postman GCP smoke workflow without exposing credentials or payloads.
 - [ ] Export/Sheets integration validation passes if its candidate secret is affected.
 - [x] No old-name Cloud Run service, registry repository, service account, or gateway is
       present in the final active-resource inventory.

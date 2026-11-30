@@ -11,17 +11,30 @@
   - 6 suites;
   - 100 tests.
 
-## Deferred authenticated coverage
+## Authenticated validation
 
-The local Postman environment has no API-key value, and no credential was copied or
-requested for this record. Therefore authenticated production Postman requests and a
-live Sheets/Drive export were not executed here.
+The canonical Postman GCP smoke workflow completed successfully:
 
-This is not evidence of a runtime failure. It is a credential-boundary limitation. The
-remaining smoke test must run from an approved operator environment using existing local
-credential resolution, without storing the key or payload in Git.
+```text
+Run: 46326504215
+Repository: mrturo-pf/pf-postman
+Target: API Gateway /reference and /income routes
+Result: success
+```
+
+The first attempted run used direct Cloud Run URLs and correctly returned `403`; it was
+not treated as a service failure. The successful run used the public Gateway prefixes and
+validated the canonical `PF_SVC_API_KEY` contract without exposing the key in logs or
+this repository.
+
+## Deferred coverage
+
+A live Apps Script/Sheets Drive export was not executed because its cloud-only script
+property is not available to this workspace. This is a credential-boundary limitation,
+not evidence of a runtime failure. The Sheets unit suite remains green.
 
 ## Result
 
-The public authentication boundary and local Sheets contract tests are healthy. Only the
-credentialed consumer smoke flow remains for IMP-020 closure evidence.
+The public authentication boundary, authenticated Postman smoke flow, and local Sheets
+contract tests are healthy. Only the live Sheets/Drive export and Secret Manager
+Data Access log review remain outside this execution environment.
