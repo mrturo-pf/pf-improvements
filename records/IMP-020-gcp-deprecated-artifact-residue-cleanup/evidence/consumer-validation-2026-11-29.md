@@ -32,9 +32,10 @@ this repository.
 A live Apps Script `updateExchangeRates` attempt was made with the authorized local
 `clasp` configuration. Remote project content and deployments were readable, but every
 `clasp run` invocation returned a storage `NOT_FOUND` server error, including a read-only
-`GET_CLP` call. No export result or sheet mutation was recorded. This indicates an Apps
-Script execution/API deployment issue, not evidence of a data-path success or failure.
-The Sheets unit suite remains green.
+`GET_CLP` call. The Apps Script API was then enabled in GCP project `coreassistant-474022`,
+but the execution error persisted. No export result or sheet mutation was recorded.
+This indicates an Apps Script API-executable deployment or OAuth-scope issue, not evidence
+of a data-path success or failure. The Sheets unit suite remains green.
 
 ## Result
 
