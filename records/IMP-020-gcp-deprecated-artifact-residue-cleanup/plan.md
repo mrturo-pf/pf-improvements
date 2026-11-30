@@ -1,7 +1,7 @@
 # Plan: GCP deprecated artifact and secret residue cleanup
 
 Date: 2026-11-29  
-Status: cleanup completed; consumer smoke tests and audit-log review deferred
+Status: cleanup and consumer validation completed; audit-log review deferred
 Level: L  
 Approved: preparation of this plan was requested by the owner; destructive cleanup remains separately gated.
 
@@ -23,9 +23,9 @@ For each candidate secret:
 - [x] Search all active deployment workflows and reusable workflow inputs.
 - [x] Search service configuration, scripts, scheduled triggers, and rollback manifests.
 - [x] Inspect current and rollback Cloud Run revisions for secret references.
-- [ ] Check API Gateway, Apps Script/Sheets, Postman, and approved external integration
-      contracts where applicable. Gateway validation is complete; Sheets/Postman remain
-      outside this execution window.
+- [x] Check API Gateway, Apps Script/Sheets, Postman, and approved external integration
+      contracts where applicable. Gateway, Postman, and live Apps Script export validation
+      passed.
 - [x] Review IAM bindings and service-account access.
 - [ ] Review Secret Manager data-access logs after confirming audit-log coverage and
       retention; VPC Service Controls blocked this review from the local environment.
@@ -75,7 +75,7 @@ consumer contract.
        unrelated Secret Manager bindings.
 3. [x] Remove only IAM bindings proven unnecessary, beginning with deleted legacy
        principals and then current principals after rollback review.
-4. [ ] Observe and validate API Gateway, `pf-svc-reference`, `pf-svc-income`, Sheets, and
+4. [x] Observe and validate API Gateway, `pf-svc-reference`, `pf-svc-income`, Sheets, and
        Postman using the canonical `PF_SVC_API_KEY` contract where applicable.
 5. [x] Delete `PF_INCOME_API_KEY`, `PF_REFERENCE_API_KEY`, `PF_SVC_INCOME_API_KEY`, and
        `PF_SVC_REFERENCE_API_KEY` individually, only after per-secret approval and the
@@ -105,7 +105,8 @@ consumer contract.
 - [x] Public API Gateway `/reference/health` and `/income/health` pass.
 - [x] Representative authenticated reference and income requests pass through the
       canonical Postman GCP smoke workflow without exposing credentials or payloads.
-- [ ] Export/Sheets integration validation passes if its candidate secret is affected.
+- [x] Export/Sheets integration validation passes after the Apps Script
+      `PF_SVC_API_KEY` property was corrected.
 - [x] No old-name Cloud Run service, registry repository, service account, or gateway is
       present in the final active-resource inventory.
 - [x] The final record contains sanitized evidence and per-resource disposition.
