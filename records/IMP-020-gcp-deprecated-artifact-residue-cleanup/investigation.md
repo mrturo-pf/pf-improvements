@@ -35,7 +35,7 @@ The active service templates reference:
 | Service | Current references |
 |---|---|
 | `pf-svc-reference` | `PF_SVC_REFERENCE_DATABASE_URL`, `PF_SVC_API_KEY`, `PF_SVC_REFERENCE_GDRIVE_EXPORT_FOLDER_ID` |
-| `pf-svc-income` | `PF_DATABASE_URL`, `PF_SVC_INCOME_API_KEY`, `PF_SVC_REFERENCE_API_KEY` |
+| `pf-svc-income` | `PF_SVC_INCOME_DATABASE_URL`, `PF_SVC_INCOME_API_KEY`, `PF_SVC_REFERENCE_API_KEY` |
 | `pf-svc-gateway-proxy` | No Secret Manager reference observed |
 
 The following Secret Manager resources were listed but were not present in those active
@@ -52,7 +52,7 @@ PF_REFERENCE_GDRIVE_EXPORT_FOLDER_ID
 The following similarly named resources are active and must not be treated as residue:
 
 ```text
-PF_DATABASE_URL
+PF_SVC_INCOME_DATABASE_URL
 PF_SVC_API_KEY
 PF_SVC_INCOME_API_KEY
 PF_SVC_REFERENCE_API_KEY

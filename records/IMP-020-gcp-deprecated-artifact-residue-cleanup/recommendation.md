@@ -44,7 +44,7 @@ PF_REFERENCE_GDRIVE_EXPORT_FOLDER_ID # deleted
 Keep these active references unchanged unless a separate contract migration is approved:
 
 ```text
-PF_DATABASE_URL
+PF_SVC_INCOME_DATABASE_URL
 PF_SVC_API_KEY
 PF_SVC_REFERENCE_DATABASE_URL
 PF_SVC_REFERENCE_GDRIVE_EXPORT_FOLDER_ID
