@@ -34,7 +34,8 @@ Level: L
       transfer are not part of the initial release.
 - [ ] Confirm the canonical legacy single-user owner and evidence for the income backfill;
       this is an implementation fact, not a change to the approved ownership policy.
-- [ ] Define API contracts for user, workspace, membership, and administrator operations.
+- [ ] Define API contracts for profile lookup/self-deactivation, workspace, invitation,
+      membership, and administrator operations; user creation remains internal JIT only.
 - [ ] Define audit events without storing tokens or sensitive identity payloads.
 - [x] Document that Identity Platform tenants, if enabled later, are not PF workspaces and
       cannot replace `USR_WORKSPACE` membership.
@@ -43,10 +44,11 @@ Level: L
 
 - [ ] Create `USR_USER`, `USR_WORKSPACE`, `USR_WORKSPACE_MEMBER`,
       `USR_WORKSPACE_INVITATION`, and `USR_REGISTRATION_ALLOWLIST` with documented keys,
-      unique subject/membership/normalized-email rules, invitation status, approval lifecycle,
-      indexes, timestamps, and identifier-length compliance. Pending invitations do not count
-      toward workspace invariants.
-- [ ] Add uniqueness for identity subjects and workspace/user membership pairs.
+      unique subject/membership/invitee-email rules, invitation status, approval lifecycle,
+      indexes, timestamps, and identifier-length compliance. Invitations store normalized
+      invitee email, not `USER_ID`; pending invitations do not count toward workspace invariants.
+- [ ] Add uniqueness for identity subjects, workspace/user membership pairs, and normalized
+      registration-allowlist emails.
 - [ ] Define invitation TTL as 7 days and lazy expiry on acceptance; scheduled cleanup is
       optional and not required for correctness.
 - [ ] Normalize allowlist emails by trimming surrounding spaces and converting to lowercase;
@@ -61,15 +63,19 @@ Level: L
 - [ ] Prove that a workspace cannot exist without a member or administrator, including
       concurrent membership changes and administrator removal.
 - [ ] Add dedicated runtime grants for `pf-svc-user`; do not reuse owner/migration roles.
+- [ ] Define the staged income constraint migration in `pf-db`: add the ownership column as
+      nullable before cutover, then apply the physical FK with `ON DELETE RESTRICT` and
+      `NOT NULL` only after the ownership-aware observation window. Do not use cascading
+      deletion across domains.
 - [ ] Load the legacy owner's normalized email as the first active
       `USR_REGISTRATION_ALLOWLIST` entry without storing a password or provider secret.
 - [ ] Require the legacy owner to complete Google Sign-In with `email_verified=true`, resolve
-      the canonical `uid`, and define/test the income ownership backfill before enforcing
-      `NOT NULL`. Stop on ambiguity.
-- [ ] Document rollback boundaries and migration ordering. Rollback must first set
-      `INCOME_BLOCKED`, then verify all `INC_` rows belong to the legacy owner; only then may
-      legacy income be deployed and `LEGACY_ONLY` enabled. Otherwise restore `USER_ONLY` and
-      perform forward-fix.
+      the canonical `uid`, and define/test the initial income ownership backfill while
+      `USER_ID` remains nullable. Stop on ambiguity.
+- [ ] Document rollback boundaries and migration ordering. Legacy rollback is allowed only
+      before applying the `NOT NULL`/FK constraint phase; after constraints are enforced,
+      use `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY` because legacy income
+      cannot write `USER_ID`.
 
 ## 3. New `pf-svc-user`
 
@@ -77,9 +83,14 @@ Level: L
 - [ ] Implement just-in-time user provisioning and workspace CRUD with authorization checks;
       workspace creation makes the creator the first member and administrator. Workspace
       deletion means archival; physical deletion is not part of the initial release.
-- [ ] Implement membership invitation/acceptance and administrator operations as atomic
-      transactions. Expose the private user-status/introspection operation for
-      `pf-svc-gateway-proxy` use.
+- [ ] Implement self-deactivation only with an explicit confirmation field and
+      `auth_time` no older than 5 minutes; workspace-admin endpoints cannot deactivate users,
+      and no system-admin API role exists in this release. Document future reactivation as
+      the only recovery.
+- [ ] Implement membership invitation/acceptance by normalized email without a user-search
+      endpoint or registration-status disclosure; return generic responses and require the
+      invitee's verified JWT email to match the invitation exactly before acceptance.
+      Expose the private user-status/introspection operation for `pf-svc-gateway-proxy` use.
 - [ ] Reject last-member and last-administrator removal with stable API errors; require
       administrator transfer or explicit workspace archival when deactivating a sole
       member/admin. When multiple workspaces are affected, lock them in ascending workspace
@@ -93,11 +104,10 @@ Level: L
 - [ ] Read and revalidate the user JWT from `X-Forwarded-Authorization`; use
       `X-Apigateway-Api-Userinfo` only as API Gateway metadata, never as the sole identity
       proof.
-- [ ] Implement idempotent JIT upsert/introspection: read first and insert an `ACTIVE`
-      `USR_USER` only when the verified email has an active
-      `USR_REGISTRATION_ALLOWLIST` entry (the legacy owner is the initial entry). Unknown
-      identities are rejected; existing lifecycle state is never modified. An unavailable
-      `pf-svc-user` fails closed and never forwards the request.
+- [ ] Invoke `pf-svc-user`'s idempotent JIT upsert/introspection operation and propagate its
+      allowlist decision and user status; the proxy must not implement allowlist or insert
+      logic. Unknown identities are rejected, existing lifecycle state is never modified,
+      and an unavailable `pf-svc-user` fails closed without forwarding the request.
 - [ ] Implement the maximum 60-second ACTIVE/DISABLED cache, including cache expiry and
       fail-closed behavior when status cannot be refreshed.
 - [ ] Emit `LEGACY_NO_USER` only for the dedicated legacy API Gateway consumer/key; arbitrary
@@ -116,7 +126,8 @@ Level: L
 ## 5. `pf-svc-income` migration
 
 - [ ] Inventory every `INC_` table and endpoint and classify its user ownership requirement.
-- [ ] Add required user references and migration/backfill support for every income entity.
+- [ ] Add required user references and migration/backfill support for every income entity,
+      keeping `USER_ID` nullable through initial backfill, cutover, and observation.
 - [ ] Require verified Identity Platform user context on create, read, update, delete,
       import, and prediction flows.
 - [ ] Ensure cross-user identifiers cannot bypass ownership filters.
@@ -126,11 +137,20 @@ Level: L
 - [ ] Before ownership-aware income is deployed, deploy configurable `LEGACY_ONLY` policy:
       block JWT contexts from income and allow `LEGACY_NO_USER` only for the dedicated legacy
       consumer/key. With ownership-aware income, switch to `USER_ONLY` and reject legacy.
+- [ ] During `INCOME_BLOCKED`, run a delta backfill for rows written by legacy after the
+      initial backfill; verify no `INC_` row has null ownership before opening `USER_ONLY`.
+- [ ] Deploy ownership-aware income, open `USER_ONLY`, and observe with the allowlist frozen
+      to the legacy owner; this is the real rollback window while `USER_ID` remains nullable.
+- [ ] After observation, apply constraints in `pf-db`: add the FK as `NOT VALID`, validate
+      it, add a `USER_ID IS NOT NULL` CHECK as `NOT VALID`, validate the CHECK, apply
+      `SET NOT NULL` using the validated CHECK, and drop the CHECK. From this point, legacy
+      rollback is prohibited.
 
 ## 6. Postman contract and validation
 
-- [ ] Add approved `pf-svc-user` requests for user, workspace, invitation/acceptance, exit,
-      and administrator operations, following deterministic collection ordering.
+- [ ] Add approved `pf-svc-user` requests for profile lookup/self-deactivation with explicit
+      confirmation, workspace, invitation/acceptance, exit, and administrator operations,
+      following deterministic collection ordering; do not add a direct create-user request.
 - [ ] Add sanitized LOCAL/GCP environment placeholders without credentials or personal data.
 - [ ] Add same-user income coverage and isolated cross-user denial coverage in the correct
       Postman validation tier; do not put mutating cases in the read-only smoke subset.
@@ -154,6 +174,8 @@ Level: L
       workspaces in ascending workspace ID order to avoid deadlocks.
 - [ ] Test registration rejection for unknown/unverified Google emails and acceptance for
       allowlisted verified emails; test legacy-owner first-login provisioning.
+- [ ] Test self-deactivation without confirmation or recent `auth_time` is rejected and
+      confirmed self-deactivation preserves ownership without a reactivation endpoint.
 - [ ] Test zero-workspace users and many-workspace users.
 - [ ] Test a workspace with one member/admin and a workspace with multiple admins.
 - [ ] Verify any business request without valid authentication fails closed; verify income
@@ -166,12 +188,18 @@ Level: L
 - [ ] Run integration, API, Postman, health, and rollback checks in dependency order.
 - [ ] Verify invitation expiry, archival revocation, archived-workspace acceptance denial,
       disabled-user rejection, and that `INCOME_BLOCKED` rejects both JWT and `LEGACY_NO_USER`
-      traffic. Verify JWT income blocking in `LEGACY_ONLY`, legacy-only income access during
+      traffic.
+- [ ] Verify rows written by legacy after the initial backfill are assigned by the cutover
+      delta backfill, and verify no `INC_` row has null `USER_ID` before applying constraints.
+- [ ] Verify JWT income blocking in `LEGACY_ONLY`, legacy-only income access during
       transition, and JWT/legacy behavior after switching to `USER_ONLY`.
-- [ ] For rollback, first set `INCOME_BLOCKED` and verify it rejects both JWT and
-      `LEGACY_NO_USER` traffic. While blocked, verify every `INC_` row belongs to the legacy
-      owner. If the check passes, deploy legacy income and then set `LEGACY_ONLY`; if any
-      other user's row exists, restore `USER_ONLY` and require a forward-fix deployment.
+- [ ] Before the `NOT NULL`/FK constraint phase, test rollback by setting `INCOME_BLOCKED`,
+      verifying it rejects both JWT and `LEGACY_NO_USER`, checking that every `INC_` row
+      belongs to the legacy owner, then deploying legacy income and setting `LEGACY_ONLY`.
+      After a pre-constraint rollback, verify that re-cutover repeats the complete step-7
+      sequence, including `INCOME_BLOCKED`, delta backfill, and the null-ownership check.
+      After constraints are enforced, verify legacy rollback is prohibited and recovery uses
+      `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`.
 - [ ] Publish sanitized evidence and update the coordination Issue.
 
 ## Delivery order
@@ -185,12 +213,15 @@ Level: L
 5. Restrict backend invokers to the proxy, expose authenticated health through the proxy,
    and update Postman/reference consumers for JWT with bounded API-Key compatibility. Keep
    JWT income blocked and permit `LEGACY_NO_USER` only for the existing income client.
-6. Require legacy-owner Google login, then backfill and validate income ownership.
-7. Deploy ownership-aware `pf-svc-income`, open JWT access to income, and reject
-   `LEGACY_NO_USER` there.
-8. Retire API Keys, validate reference isolation and cross-user denial, complete rollout
-   observation, and keep open registration disabled until the final validation gate. Freeze
-   new allowlist entries during ownership-aware observation. On rollback, first set
-   `INCOME_BLOCKED`, verify both JWT and legacy traffic are rejected, then perform the
-   legacy-owner-only data check; use `LEGACY_ONLY` only if it passes, otherwise require
-   forward-fix with `USER_ONLY`.
+6. Require legacy-owner Google login and run the initial backfill while `USER_ID` remains
+   nullable and income stays in `LEGACY_ONLY`.
+7. Activate `INCOME_BLOCKED`, run the delta backfill for rows written after the initial
+   backfill, verify no null ownership, deploy ownership-aware income, then switch to
+   `USER_ONLY`.
+8. Observe with the allowlist limited to the legacy owner; this is the rollback window while
+   `USER_ID` remains nullable. After observation, add the FK as `NOT VALID` and validate it,
+   add and validate a `USER_ID IS NOT NULL` CHECK, apply `NOT NULL` using the validated CHECK,
+   and drop the CHECK. From that point, recovery is only `INCOME_BLOCKED` followed by
+   forward-fix with `USER_ONLY`; never route to legacy income.
+9. Retire API Keys, validate reference isolation and cross-user denial, and complete rollout
+   observation.

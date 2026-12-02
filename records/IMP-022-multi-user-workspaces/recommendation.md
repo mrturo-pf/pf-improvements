@@ -36,9 +36,10 @@ sharing, while current income data remains individually owned.
 - Keep registration closed during rollout. Store approval separately in
   `USR_REGISTRATION_ALLOWLIST`, keyed by normalized email and requiring
   `email_verified=true`. Normalize by trimming surrounding spaces and converting to lowercase;
-  do not remove dots or plus suffixes. Provision `USR_USER` just-in-time only for the legacy
-  owner or an explicitly approved allowlist identity on first valid Google login. Workspace
-  invitations do not grant registration approval; unknown Google identities are rejected.
+  do not remove dots or plus suffixes. Provision `USR_USER` just-in-time only when the
+  normalized verified email has an active allowlist entry; the legacy owner is represented
+  by the first entry. Workspace invitations do not grant registration approval; unknown
+  Google identities are rejected.
   Revoking an allowlist entry blocks only new registration and never deactivates an existing
   user.
 - Treat the Identity Platform `uid` as the stable identity key; do not use email as the
@@ -55,6 +56,11 @@ sharing, while current income data remains individually owned.
   only when absent, and never changes an existing lifecycle state.
 - Allow authenticated users to create a workspace; atomically make the creator its first
   member and administrator.
+- Expose self-deactivation only. Require an explicit confirmation field and recent
+  authentication (`auth_time` no older than 5 minutes) before deactivation. Workspace admins
+  manage memberships but cannot deactivate identities; there is no system-admin API role in
+  this release. Recovery requires the future reactivation flow; this version provides no
+  recovery endpoint.
 - Permit only administrators to manage membership and roles; reject removal or demotion of
   the last member or administrator.
 - Use logical user deactivation and preserve financial ownership; do not auto-transfer data.
@@ -70,18 +76,23 @@ sharing, while current income data remains individually owned.
   business endpoints reject it; the explicitly documented `LEGACY_ONLY` transition is the
   temporary exception for the existing income client.
 - Keep income individually owned; workspace membership does not grant income access yet.
+  `INC_*.USER_ID` uses a physical `pf-db` foreign key to `USR_USER` with `ON DELETE RESTRICT`;
+  the FK enforces integrity without allowing income to read `USR_` tables.
   During transition, before ownership-aware income is deployed, the proxy uses configurable
   `LEGACY_ONLY` policy: it blocks JWT contexts from income and permits `LEGACY_NO_USER` only
   for the dedicated existing income client. After backfill and ownership-aware deployment,
   it switches to `USER_ONLY`: income accepts JWT ownership and rejects `LEGACY_NO_USER`.
-  Rollback to legacy income is allowed only while every `INC_` row belongs to the legacy
-  owner. Once another user's row exists, rollback is prohibited and recovery uses a
+  Rollback to legacy income is allowed only before the `NOT NULL`/FK constraint phase and
+  only while every `INC_` row belongs to the legacy owner. Once constraints are enforced,
+  legacy income cannot write `USER_ID`; recovery uses `INCOME_BLOCKED` followed by a
   forward-fix ownership-aware deployment. Freeze new allowlist entries during observation.
-- Let administrators invite existing PF users. Every membership after initial workspace
-  creation requires invitee acceptance; pending invitations are stored separately and do
-  not count as members or administrators. Invitations expire after 7 days; acceptance checks
-  expiry and marks the invitation `EXPIRED` lazily. A scheduled cleanup job is optional and
-  not required for correctness. Self-join is not enabled initially.
+- Let administrators invite by normalized email without exposing a user-search endpoint or
+  registration status. Return a generic response, and require the invitee to sign in with a
+  verified JWT email matching the invitation and accept before membership becomes active.
+  Pending invitations are stored separately and do not count as members or administrators.
+  Invitations expire after 7 days; acceptance checks expiry and marks the invitation
+  `EXPIRED` lazily. A scheduled cleanup job is optional and not required for correctness.
+  Self-join is not enabled initially.
 - Interpret workspace deletion as archival. An administrator may archive a workspace, which
   blocks new membership and business use while preserving membership/audit history; physical
   deletion is not part of the initial release. Archiving revokes all `PENDING` invitations;
@@ -98,23 +109,28 @@ sharing, while current income data remains individually owned.
 5. Expose authenticated health through the proxy and update Postman/reference consumers for
    JWT while retaining bounded API-Key compatibility. During this phase, block JWT income
    and allow `LEGACY_NO_USER` only to the existing income client.
-6. Require the legacy owner to complete Google Sign-In, backfill and validate all `INC_`
-   rows, then deploy ownership-aware income.
-7. Open JWT access to income and reject `LEGACY_NO_USER`; validate reference isolation,
-   cross-user denial, and migration rollback.
-8. Retire API Keys, complete rollout observation, and keep the allowlist limited to the
-   legacy owner until the final validation gate. Opening registration or adding identities
-   requires a later explicit decision.
+6. Require the legacy owner to complete Google Sign-In and run the initial backfill while
+   `USER_ID` remains nullable and income stays in `LEGACY_ONLY`.
+7. Set `INCOME_BLOCKED`, run the delta backfill for rows written after the initial backfill,
+   verify no null ownership, deploy ownership-aware income, and switch to `USER_ONLY`.
+8. Observe with the allowlist limited to the legacy owner; this is the real rollback window
+   while `USER_ID` remains nullable. Then apply the FK as `NOT VALID`, validate it, add and
+   validate a `USER_ID IS NOT NULL` CHECK, apply `NOT NULL` using the validated CHECK, and
+   drop the CHECK; after that, use only forward-fix recovery. Retire API Keys and complete the
+   final validation gate before opening registration or adding identities.
 
 ## Transition and rollback safety
 
 The proxy income policy and the income revision are separate deployment/configuration units.
-A rollback first sets the proxy policy to `INCOME_BLOCKED`, which rejects both JWT and
-`LEGACY_NO_USER` traffic to income. While traffic is blocked, verify that every `INC_` row
-belongs to the legacy owner. If the check passes, deploy the legacy income revision and
-then set the proxy policy to `LEGACY_ONLY`. If the check fails, restore `USER_ONLY` and use
-a forward-fix; once another user's row exists, legacy income is never safe. This ordering
-ensures the old income version is never exposed to JWT contexts or multi-user data.
+Before the `NOT NULL`/FK constraint phase, a rollback first sets the proxy policy to
+`INCOME_BLOCKED`, which rejects both JWT and `LEGACY_NO_USER` traffic. While traffic is
+blocked, verify that every `INC_` row belongs to the legacy owner. If the check passes,
+deploy the legacy income revision and then set `LEGACY_ONLY`. The ownership-aware cutover
+then uses `INCOME_BLOCKED` for the delta backfill, deploys the new revision, and switches to
+`USER_ONLY`; only after observation are the FK and `NOT NULL` constraints applied. After
+constraints are enforced, legacy income cannot write `USER_ID`; recovery uses
+`INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`. This ordering ensures the old
+income version is never exposed to JWT contexts or multi-user data.
 
 ## Why this design
 
@@ -132,11 +148,17 @@ ensures the old income version is never exposed to JWT contexts or multi-user da
 ## Guardrails and rollback
 
 Reject ambiguous legacy ownership, do not default it to an arbitrary account, and do not
-make `USER_ID` nullable to avoid migration work. Roll out additively: deploy identity and
-backfill support, create/link the legacy user, backfill and validate income ownership, then
-enforce required constraints and switch traffic. If validation fails, stop before the
-constraint phase and restore the prior income deployment; preserve any additive user data
-for diagnosis. No rollback may delete users, memberships, or financial records.
+leave the final `USER_ID` nullable to avoid migration work; it is nullable only during the
+staged backfill/cutover/observation window. Self-deactivation is irreversible in this
+release; accidental deactivation requires the future reactivation workflow and must be
+protected by explicit confirmation and recent authentication. Roll out additively: deploy identity and
+backfill support, create/link the legacy user, then run the initial backfill, activate
+`INCOME_BLOCKED`, run the cutover delta backfill, deploy
+ownership-aware income, switch to `USER_ONLY`, observe, and only then enforce constraints.
+If validation fails before the constraint phase, restore the prior income deployment; after
+constraints are enforced, do not deploy legacy income and use forward-fix from
+`INCOME_BLOCKED`/`USER_ONLY`. Preserve additive user data for diagnosis. No rollback may
+delete users, memberships, or financial records.
 
 ## Cost and security impact
 

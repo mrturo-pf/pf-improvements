@@ -19,7 +19,7 @@ and membership need a dedicated owner, while financial ownership must remain exp
 | Authentication context, status cache, backend routing | `pf-svc-gateway-proxy` | Extend existing proxy; validate context, provision users through introspection, and invoke protected backends |
 | Schema definitions and migrations | `pf-db` | Own all DDL, constraints, backfill support, and grants |
 | Reference data and `REF_` tables | `pf-svc-reference` / `pf-db` | No user or workspace relationship |
-| Income/payroll and `INC_` tables | `pf-svc-income` / `pf-db` | Exactly one required user relationship per row and operation |
+| Income/payroll and `INC_` tables | `pf-svc-income` / `pf-db` | Exactly one required user relationship per row and operation, with a physical FK to `USR_USER` |
 | Future shared financial data | Owning future service/table | Workspace relationship designed when the table exists |
 | HTTP request catalog and contract checks | `pf-postman` | Add approved user/workspace requests and user-scoped income coverage; keep secrets out of JSON |
 
@@ -37,22 +37,27 @@ The names below are design candidates and require review before implementation:
 - `USR_WORKSPACE_MEMBER`: active relationship between a user and workspace, with an
   administrator flag and membership timestamps. Only active memberships count toward
   workspace member/admin invariants.
-- `USR_WORKSPACE_INVITATION`: pending/accepted/revoked/expired invitation for an existing
-  PF user and workspace, with inviter, invitee, timestamps, and acceptance metadata. A
-  pending invitation is not a membership and never counts toward workspace invariants.
+- `USR_WORKSPACE_INVITATION`: pending/accepted/revoked/expired invitation addressed by
+  `INVITEE_EMAIL_NORMALIZED`, with inviter, workspace, timestamps, and acceptance metadata.
+  It does not require a pre-existing PF user. A pending invitation is not a membership and
+  never counts toward workspace invariants.
 - `USR_REGISTRATION_ALLOWLIST`: registration approval keyed by normalized email, with
   lifecycle, approval/revocation timestamps, and audit metadata. Normalize by trimming
   surrounding spaces and converting to lowercase; do not remove dots or plus suffixes.
   Revoking an entry blocks only new registration and never deactivates an existing user.
-  It is separate from workspace invitations because a person must be an approved PF user
-  before receiving a workspace membership invitation.
+  It is separate from workspace invitations because a workspace invitation may target a
+  not-yet-provisioned person, while registration approval still comes only from this table.
 
 A workspace has no direct `ADMIN_USER_ID`; administration is a property of a membership.
 This avoids two sources of truth and guarantees that an administrator is a member.
 Database checks/triggers or an equivalent transaction-safe constraint strategy must enforce:
 
 - unique `(workspace_id, user_id)` active membership;
-- at most one pending invitation for the same `(workspace_id, user_id)`;
+- at most one pending invitation for the same
+  `(workspace_id, invitee_email_normalized)`;
+- accepting requires the authenticated JWT email with `email_verified=true` to normalize to
+  exactly the invitation email;
+- inviting an already active member returns the same generic response as any other invitation;
 - invitations expire after 7 days; acceptance marks an expired invitation `EXPIRED` lazily;
 - invitation acceptance creates/activates membership transactionally;
 - archiving a workspace revokes all pending invitations;
@@ -72,8 +77,9 @@ Database checks/triggers or an equivalent transaction-safe constraint strategy m
 - removing the last administrator is rejected;
 - demoting or leaving the last administrator is rejected;
 - a member can be an administrator without being the only administrator;
-- deleting a user is rejected or performed through an explicit reassignment/deprovisioning
-  workflow, never as an accidental cascade that empties a workspace.
+- physical user deletion is not supported; users are logically deactivated and retained;
+- every `INC_*.USER_ID` has a physical foreign key to `USR_USER` with `ON DELETE RESTRICT`
+  (no cascade), coordinated by `pf-db` and enforced without direct service reads of `USR_`.
 
 A database constraint alone cannot express every aggregate invariant portably. The service
 must use transactions and lock the workspace membership set when changing membership or
@@ -95,8 +101,8 @@ shortcut. The approved contract is:
    and validates it against Identity Platform. It does not use the API Gateway service
    account token as the end-user identity. It calls an idempotent `pf-svc-user` upsert/
    introspection operation. A missing `uid` is inserted as `ACTIVE` only when the identity
-   is the legacy owner or has an active `USR_REGISTRATION_ALLOWLIST` entry; otherwise
-   registration is rejected. The operation reads first and inserts only when absent, and never changes
+   has an active `USR_REGISTRATION_ALLOWLIST` entry; the legacy owner is represented by the
+   first such entry. Otherwise registration is rejected. The operation reads first and inserts only when absent, and never changes
    the state of an existing user. It caches the active/disabled result for at most 60 seconds
    and forwards only a trusted user context to backend services.
 4. `pf-svc-income` and `pf-svc-reference` accept traffic only from the proxy's Cloud Run
@@ -126,12 +132,15 @@ The income policy is deployable configuration, not hard-coded behavior:
 - `LEGACY_ONLY`: allow the dedicated legacy client; reject JWT income contexts;
 - `USER_ONLY`: allow authorized user context; reject `LEGACY_NO_USER`.
 
-The rollback procedure first switches the proxy to `INCOME_BLOCKED`, eliminating the race
-between the data check and policy change. It then verifies that every `INC_` row belongs to
-the legacy owner. If the check passes, deploy the legacy income revision and switch to
-`LEGACY_ONLY`. If it fails, switch back to `USER_ONLY` and perform a forward-fix; legacy
-income is never exposed to multi-user data. The policy and income revision are separate,
-ordered deployment units.
+Before the `NOT NULL`/FK constraint phase, rollback first switches the proxy to
+`INCOME_BLOCKED`, eliminating the race between the data check and policy change. It then
+verifies that every `INC_` row belongs to the legacy owner. If the check passes, deploy the
+legacy income revision and switch to `LEGACY_ONLY`. The constraint phase occurs only after
+the ownership-aware revision is deployed, a cutover delta backfill has removed all null
+ownership, and the observation window has completed. After the constraint is enforced,
+legacy income is not a valid rollback target because it cannot write `USER_ID`; switch to
+`INCOME_BLOCKED` and perform a forward-fix with `USER_ONLY`. The policy and income revision
+are separate, ordered deployment units.
 
 This boundary is based on the documented capabilities of [API Gateway JWT and backend
 extensions](https://cloud.google.com/api-gateway/docs/oasv2-extensions), [API Gateway
@@ -204,11 +213,20 @@ Official references:
 
 The following policy decisions are approved:
 
+- The initial API exposes self-deactivation only. Workspace administrators manage memberships
+  but do not deactivate identities; no system-administrator API role is introduced. Emergency
+  operational disablement is an out-of-band operator action and is not a product endpoint.
+- Invitation creation accepts a normalized email, performs no user-search endpoint, and returns
+  a generic response that does not disclose whether the email belongs to PF. The invitation
+  can be accepted only after the email signs in and resolves to an existing/approved user.
+- `INC_*.USER_ID` uses a physical `pf-db` foreign key to `USR_USER` with `ON DELETE RESTRICT`;
+  this is a schema contract, not a service-to-service table read.
 - Google Sign-In through Identity Platform is the only initial login provider. Email/password,
   SMS, SAML, OIDC federation, and other providers are deferred.
 - The Identity Platform `uid` is the stable login subject and the unique mapping key in
-  `USR_USER`; provisioning is just-in-time only for the legacy owner and active registration-allowlist
-  identities. Unknown Google identities are rejected during rollout.
+  `USR_USER`; provisioning is just-in-time only for identities with an active
+  registration-allowlist entry; the legacy owner is the first entry. Unknown Google
+  identities are rejected during rollout.
 - Open registration remains disabled through the final rollout validation gate. The
   allowlist contains only the legacy owner until ownership-aware income observation completes;
   adding other identities or opening registration requires an explicit later decision.
@@ -242,7 +260,8 @@ The following are implementation facts to verify, not new architecture choices:
 - the exact configured legacy API Gateway consumer/key reference, without storing its value;
 - the final income policy configuration rollout and rollback evidence;
 - reactivation is explicitly out of scope for the initial release; a disabled user requires
-  a separately authorized future reactivation workflow.
+  a separately authorized future reactivation workflow;
+- self-deactivation requires explicit confirmation and `auth_time` no older than 5 minutes.
 
 These are implementation facts and delivery details, not open choices to replace the
 approved architecture.
@@ -251,8 +270,9 @@ approved architecture.
 
 The independent `pf-postman` repository must be part of the delivery, not an afterthought.
 After the owning services publish their API contracts, update the collection with the
-approved `pf-svc-user` requests for user creation/lookup, workspace creation, invitation/acceptance, membership exit,
-and administrator operations. Add sanitized variables and only the environments
+approved `pf-svc-user` requests for profile lookup/self-deactivation, workspace creation,
+invitation/acceptance, membership exit, and administrator operations. User creation is
+exercised only through the first-login JIT flow, not a direct create-user request. Add sanitized variables and only the environments
 needed by the approved contract; never commit API keys, tokens, passwords, or personal data.
 
 The collection must also cover the `pf-svc-income` user-context contract, including a
