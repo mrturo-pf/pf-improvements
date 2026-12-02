@@ -10,8 +10,8 @@ Use **Google Cloud Identity Platform** for managed authentication and identity p
 require a verified authentication context for all business endpoints. Implement a dedicated
 `pf-svc-user` as the sole owner of PF user profiles, workspaces, and
 membership behavior. Add `USR_USER`, `USR_WORKSPACE`, `USR_WORKSPACE_MEMBER`,
-`USR_WORKSPACE_INVITATION`, and `USR_REGISTRATION_ALLOWLIST` through `pf-db`, with
-membership administration represented by
+`USR_WORKSPACE_INVITATION`, `USR_REGISTRATION_ALLOWLIST`, and
+`USR_IDENTITY_ACTION_OUTBOX` through `pf-db`, with membership administration represented by
 an administrator flag on the active membership row. This gives one source of truth and makes the no-empty-workspace and no-
 empty-admin rules enforceable in one transaction boundary. Link `USR_USER` to the
 Identity Platform `uid` (or equivalent stable provider subject), never to a password or
@@ -24,8 +24,10 @@ providers are future decisions requiring a separate cost and security review. Fi
 Authentication Spark is no longer the selected fallback for this task.
 
 Require authentication for all business endpoints by default. Keep `pf-svc-reference` and all `REF_` tables global. Do not add identity or workspace
-columns there. Reference endpoints may require authentication, but the authenticated user
-must not change the global reference-data result unless a future contract explicitly says so.
+columns there. Every reference business endpoint requires authentication, but the
+authenticated user must not change the global reference-data result unless a future contract
+explicitly says so. The proxy liveness endpoint may be public; backend health is reachable
+only by native Cloud Run probes and is not publicly invokable.
 In `pf-svc-income`, add a required user ownership relationship to every
 `INC_` entity and require authenticated user context on every endpoint. Do not use a
 workspace as an authorization shortcut yet: workspace membership is prepared for future
@@ -59,22 +61,25 @@ sharing, while current income data remains individually owned.
 - Expose self-deactivation only. Require an explicit confirmation field and recent
   authentication (`auth_time` no older than 5 minutes) before deactivation. Workspace admins
   manage memberships but cannot deactivate identities; there is no system-admin API role in
-  this release. Recovery requires the future reactivation flow; this version provides no
-  recovery endpoint.
+  this release. Emergency disablement uses the Cloud Run Job with a required successor when
+  other active members remain and the target is the only admin. Recovery requires the future
+  reactivation flow; this version provides no recovery endpoint.
 - Permit only administrators to manage membership and roles; reject removal or demotion of
   the last member or administrator.
 - Use logical user deactivation and preserve financial ownership; do not auto-transfer data.
-  A sole workspace administrator cannot be deactivated until another member is promoted,
-  or the affected workspace is explicitly archived in the same transaction. Every service
-  rejects trusted context marked disabled; the proxy cache bounds the stale-token window
-  to at most 60 seconds.
+  A disabled user is not an active member or administrator. If the user is the sole member,
+  the workspace may be explicitly archived in the same transaction; if other active members
+  remain, administration must be transferred and the workspace must not be archived merely
+  because that admin is deactivated. Every service rejects trusted context marked disabled;
+  the proxy cache bounds the stale-token window to at most 60 seconds.
 - Remove API Keys from the user authentication flow after a bounded compatibility period.
   Migrate existing reference consumers and Postman first, then enforce JWT-only access.
 - Keep reference data global and require authentication for business endpoints, using a
-  temporary JWT/API-Key compatibility phase for existing consumers. In steady-state
-  `USER_ONLY`, a legacy API-Key request carries `LEGACY_NO_USER` and income/user/workspace
-  business endpoints reject it; the explicitly documented `LEGACY_ONLY` transition is the
-  temporary exception for the existing income client.
+  temporary JWT/API-Key compatibility phase for existing consumers. Legacy consumers use a
+  closed scope list: `REFERENCE_ONLY` reaches only reference, and `INCOME_ONLY` reaches only
+  pre-constraint income. The scopes are exclusive; each wrong-service combination is rejected.
+  In steady-state `USER_ONLY`, all legacy income requests are rejected; `LEGACY_ONLY` is the
+  temporary exception for the existing `INCOME_ONLY` client.
 - Keep income individually owned; workspace membership does not grant income access yet.
   `INC_*.USER_ID` uses a physical `pf-db` foreign key to `USR_USER` with `ON DELETE RESTRICT`;
   the FK enforces integrity without allowing income to read `USR_` tables.
@@ -103,17 +108,24 @@ sharing, while current income data remains individually owned.
 1. Implement the approved identity, registration gate, authentication, deactivation, and
    legacy-owner policy.
 2. Create `pf-db` migrations and least-privilege grants for the new `USR_` schema.
-3. Build `pf-svc-user` APIs and transaction-safe membership operations.
-4. Build and deploy `pf-svc-gateway-proxy`; configure API Gateway as its only invoker and
-   restrict backend invokers to the proxy identity.
-5. Expose authenticated health through the proxy and update Postman/reference consumers for
-   JWT while retaining bounded API-Key compatibility. During this phase, block JWT income
-   and allow `LEGACY_NO_USER` only to the existing income client.
+3. Build `pf-svc-user` APIs and transaction-safe membership operations. Deploy the dedicated
+   Cloud Run Job and Cloud Scheduler outbox schedule; give the Job its own Neon role,
+   Identity Platform permission, manual execution IAM, and audit trail. Use the same Job for
+   parameterized emergency disablement.
+4. Build and deploy `pf-svc-gateway-proxy`; configure API Gateway as its only invoker,
+   restrict backend invokers to the proxy identity, and keep introspection as an
+   application-internal route not published through API Gateway.
+5. Expose public proxy liveness and use native Cloud Run probes for backend health, and
+   update Postman/reference consumers for JWT while retaining bounded API-Key compatibility.
+   During this phase, block JWT income; `REFERENCE_ONLY` consumers remain scoped to reference
+   and only the `INCOME_ONLY` consumer can use legacy income.
 6. Require the legacy owner to complete Google Sign-In and run the initial backfill while
    `USER_ID` remains nullable and income stays in `LEGACY_ONLY`.
-7. Set `INCOME_BLOCKED`, run the delta backfill for rows written after the initial backfill,
+7. Migrate and validate the existing income client to send Google JWT user context while
+   income remains blocked for JWT under `LEGACY_ONLY`.
+8. Set `INCOME_BLOCKED`, run the delta backfill for rows written after the initial backfill,
    verify no null ownership, deploy ownership-aware income, and switch to `USER_ONLY`.
-8. Observe with the allowlist limited to the legacy owner; this is the real rollback window
+9. Observe with the allowlist limited to the legacy owner; this is the real rollback window
    while `USER_ID` remains nullable. Then apply the FK as `NOT VALID`, validate it, add and
    validate a `USER_ID IS NOT NULL` CHECK, apply `NOT NULL` using the validated CHECK, and
    drop the CHECK; after that, use only forward-fix recovery. Retire API Keys and complete the
@@ -123,14 +135,16 @@ sharing, while current income data remains individually owned.
 
 The proxy income policy and the income revision are separate deployment/configuration units.
 Before the `NOT NULL`/FK constraint phase, a rollback first sets the proxy policy to
-`INCOME_BLOCKED`, which rejects both JWT and `LEGACY_NO_USER` traffic. While traffic is
+`INCOME_BLOCKED`, which rejects both JWT and `LEGACY_NO_USER` traffic. The income client
+switches to `AUTH_MODE=API_KEY` and keeps the `INCOME_ONLY` key active. While traffic is
 blocked, verify that every `INC_` row belongs to the legacy owner. If the check passes,
 deploy the legacy income revision and then set `LEGACY_ONLY`. The ownership-aware cutover
-then uses `INCOME_BLOCKED` for the delta backfill, deploys the new revision, and switches to
-`USER_ONLY`; only after observation are the FK and `NOT NULL` constraints applied. After
-constraints are enforced, legacy income cannot write `USER_ID`; recovery uses
-`INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`. This ordering ensures the old
-income version is never exposed to JWT contexts or multi-user data.
+then uses `INCOME_BLOCKED` for the delta backfill, deploys the new revision, switches the
+client back to `AUTH_MODE=JWT`, and switches to `USER_ONLY`; only after observation are the
+FK and `NOT NULL` constraints applied. After constraints are enforced, legacy income cannot
+write `USER_ID`; recovery uses `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`.
+This ordering ensures the old income version is never exposed to JWT contexts or multi-user
+data.
 
 ## Why this design
 

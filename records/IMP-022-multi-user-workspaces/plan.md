@@ -14,8 +14,9 @@ Level: L
 - [x] Select Google Sign-In as the only initial provider and exclude email/password, SMS,
       SAML, OIDC federation, and other providers from the initial release.
 - [x] Keep registration closed during rollout; the allowlist contains only the legacy owner
-      until ownership-aware income observation completes. Open registration and adding other
-      allowlist identities require a later validation decision.
+      until constraints are applied, API Keys are retired, and the final validation gate
+      passes. Open registration and adding other allowlist identities require a later
+      validation decision.
 - [ ] Confirm the applicable Identity Platform free-tier/MAU limits and project billing
       configuration before enabling production traffic.
 - [ ] Define the compatibility window and removal plan for legacy API Key authentication;
@@ -24,12 +25,17 @@ Level: L
 - [ ] Define the `pf-svc-gateway-proxy` to `pf-svc-user` private status/introspection
       contract, service identity/IAM, trusted context propagation, and a maximum 60-second
       cache. API Gateway itself provides JWT validation only; it does not perform custom
-      authorization callouts or decision caching.
+      authorization callouts or decision caching. Introspection remains an application-
+      internal route not published through API Gateway.
 - [ ] Restrict `pf-svc-gateway-proxy` Cloud Run invoker permission to the API Gateway
-      service account; restrict `pf-svc-income`, `pf-svc-reference`, and protected
-      `pf-svc-user` business routes to the proxy service identity.
-- [ ] Define the disable flow: update `USR_USER`, disable the Identity Platform user, revoke
-      refresh tokens, and reject disabled context at the proxy/backends.
+      service account; restrict the `pf-svc-income`, `pf-svc-reference`, and `pf-svc-user`
+      Cloud Run services to the proxy service identity. Enforce route separation within
+      `pf-svc-user` application routing; IAM is service-level, not per-route.
+- [ ] Define the disable flow: update `USR_USER`, enqueue an idempotent Identity Platform
+      disable/revoke action, reject disabled context at the proxy/backends, and process
+      retries through a Cloud Run Job scheduled by Cloud Scheduler. The Job connects directly
+      to Neon and does not invoke `pf-svc-user` over HTTP; use the same Job path for manual
+      operational disablement.
 - [x] Approve logical user deactivation; physical deletion and automatic income ownership
       transfer are not part of the initial release.
 - [ ] Confirm the canonical legacy single-user owner and evidence for the income backfill;
@@ -43,10 +49,11 @@ Level: L
 ## 2. Database design in `pf-db`
 
 - [ ] Create `USR_USER`, `USR_WORKSPACE`, `USR_WORKSPACE_MEMBER`,
-      `USR_WORKSPACE_INVITATION`, and `USR_REGISTRATION_ALLOWLIST` with documented keys,
-      unique subject/membership/invitee-email rules, invitation status, approval lifecycle,
-      indexes, timestamps, and identifier-length compliance. Invitations store normalized
-      invitee email, not `USER_ID`; pending invitations do not count toward workspace invariants.
+      `USR_WORKSPACE_INVITATION`, `USR_REGISTRATION_ALLOWLIST`, and
+      `USR_IDENTITY_ACTION_OUTBOX` with documented keys, unique subject/membership/invitee-email
+      rules, invitation status, approval lifecycle, retry state, indexes, timestamps, and
+      identifier-length compliance. Invitations store normalized invitee email, not `USER_ID`;
+      pending invitations do not count toward workspace invariants.
 - [ ] Add uniqueness for identity subjects, workspace/user membership pairs, and normalized
       registration-allowlist emails.
 - [ ] Define invitation TTL as 7 days and lazy expiry on acceptance; scheduled cleanup is
@@ -63,6 +70,10 @@ Level: L
 - [ ] Prove that a workspace cannot exist without a member or administrator, including
       concurrent membership changes and administrator removal.
 - [ ] Add dedicated runtime grants for `pf-svc-user`; do not reuse owner/migration roles.
+- [ ] Grant the minimum approved Identity Platform administration permission to the
+      dedicated Cloud Run Job service identity for disabling users and revoking refresh tokens;
+      `pf-svc-user` runtime does not receive this permission. Validate the exact project-scoped
+      IAM role before deployment.
 - [ ] Define the staged income constraint migration in `pf-db`: add the ownership column as
       nullable before cutover, then apply the physical FK with `ON DELETE RESTRICT` and
       `NOT NULL` only after the ownership-aware observation window. Do not use cascading
@@ -85,19 +96,38 @@ Level: L
       deletion means archival; physical deletion is not part of the initial release.
 - [ ] Implement self-deactivation only with an explicit confirmation field and
       `auth_time` no older than 5 minutes; workspace-admin endpoints cannot deactivate users,
-      and no system-admin API role exists in this release. Document future reactivation as
-      the only recovery.
+      and no system-admin API role exists in this release. If other active workspace members
+      remain and the user is the only admin, reject with stable
+      `WORKSPACE_ADMIN_TRANSFER_REQUIRED`; the user must promote another member first.
+      Mark the database user disabled first, enqueue the idempotent Identity Platform
+      disable/revoke action, and process it with the Cloud Run Job scheduled by Cloud
+      Scheduler; the Job connects directly to Neon and does not invoke `pf-svc-user` over
+      HTTP. Document future reactivation as the only recovery.
 - [ ] Implement membership invitation/acceptance by normalized email without a user-search
       endpoint or registration-status disclosure; return generic responses and require the
       invitee's verified JWT email to match the invitation exactly before acceptance.
       Expose the private user-status/introspection operation for `pf-svc-gateway-proxy` use.
-- [ ] Reject last-member and last-administrator removal with stable API errors; require
-      administrator transfer or explicit workspace archival when deactivating a sole
-      member/admin. When multiple workspaces are affected, lock them in ascending workspace
-      ID order to avoid deadlocks.
+- [ ] Implement the emergency disable Job parameter map
+      `workspace_id -> successor_user_id`; lock all affected workspaces in ascending ID order,
+      require each successor to be an active member, promote each successor, and disable the
+      target in one transaction when the target is the only admin of a workspace with other
+      members. Reject missing, inactive, non-member, or ambiguous successors. If the target
+      is the sole member of a workspace, archive that workspace atomically as in
+      self-deactivation.
+- [ ] Reject last-member and last-administrator removal with stable API errors. Apply the
+      explicit sole-member archival or multi-member successor-transfer rules above. When
+      multiple workspaces are affected, lock them in ascending workspace ID order to avoid
+      deadlocks.
 - [ ] Add health, error, correlation, logging, and API documentation consistent with the
-      ecosystem contracts. Do not implement reactivation in the initial release.
+      ecosystem contracts. Keep proxy liveness public and backend health reachable only by
+      native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
+      initial release.
 - [ ] Add unit, repository, API, concurrency, and contract tests.
+- [ ] Create the Cloud Run Job and Cloud Scheduler schedule for outbox processing and manual
+      emergency disablement. Give the Job its own least-privilege Neon role, Identity Platform
+      administration permission, and audit every execution. Grant manual operators only the
+      required `run.jobs.run`/validated override permission; do not grant service invoker to
+      `pf-svc-user` for this path.
 
 ## 4. `pf-svc-gateway-proxy` implementation
 
@@ -110,33 +140,43 @@ Level: L
       and an unavailable `pf-svc-user` fails closed without forwarding the request.
 - [ ] Implement the maximum 60-second ACTIVE/DISABLED cache, including cache expiry and
       fail-closed behavior when status cannot be refreshed.
-- [ ] Emit `LEGACY_NO_USER` only for the dedicated legacy API Gateway consumer/key; arbitrary
-      API Keys are rejected. Keep income policy configuration separate from proxy code:
+- [ ] Emit scoped `LEGACY_NO_USER` only for a closed list of API Gateway consumers/keys:
+      `REFERENCE_ONLY` consumers reach only reference, and the `INCOME_ONLY` consumer reaches
+      only pre-constraint income. A `REFERENCE_ONLY` key is rejected by income under every
+      policy, and an `INCOME_ONLY` key is rejected by reference. Keep income policy separate:
       `INCOME_BLOCKED` during rollback checks, `LEGACY_ONLY` during the safe legacy window,
       and `USER_ONLY` after ownership deployment.
 - [ ] Generate the trusted internal user context and invoke protected backends with the
       proxy service identity; reject forged or malformed contexts.
 - [ ] Route `pf-svc-user` business endpoints through the proxy while keeping introspection
-      private to the proxy service identity and separate from user-facing routes.
+      as an application-internal route not published through API Gateway; separate it from
+      user-facing routes by application routing, not per-route IAM.
 - [ ] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
       tests, including first-login and disabled-user scenarios.
-- [ ] Expose backend health through the proxy or configure authenticated health checks;
-      direct public backend health endpoints are not allowed after IAM restriction.
+- [ ] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
+      for private backends; backend health must not require an end-user JWT and must not be
+      publicly invokable.
 
 ## 5. `pf-svc-income` migration
 
-- [ ] Inventory every `INC_` table and endpoint and classify its user ownership requirement.
+- [ ] Inventory every `INC_` table and endpoint and confirm that every `INC_` table/entity
+      requires exactly one user owner; document no exceptions in this phase.
 - [ ] Add required user references and migration/backfill support for every income entity,
       keeping `USER_ID` nullable through initial backfill, cutover, and observation.
 - [ ] Require verified Identity Platform user context on create, read, update, delete,
-      import, and prediction flows.
+      import, and prediction flows; migrate the existing income client to JWT before
+      switching income to `USER_ONLY`. Add a runtime `AUTH_MODE=JWT|API_KEY` configuration
+      so rollback can return the client to the `INCOME_ONLY` key without redeploying it.
+      Do not revoke that key until the `NOT NULL`/FK constraint phase is complete.
 - [ ] Ensure cross-user identifiers cannot bypass ownership filters.
 - [ ] Explicitly reject workspace-only authorization and workspace sharing in this phase.
 - [ ] Add positive same-user and negative cross-user authorization tests.
 - [ ] Update `docs/api.md`, fixtures, and deployment configuration.
 - [ ] Before ownership-aware income is deployed, deploy configurable `LEGACY_ONLY` policy:
-      block JWT contexts from income and allow `LEGACY_NO_USER` only for the dedicated legacy
-      consumer/key. With ownership-aware income, switch to `USER_ONLY` and reject legacy.
+      block JWT contexts from income and allow `LEGACY_NO_USER` only for the dedicated
+      `INCOME_ONLY` consumer/key. Configure a closed `REFERENCE_ONLY` consumer/key list for
+      legacy reference clients; arbitrary API Keys are rejected. With ownership-aware income,
+      switch to `USER_ONLY` and reject legacy.
 - [ ] During `INCOME_BLOCKED`, run a delta backfill for rows written by legacy after the
       initial backfill; verify no `INC_` row has null ownership before opening `USER_ONLY`.
 - [ ] Deploy ownership-aware income, open `USER_ONLY`, and observe with the allowlist frozen
@@ -154,6 +194,8 @@ Level: L
 - [ ] Add sanitized LOCAL/GCP environment placeholders without credentials or personal data.
 - [ ] Add same-user income coverage and isolated cross-user denial coverage in the correct
       Postman validation tier; do not put mutating cases in the read-only smoke subset.
+- [ ] Test legacy scope cross-products: `REFERENCE_ONLY` is rejected by income under every
+      policy, and `INCOME_ONLY` is rejected by reference.
 - [ ] Verify OpenAPI-to-Postman coverage and run the repository's JSON/diff checks.
 - [ ] Keep reference requests free of user/workspace variables and context.
 
@@ -161,7 +203,9 @@ Level: L
 
 - [ ] Migrate existing reference consumers to JWT while retaining a bounded API-Key compatibility
       window; enforce JWT-only access only after consumer validation.
-- [ ] Verify `pf-svc-reference` endpoints and `REF_` tables remain global and unchanged.
+- [ ] Verify `pf-svc-reference` endpoints and `REF_` tables remain global and unchanged;
+      verify every reference business endpoint requires authentication while proxy liveness
+      remains public and backend health is handled only by native Cloud Run probes.
 - [ ] Add no workspace columns or foreign keys to current reference data.
 - [ ] Record future financial-table sharing as a separate design decision when tables exist.
 - [ ] Define whether future tables support user ownership, workspace ownership, or both.
@@ -171,21 +215,38 @@ Level: L
 - [ ] Run schema migration tests against a disposable database.
 - [ ] Test workspace invariants under concurrent invitation/acceptance/exit/admin operations.
 - [ ] Test disabling a user who is sole admin across multiple workspaces, locking affected
-      workspaces in ascending workspace ID order to avoid deadlocks.
+      workspaces in ascending workspace ID order to avoid deadlocks. Test that self-deactivation
+      with other active members fails with `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, while a sole
+      member may archive its workspace atomically.
+- [ ] Test emergency disablement with a valid workspace-to-successor map, and reject missing,
+      inactive, non-member, ambiguous, and incomplete maps. Test multiple workspaces,
+      sole-member archival, transaction rollback, and post-operation member/admin invariants.
 - [ ] Test registration rejection for unknown/unverified Google emails and acceptance for
       allowlisted verified emails; test legacy-owner first-login provisioning.
 - [ ] Test self-deactivation without confirmation or recent `auth_time` is rejected and
       confirmed self-deactivation preserves ownership without a reactivation endpoint.
+- [ ] Test database-first disable ordering, durable outbox creation, idempotent retry, and
+      eventual Identity Platform disable/revoke after a simulated external failure.
 - [ ] Test zero-workspace users and many-workspace users.
 - [ ] Test a workspace with one member/admin and a workspace with multiple admins.
 - [ ] Verify any business request without valid authentication fails closed; verify income
       requests additionally reject missing or mismatched user ownership context.
 - [ ] Verify one user cannot read or mutate another user's income data.
+- [ ] Verify income rollback before constraints sets `INCOME_BLOCKED`, returns the client
+      to `AUTH_MODE=API_KEY` with its `INCOME_ONLY` key active, verifies ownership, and
+      switches to legacy income. Verify re-cutover repeats delta backfill and restores
+      `AUTH_MODE=JWT`/`USER_ONLY`.
 - [ ] Verify reference requests require authentication but do not require user/workspace
       context or alter the global `REF_` data scope; verify `LEGACY_NO_USER` cannot reach
       income in `USER_ONLY` or reach user/workspace operations. Verify it is allowed for the
-      dedicated legacy income client only in `LEGACY_ONLY`.
+      dedicated `INCOME_ONLY` client only in `LEGACY_ONLY`; `REFERENCE_ONLY` remains limited
+      to reference.
 - [ ] Run integration, API, Postman, health, and rollback checks in dependency order.
+- [ ] Run native Cloud Run startup/liveness probe checks for private backends and public
+      proxy liveness; do not require a user JWT for backend probes.
+- [ ] Run multi-user authorization, invitation, concurrency, and cross-user tests in a
+      non-production project with its own Identity Platform configuration and test identities;
+      do not expand the production allowlist for test coverage.
 - [ ] Verify invitation expiry, archival revocation, archived-workspace acceptance denial,
       disabled-user rejection, and that `INCOME_BLOCKED` rejects both JWT and `LEGACY_NO_USER`
       traffic.
@@ -196,7 +257,7 @@ Level: L
 - [ ] Before the `NOT NULL`/FK constraint phase, test rollback by setting `INCOME_BLOCKED`,
       verifying it rejects both JWT and `LEGACY_NO_USER`, checking that every `INC_` row
       belongs to the legacy owner, then deploying legacy income and setting `LEGACY_ONLY`.
-      After a pre-constraint rollback, verify that re-cutover repeats the complete step-7
+      After a pre-constraint rollback, verify that re-cutover repeats the complete step-8
       sequence, including `INCOME_BLOCKED`, delta backfill, and the null-ownership check.
       After constraints are enforced, verify legacy rollback is prohibited and recovery uses
       `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`.
@@ -207,21 +268,26 @@ Level: L
 1. Implement the approved identity, registration gate, status/introspection, and ownership
    decisions.
 2. Implement `USR_` schema and grants.
-3. Deploy `pf-svc-user` without enabling income sharing.
-4. Deploy `pf-svc-gateway-proxy`; configure API Gateway as its only invoker and protect
-   proxy introspection/business routes with separate IAM/application boundaries.
-5. Restrict backend invokers to the proxy, expose authenticated health through the proxy,
-   and update Postman/reference consumers for JWT with bounded API-Key compatibility. Keep
-   JWT income blocked and permit `LEGACY_NO_USER` only for the existing income client.
+3. Deploy `pf-svc-user` without enabling income sharing, and deploy the dedicated Cloud Run
+   Job plus Cloud Scheduler outbox schedule.
+4. Deploy `pf-svc-gateway-proxy`; configure API Gateway as its only invoker and keep
+   introspection application-internal, not published through API Gateway.
+5. Restrict backend services to the proxy identity, use public proxy liveness and native
+   private backend probes, and update Postman/reference consumers for JWT with bounded
+   API-Key compatibility. Keep JWT income blocked; `REFERENCE_ONLY` consumers remain
+   reference-scoped and `INCOME_ONLY` is limited to the existing income client.
 6. Require legacy-owner Google login and run the initial backfill while `USER_ID` remains
    nullable and income stays in `LEGACY_ONLY`.
-7. Activate `INCOME_BLOCKED`, run the delta backfill for rows written after the initial
+7. Migrate and validate the existing income client to send Google JWT user context while
+   income remains blocked for JWT under `LEGACY_ONLY`; configure runtime `AUTH_MODE=JWT|API_KEY`
+   and retain the `INCOME_ONLY` key until constraints are complete.
+8. Activate `INCOME_BLOCKED`, run the delta backfill for rows written after the initial
    backfill, verify no null ownership, deploy ownership-aware income, then switch to
    `USER_ONLY`.
-8. Observe with the allowlist limited to the legacy owner; this is the rollback window while
+9. Observe with the allowlist limited to the legacy owner; this is the rollback window while
    `USER_ID` remains nullable. After observation, add the FK as `NOT VALID` and validate it,
    add and validate a `USER_ID IS NOT NULL` CHECK, apply `NOT NULL` using the validated CHECK,
    and drop the CHECK. From that point, recovery is only `INCOME_BLOCKED` followed by
    forward-fix with `USER_ONLY`; never route to legacy income.
-9. Retire API Keys, validate reference isolation and cross-user denial, and complete rollout
-   observation.
+10. Retire API Keys only after constraints are complete, validate reference isolation and
+   cross-user denial, and complete the final rollout gate before expanding the allowlist.

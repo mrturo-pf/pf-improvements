@@ -28,7 +28,7 @@ service owning a domain writes its domain data.
 
 ## Proposed `USR_` relational model
 
-The names below are design candidates and require review before implementation:
+The following approved table names and ownership boundaries are implementation targets:
 
 - `USR_USER`: stable internal user identifier, normalized identity attributes, lifecycle
   state, and timestamps. Authentication-provider subject values must be unique but are not
@@ -47,6 +47,9 @@ The names below are design candidates and require review before implementation:
   Revoking an entry blocks only new registration and never deactivates an existing user.
   It is separate from workspace invitations because a workspace invitation may target a
   not-yet-provisioned person, while registration approval still comes only from this table.
+- `USR_IDENTITY_ACTION_OUTBOX`: durable disable/revoke actions with idempotency key, status,
+  retry count, next-attempt timestamp, and audit timestamps. A Cloud Run Job retries failed
+  Identity Platform operations after the database state is already disabled.
 
 A workspace has no direct `ADMIN_USER_ID`; administration is a property of a membership.
 This avoids two sources of truth and guarantees that an administrator is a member.
@@ -65,6 +68,7 @@ Database checks/triggers or an equivalent transaction-safe constraint strategy m
 - the initial workspace creator is inserted directly as the first active member/admin;
 - all later additions require administrator invitation and invitee acceptance; self-join is
   not enabled initially;
+- disabled users are not active members or administrators for workspace invariants;
 - no duplicate identity subject;
 - normalized allowlist email is unique;
 - revoking an allowlist entry does not change an existing `USR_USER` lifecycle state;
@@ -110,37 +114,53 @@ shortcut. The approved contract is:
    is denied by Cloud Run IAM; services still validate the context shape and apply domain
    authorization. They do not read `USR_` tables directly. API Gateway is the only allowed
    invoker of the proxy; `pf-svc-user` business endpoints are also reached through the proxy.
-5. `pf-svc-user` disables the corresponding Identity Platform user and revokes refresh
-   tokens when a user is disabled. The short cache bounds, but does not eliminate, the
-   maximum stale-token window. The private introspection/upsert operation is distinguished
-   from business endpoints by an internal route and IAM caller identity; business clients
-   cannot invoke it as a user operation.
+5. The private introspection/upsert route is an application-internal route that is not
+   published in API Gateway and is callable only by the proxy's authenticated internal
+   request path. The same Cloud Run IAM identity protects the `pf-svc-user` service as a
+   whole; route separation is enforced by application routing, not per-route IAM.
+6. `pf-svc-user` first marks a user disabled in the database, which the proxy respects within
+   the cache bound, then enqueues an idempotent Identity Platform disable/revoke action.
+   A Cloud Run Job, scheduled by Cloud Scheduler, processes the outbox with direct Neon
+   access and retries failures; it does not invoke `pf-svc-user` over HTTP. The same Job
+   logic is the only approved path for manual operational disablement, preserving workspace
+   invariants. Its service account receives the approved Identity Platform administration
+   permission (for example, the project-scoped `roles/identitytoolkit.admin`, subject to
+   least-privilege validation).
 
 API keys must not be treated as the end-user identity; when the caller is a person, the
 verified Identity Platform token is the source of the user subject. During the bounded
-legacy API-Key window, the proxy emits a `LEGACY_NO_USER` context: reference may serve
-legacy global data, while income may serve only the existing legacy income client. JWT
-contexts are blocked from income until ownership-aware income is deployed; after that
-transition, income accepts user context and rejects `LEGACY_NO_USER`. The legacy client is
-identified by one dedicated API Gateway consumer/key configured outside the repository (or
-an equivalent secret-backed exact-key matcher); arbitrary API Keys are never accepted.
-Internal service calls use service identity/IAM, not a shared user API key.
+legacy API-Key window, the proxy emits a scoped `LEGACY_NO_USER` context. A closed list of
+API Gateway consumers/keys is configured with `REFERENCE_ONLY` or `INCOME_ONLY` scope;
+arbitrary API Keys are never accepted. Reference legacy consumers receive only global
+reference data. Income receives only the dedicated legacy income consumer. Internal service
+calls use service identity/IAM, not a shared user API key.
 
-The income policy is deployable configuration, not hard-coded behavior:
+The legacy consumer scope and income policy are separate configuration axes.
+
+Legacy consumer scopes:
+
+- `REFERENCE_ONLY`: legacy context may reach only global reference endpoints;
+- `INCOME_ONLY`: legacy context may reach only the pre-constraint income client.
+
+Income policies:
 
 - `INCOME_BLOCKED`: reject all income traffic during a rollback decision;
-- `LEGACY_ONLY`: allow the dedicated legacy client; reject JWT income contexts;
+- `LEGACY_ONLY`: allow the `INCOME_ONLY` consumer; reject JWT income contexts;
 - `USER_ONLY`: allow authorized user context; reject `LEGACY_NO_USER`.
 
+A `REFERENCE_ONLY` consumer is rejected by income under every policy, and an `INCOME_ONLY`
+consumer is rejected by reference.
+
 Before the `NOT NULL`/FK constraint phase, rollback first switches the proxy to
-`INCOME_BLOCKED`, eliminating the race between the data check and policy change. It then
+`INCOME_BLOCKED`, eliminating the race between the data check and policy change. The income
+client switches to `AUTH_MODE=API_KEY` and keeps the `INCOME_ONLY` key active. It then
 verifies that every `INC_` row belongs to the legacy owner. If the check passes, deploy the
 legacy income revision and switch to `LEGACY_ONLY`. The constraint phase occurs only after
 the ownership-aware revision is deployed, a cutover delta backfill has removed all null
 ownership, and the observation window has completed. After the constraint is enforced,
 legacy income is not a valid rollback target because it cannot write `USER_ID`; switch to
-`INCOME_BLOCKED` and perform a forward-fix with `USER_ONLY`. The policy and income revision
-are separate, ordered deployment units.
+`INCOME_BLOCKED` and perform a forward-fix with `USER_ONLY`. On re-cutover, restore
+`AUTH_MODE=JWT`. The policy and income revision are separate, ordered deployment units.
 
 This boundary is based on the documented capabilities of [API Gateway JWT and backend
 extensions](https://cloud.google.com/api-gateway/docs/oasv2-extensions), [API Gateway
@@ -149,16 +169,19 @@ and [Cloud Run service-to-service authentication](https://cloud.google.com/run/d
 Those documents do not provide a native custom authorization callout or configurable cache
 for authorization decisions, so that responsibility belongs to `pf-svc-gateway-proxy`.
 
-`pf-svc-income` must require a user context for every business endpoint and persist a non-null foreign
-key/reference to the owning user for every `INC_` entity. A workspace ID must not be accepted
+`pf-svc-income` must require a user context for every business endpoint and persist a non-null
+foreign key to the owning user for every `INC_` entity. A workspace ID must not be accepted
 as a substitute for the user ID in this phase. Workspace membership may be used later for
-sharing, but it is not an income authorization grant today.
+sharing, but it is not an income authorization grant today. The physical FK intentionally
+couples `INC_` and `USR_` to the shared Neon database; moving to database-per-service later
+would require an explicit contract/migration redesign.
 
 `pf-svc-reference` must not receive a user or workspace filter merely because other services
-become multi-user. Its data contract remains global, but its business endpoints should still
-require a valid Identity Platform authentication context unless a specific public health or
-operational exception is approved. Authentication proves who is calling; it does not create
-a `USER_ID` or `WORKSPACE_ID` relationship in `REF_` tables.
+become multi-user. Its data contract remains global, and every business endpoint requires a
+valid Identity Platform authentication context. The proxy liveness endpoint may be public;
+backend health is handled by native Cloud Run probes and is not publicly invokable or
+exposed as a user endpoint. Authentication proves who is calling; it does not create a
+`USER_ID` or `WORKSPACE_ID` relationship in `REF_` tables.
 
 ## Migration risks
 
@@ -180,8 +203,9 @@ to select or authorize a PF user's records. During migration, any retained API K
 is compatibility-only, explicitly bounded, and scheduled for removal.
 
 All business endpoints require authentication by default, including `pf-svc-reference`.
-Reference data remains global and has no user/workspace foreign key. Health and explicitly
-approved operational endpoints may be unauthenticated; each exception must be documented.
+Reference data remains global and has no user/workspace foreign key. Proxy liveness is
+public; backend health is reachable only by native Cloud Run probes and is not publicly
+invokable or exposed as a user endpoint.
 
 ## GCP identity-service options and cost baseline
 
@@ -215,10 +239,14 @@ The following policy decisions are approved:
 
 - The initial API exposes self-deactivation only. Workspace administrators manage memberships
   but do not deactivate identities; no system-administrator API role is introduced. Emergency
-  operational disablement is an out-of-band operator action and is not a product endpoint.
+  operational disablement uses the Cloud Run Job with the map
+  `workspace_id → successor_user_id`: the Job requires an active successor for each affected
+  workspace, promotes each successor, and disables the target in one transaction when needed.
+  Operators must not disable Identity Platform directly and bypass workspace invariants.
 - Invitation creation accepts a normalized email, performs no user-search endpoint, and returns
   a generic response that does not disclose whether the email belongs to PF. The invitation
-  can be accepted only after the email signs in and resolves to an existing/approved user.
+  can be accepted only after the email signs in with a verified matching JWT and resolves to
+  an approved user through the normal JIT flow.
 - `INC_*.USER_ID` uses a physical `pf-db` foreign key to `USR_USER` with `ON DELETE RESTRICT`;
   this is a schema contract, not a service-to-service table read.
 - Google Sign-In through Identity Platform is the only initial login provider. Email/password,
@@ -228,8 +256,9 @@ The following policy decisions are approved:
   registration-allowlist entry; the legacy owner is the first entry. Unknown Google
   identities are rejected during rollout.
 - Open registration remains disabled through the final rollout validation gate. The
-  allowlist contains only the legacy owner until ownership-aware income observation completes;
-  adding other identities or opening registration requires an explicit later decision.
+  allowlist contains only the legacy owner until constraints are applied, API Keys are retired,
+  and the final validation gate passes; adding other identities or opening registration
+  requires an explicit later decision.
   Approval lives in `USR_REGISTRATION_ALLOWLIST`, keyed by normalized email; Google JWT
   `email_verified=true` is mandatory. Workspace invitations do not grant registration approval.
 - API Gateway and service-side token validation are required. `pf-svc-gateway-proxy`
@@ -244,16 +273,18 @@ The following policy decisions are approved:
   administrator cannot be removed or demoted.
 - All membership additions after workspace creation use administrator invitation followed by
   invitee acceptance; pending invitations do not count as members or administrators.
-- If deactivation would leave a user as the sole member/admin of a workspace, deactivation
-  requires an explicit archive of that workspace in the same transaction. Otherwise the
-  user must first transfer administration to another active member.
+- Disabled users do not count as active members or administrators. If deactivation would
+  leave a user as the sole member of a workspace, explicit archival may occur in the same
+  transaction. If other members remain, the user must transfer administration to another
+  active member; deactivation must not archive a workspace that still has active members.
 - Directly associated user ownership is the only current financial authorization model;
   workspace sharing remains deferred.
 
 The following are implementation facts to verify, not new architecture choices:
 
 - the exact legacy user identity and evidence needed for the income backfill;
-- the final inventory of public health/operational endpoints;
+- the final inventory of public health/operational endpoints, using public proxy liveness and
+  native private backend probes;
 - the concrete API schemas and compatibility dates for API Key removal;
 - the future financial tables that may eventually support workspace sharing;
 - the final `pf-svc-gateway-proxy` trusted-context contract and Cloud Run IAM allowlist;

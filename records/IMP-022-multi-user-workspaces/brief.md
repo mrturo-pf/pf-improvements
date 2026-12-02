@@ -25,19 +25,22 @@ future sharing of financial data.
   login; the legacy owner is the first such entry.
 - API Keys are not the end-user authentication mechanism and will be removed from the
   authenticated business flow after compatibility migration. The temporary legacy path
-  accepts only one dedicated API Gateway consumer/key; arbitrary API Keys are rejected.
+  accepts only a closed list of API Gateway consumers/keys with explicit scopes; arbitrary
+  API Keys are rejected.
 - Gateway and services validate the authentication context; services do not trust a
   caller-supplied user ID header.
 - All business endpoints require authentication by default, including global reference
-  endpoints. Health and explicitly approved operational endpoints may be exceptions.
+  endpoints. The proxy liveness health endpoint may be public; backend health is reachable
+  only by native Cloud Run probes and is not publicly invokable.
 - User deletion is replaced by logical deactivation; physical deletion is not supported and
   financial ownership is not transferred automatically. The initial API exposes confirmed
   self-deactivation only, requiring recent authentication; workspace admins do not
   deactivate identities and no system-admin API role is introduced. Recovery requires a
   future reactivation flow.
 - Open Google registration is disabled during rollout and remains disabled until the final
-  validation gate; unknown identities are rejected rather than provisioned. The legacy owner
-  is the first allowlist entry loaded by migration/configuration.
+  validation gate. The allowlist contains only the legacy owner until constraints are applied,
+  API Keys are retired, and the final validation gate passes; unknown identities are rejected
+  rather than provisioned.
 - Authentication does not imply a user/workspace relationship in every domain.
 
 ## Required behavior
@@ -57,12 +60,15 @@ future sharing of financial data.
 6. A workspace must always have at least one member and at least one administrator.
 7. Workspace invitations store normalized invitee email; acceptance requires a matching
    `email_verified=true` JWT email, and pending invitations do not count as memberships.
-8. An administrator must also be a member of the same workspace; one member may be the
+8. A disabled user is not an active member or administrator for workspace invariants; normal
+   deactivation requires admin transfer unless the user is the sole workspace member, when
+   archival may occur atomically.
+9. An administrator must also be a member of the same workspace; one member may be the
    sole administrator, or several members may administer it.
-9. `pf-svc-reference` and `REF_` tables remain independent of users and workspaces.
-10. Every `pf-svc-income` operation and every `INC_` row must identify exactly one user;
+10. `pf-svc-reference` and `REF_` tables remain independent of users and workspaces.
+11. Every `pf-svc-income` operation and every `INC_` row must identify exactly one user;
     income data may not be orphaned or shared through a workspace in this phase.
-11. Workspace relationships for future financial tables are intentionally deferred until
+12. Workspace relationships for future financial tables are intentionally deferred until
     those tables exist. Current associations are only user-to-user/identity associations.
 
 ## Non-objectives
