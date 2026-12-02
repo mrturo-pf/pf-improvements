@@ -495,6 +495,25 @@
       "plan_url": "https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-017-gateway-api-key-ownership/plan.md",
       "next_action": "Completed: gateway-owned API-key enforcement, service removal, IAM boundary, Postman integration, and direct income-to-reference identity flow are deployed; residual revocation, restriction, rollback, and documentation risks are accepted operational follow-up.",
       "metadata_status": "completed with accepted operational limitations; closure recorded in IMP-017 plan on 2026-11-23"
+    },
+    {
+      "id": "IMP-022",
+      "slug": "multi-user-workspaces",
+      "level": "L",
+      "type": "architecture",
+      "owner": "pf-base",
+      "affected": [
+        "pf-db",
+        "pf-postman",
+        "pf-svc-user",
+        "pf-svc-income",
+        "pf-svc-reference"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-022-multi-user-workspaces/plan.md",
+      "next_action": "Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.",
+      "metadata_status": "proposed; design authorization pending"
     }
   ]
 }

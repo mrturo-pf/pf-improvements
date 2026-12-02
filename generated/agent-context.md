@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `31`
+- Items: `32`
 
 ## Improvement references
 
@@ -287,4 +287,13 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-svc-common`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: gateway-owned API-key enforcement, service removal, IAM boundary, Postman integration, and direct income-to-reference identity flow are deployed; residual revocation, restriction, rollback, and documentation risks are accepted operational follow-up.
 - Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-017-gateway-api-key-ownership/plan.md
+- Issue: pending coordination issue
+
+### IMP-022 — multi-user-workspaces
+
+- Level: `L`; type: `architecture`
+- Owner: `pf-base`
+- Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`
+- Next action: Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.
+- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-022-multi-user-workspaces/plan.md
 - Issue: pending coordination issue
