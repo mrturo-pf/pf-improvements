@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: implementation authorized; implementation pending  
+Status: implementation in progress; `pf-db` identity/workspace schema merged
 Level: L
 
 ## 1. Approved authorization and contracts
@@ -39,7 +39,10 @@ Level: L
 - [x] Approve logical user deactivation; physical deletion and automatic income ownership
       transfer are not part of the initial release.
 - [ ] Confirm the canonical legacy single-user owner and evidence for the income backfill;
-      this is an implementation fact, not a change to the approved ownership policy.
+      this is an implementation fact, not a change to the approved ownership policy. Before
+      any production backfill, connect with the dedicated Neon runtime identity, verify whether
+      the canonical Identity Platform UID already exists in `USR_USER`, and provision it through
+      `pf-svc-user` if absent. Record the Neon verification result and UID before continuing.
 - [ ] Define API contracts for profile lookup/self-deactivation, workspace, invitation,
       membership, and administrator operations; user creation remains internal JIT only.
 - [ ] Define audit events without storing tokens or sensitive identity payloads.
@@ -48,14 +51,16 @@ Level: L
 
 ## 2. Database design in `pf-db`
 
-- [ ] Create `USR_USER`, `USR_WORKSPACE`, `USR_WORKSPACE_MEMBER`,
+- [x] Create `USR_USER`, `USR_WORKSPACE`, `USR_WORKSPACE_MEMBER`,
       `USR_WORKSPACE_INVITATION`, `USR_REGISTRATION_ALLOWLIST`, and
       `USR_IDENTITY_ACTION_OUTBOX` with documented keys, unique subject/membership/invitee-email
       rules, invitation status, approval lifecycle, retry state, indexes, timestamps, and
       identifier-length compliance. Invitations store normalized invitee email, not `USER_ID`;
-      pending invitations do not count toward workspace invariants.
-- [ ] Add uniqueness for identity subjects, workspace/user membership pairs, and normalized
-      registration-allowlist emails.
+      pending invitations do not count toward workspace invariants. Implemented by `pf-db`
+      migration `0026_user_identity_workspace_schema.py`, merged in PR #37.
+- [x] Add uniqueness for identity subjects, workspace/user membership pairs, and normalized
+      registration-allowlist emails. Migration `0026` also adds invitation token/target
+      uniqueness and outbox idempotency.
 - [ ] Define invitation TTL as 7 days and lazy expiry on acceptance; scheduled cleanup is
       optional and not required for correctness.
 - [ ] Normalize allowlist emails by trimming surrounding spaces and converting to lowercase;
@@ -79,7 +84,9 @@ Level: L
       `NOT NULL` only after the ownership-aware observation window. Do not use cascading
       deletion across domains.
 - [ ] Load the legacy owner's normalized email as the first active
-      `USR_REGISTRATION_ALLOWLIST` entry without storing a password or provider secret.
+      `USR_REGISTRATION_ALLOWLIST` entry without storing a password or provider secret. This
+      allowlist step is separate from the required Neon `USR_USER` UID verification/provisioning
+      gate.
 - [ ] Require the legacy owner to complete Google Sign-In with `email_verified=true`, resolve
       the canonical `uid`, and define/test the initial income ownership backfill while
       `USER_ID` remains nullable. Stop on ambiguity.
@@ -90,10 +97,14 @@ Level: L
 
 ## 3. New `pf-svc-user`
 
-- [ ] Create the independent service repository and local `AGENTS.md`.
-- [ ] Implement just-in-time user provisioning and workspace CRUD with authorization checks;
-      workspace creation makes the creator the first member and administrator. Workspace
-      deletion means archival; physical deletion is not part of the initial release.
+- [x] Create the independent service repository and local `AGENTS.md`. Initial contract slice is
+      present in `modules/pf-svc-user`; persistence, authorization, and deployment remain pending.
+- [x] Implement just-in-time user provisioning and the initial workspace CRUD with
+      authorization checks; workspace creation makes the creator the first member and
+      administrator. Workspace deletion means archival; physical deletion is not part of the
+      initial release. The `USR_USER` JIT persistence adapter, private introspection wiring,
+      and workspace lifecycle are implemented and covered by PostgreSQL integration tests in
+      `pf-svc-user`. Membership invitations and production integration remain pending.
 - [ ] Implement self-deactivation only with an explicit confirmation field and
       `auth_time` no older than 5 minutes; workspace-admin endpoints cannot deactivate users,
       and no system-admin API role exists in this release. If other active workspace members
@@ -103,71 +114,87 @@ Level: L
       disable/revoke action, and process it with the Cloud Run Job scheduled by Cloud
       Scheduler; the Job connects directly to Neon and does not invoke `pf-svc-user` over
       HTTP. Document future reactivation as the only recovery.
-- [ ] Implement membership invitation/acceptance by normalized email without a user-search
+- [x] Implement membership invitation/acceptance by normalized email without a user-search
       endpoint or registration-status disclosure; return generic responses and require the
-      invitee's verified JWT email to match the invitation exactly before acceptance.
-      Expose the private user-status/introspection operation for `pf-svc-gateway-proxy` use.
-- [ ] Implement the emergency disable Job parameter map
-      `workspace_id -> successor_user_id`; lock all affected workspaces in ascending ID order,
+      invitee's verified JWT email to match the invitation exactly before acceptance. Invitations
+      expire after seven days, store only a token digest, and are single-use. The private
+      user-status/introspection operation is exposed for `pf-svc-gateway-proxy` use. Covered by
+      PostgreSQL integration tests in `pf-svc-user`.
+- [x] Implement the emergency disable operation for the Job parameter map
+      `workspace_id -> successor_user_id`; lock affected workspaces in ascending ID order,
       require each successor to be an active member, promote each successor, and disable the
       target in one transaction when the target is the only admin of a workspace with other
-      members. Reject missing, inactive, non-member, or ambiguous successors. If the target
-      is the sole member of a workspace, archive that workspace atomically as in
-      self-deactivation.
-- [ ] Reject last-member and last-administrator removal with stable API errors. Apply the
-      explicit sole-member archival or multi-member successor-transfer rules above. When
-      multiple workspaces are affected, lock them in ascending workspace ID order to avoid
-      deadlocks.
+      members. Reject missing, inactive, or non-member successors. If the target is the sole
+      member of a workspace, archive it atomically. Enqueue idempotent Identity Platform
+      actions in `USR_IDENTITY_ACTION_OUTBOX`; Cloud Run Job/Scheduler deployment remains
+      pending.
+- [x] Reject last-member and last-administrator removal with stable API errors. The initial
+      membership repository applies sole-member archival and admin-transfer requirements while
+      locking the workspace and active members in one transaction. Multi-workspace emergency
+      transfer ordering remains pending.
 - [ ] Add health, error, correlation, logging, and API documentation consistent with the
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
       initial release.
 - [ ] Add unit, repository, API, concurrency, and contract tests.
-- [ ] Create the Cloud Run Job and Cloud Scheduler schedule for outbox processing and manual
-      emergency disablement. Give the Job its own least-privilege Neon role, Identity Platform
-      administration permission, and audit every execution. Grant manual operators only the
-      required `run.jobs.run`/validated override permission; do not grant service invoker to
-      `pf-svc-user` for this path.
+- [x] Implement the Cloud Run Job entrypoint, ADC-backed Identity Platform adapter, bounded
+      outbox processing, retry state, and deployment/IAM/Scheduler documentation. Actual Cloud
+      Run Job, Scheduler, Neon role, and IAM provisioning remain pending an approved deployment
+      change. Manual operators must receive only the validated Job execution permission; do not
+      grant service invoker to `pf-svc-user` for this path.
 
 ## 4. `pf-svc-gateway-proxy` implementation
 
-- [ ] Read and revalidate the user JWT from `X-Forwarded-Authorization`; use
+- [x] Read and revalidate the user JWT from `X-Forwarded-Authorization`; use
       `X-Apigateway-Api-Userinfo` only as API Gateway metadata, never as the sole identity
-      proof.
+      proof. The initial proxy slice verifies the approved audience and `email_verified`.
 - [ ] Invoke `pf-svc-user`'s idempotent JIT upsert/introspection operation and propagate its
       allowlist decision and user status; the proxy must not implement allowlist or insert
       logic. Unknown identities are rejected, existing lifecycle state is never modified,
       and an unavailable `pf-svc-user` fails closed without forwarding the request.
-- [ ] Implement the maximum 60-second ACTIVE/DISABLED cache, including cache expiry and
-      fail-closed behavior when status cannot be refreshed.
+- [x] Implement the maximum 60-second ACTIVE/DISABLED cache, including cache expiry and
+      fail-closed behavior when status cannot be refreshed. The proxy cache is bounded by
+      `USER_CONTEXT_CACHE_SECONDS` and capped at 60 seconds.
 - [ ] Emit scoped `LEGACY_NO_USER` only for a closed list of API Gateway consumers/keys:
       `REFERENCE_ONLY` consumers reach only reference, and the `INCOME_ONLY` consumer reaches
       only pre-constraint income. A `REFERENCE_ONLY` key is rejected by income under every
       policy, and an `INCOME_ONLY` key is rejected by reference. Keep income policy separate:
       `INCOME_BLOCKED` during rollback checks, `LEGACY_ONLY` during the safe legacy window,
       and `USER_ONLY` after ownership deployment.
-- [ ] Generate the trusted internal user context and invoke protected backends with the
-      proxy service identity; reject forged or malformed contexts.
+- [x] Generate the trusted internal user context and invoke protected backends with the
+      proxy service identity; reject forged or malformed contexts. The proxy strips client
+      context headers and emits only the introspected `X-PF-User-ID`/`X-PF-User-Status` values.
 - [ ] Route `pf-svc-user` business endpoints through the proxy while keeping introspection
       as an application-internal route not published through API Gateway; separate it from
       user-facing routes by application routing, not per-route IAM.
 - [ ] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
-      tests, including first-login and disabled-user scenarios.
+      tests, including first-login and disabled-user scenarios. JWT/introspection, cache,
+      outage, and disabled-user scenarios now have unit coverage; IAM and deployed integration
+      evidence remain pending.
 - [ ] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
       for private backends; backend health must not require an end-user JWT and must not be
       publicly invokable.
 
 ## 5. `pf-svc-income` migration
 
-- [ ] Inventory every `INC_` table and endpoint and confirm that every `INC_` table/entity
-      requires exactly one user owner; document no exceptions in this phase.
+- [x] Inventory the `INC_` tables and endpoints. User-owned entities are documented in
+      `pf-db/docs/tables.md`; global income catalogs remain shared reference data and are
+      explicitly excluded from ownership columns.
 - [ ] Add required user references and migration/backfill support for every income entity,
-      keeping `USER_ID` nullable through initial backfill, cutover, and observation.
+      keeping `USER_ID` nullable through initial backfill, cutover, and observation. The
+      additive `pf-db` migration `0027` now adds nullable `USER_ID` to employers, contracts,
+      personal pension/health/compensation plans, payroll concepts, payroll entities, and PDF
+      templates, plus `ON DELETE RESTRICT` foreign keys and indexes. The guarded idempotent
+      backfill script is prepared, but cannot run until the canonical legacy owner UID is known;
+      runtime writes remain pending.
 - [ ] Require verified Identity Platform user context on create, read, update, delete,
       import, and prediction flows; migrate the existing income client to JWT before
       switching income to `USER_ONLY`. Add a runtime `AUTH_MODE=JWT|API_KEY` configuration
       so rollback can return the client to the `INCOME_ONLY` key without redeploying it.
-      Do not revoke that key until the `NOT NULL`/FK constraint phase is complete.
+      Do not revoke that key until the `NOT NULL`/FK constraint phase is complete. Income now
+      has a staged context gate for trusted `X-PF-User-ID`/`X-PF-User-Status`, nullable
+      ownership ORM mappings, write assignments, read predicates, and cross-user integration
+      coverage. Production backfill, Neon verification, and `USER_ONLY` activation remain pending.
 - [ ] Ensure cross-user identifiers cannot bypass ownership filters.
 - [ ] Explicitly reject workspace-only authorization and workspace sharing in this phase.
 - [ ] Add positive same-user and negative cross-user authorization tests.

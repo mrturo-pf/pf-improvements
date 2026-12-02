@@ -1,7 +1,7 @@
 # Recommendation: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: approved; implementation pending  
+Status: approved; implementation in progress (`pf-db` schema merged in PR #37)
 Level: L
 
 ## Approved recommendation
