@@ -1,4 +1,4 @@
-name: Improvement metadata validation
+name: CI / Improvement metadata validation
 
 on:
   pull_request:
