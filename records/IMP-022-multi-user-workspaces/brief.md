@@ -1,7 +1,7 @@
 # Brief: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: design approved; implementation pending  
+Status: design approved; partial implementation integrated; production rollout pending
 Level: L  
 Scope: introduce `pf-svc-user`, extend the existing `pf-svc-gateway-proxy`, use Identity Platform authentication, enforce user-scoped income data, and prepare shareable workspaces.
 
