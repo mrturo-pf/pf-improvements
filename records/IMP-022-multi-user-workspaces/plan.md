@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: implementation in progress; `pf-db` identity/workspace schema merged
+Status: partial implementation integrated; production rollout pending; `pf-db` identity/workspace and income-ownership expansion migrations merged
 Level: L
 
 ## 1. Approved authorization and contracts
@@ -99,12 +99,14 @@ Level: L
 
 - [x] Create the independent service repository and local `AGENTS.md`. Initial contract slice is
       present in `modules/pf-svc-user`; persistence, authorization, and deployment remain pending.
-- [x] Implement just-in-time user provisioning and the initial workspace CRUD with
-      authorization checks; workspace creation makes the creator the first member and
+- [ ] Complete allowlist-gated just-in-time user provisioning and the initial workspace CRUD
+      with authorization checks; workspace creation makes the creator the first member and
       administrator. Workspace deletion means archival; physical deletion is not part of the
-      initial release. The `USR_USER` JIT persistence adapter, private introspection wiring,
-      and workspace lifecycle are implemented and covered by PostgreSQL integration tests in
-      `pf-svc-user`. Membership invitations and production integration remain pending.
+      initial release. The `USR_USER` persistence adapter, private introspection wiring, and
+      workspace lifecycle exist in `pf-svc-user`, but introspection currently inserts any
+      verified identity without checking `USR_REGISTRATION_ALLOWLIST`. Unknown identities are
+      therefore not yet rejected as required. PostgreSQL integration and production integration
+      evidence remain incomplete.
 - [ ] Implement self-deactivation only with an explicit confirmation field and
       `auth_time` no older than 5 minutes; workspace-admin endpoints cannot deactivate users,
       and no system-admin API role exists in this release. If other active workspace members
@@ -245,6 +247,7 @@ Level: L
       workspaces in ascending workspace ID order to avoid deadlocks. Test that self-deactivation
       with other active members fails with `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, while a sole
       member may archive its workspace atomically.
+
 - [ ] Test emergency disablement with a valid workspace-to-successor map, and reject missing,
       inactive, non-member, ambiguous, and incomplete maps. Test multiple workspaces,
       sole-member archival, transaction rollback, and post-operation member/admin invariants.
@@ -318,3 +321,26 @@ Level: L
    forward-fix with `USER_ONLY`; never route to legacy income.
 10. Retire API Keys only after constraints are complete, validate reference isolation and
    cross-user denial, and complete the final rollout gate before expanding the allowlist.
+
+## 9. Current validation evidence (2026-12-03)
+
+The workspace checkouts are clean and aligned with their tracked `main` branches. The
+following local checks pass:
+
+- `pf-svc-user`: `3 passed, 4 skipped`; skipped tests require PostgreSQL/integration runtime.
+- `pf-svc-gateway-proxy`: `3 passed`.
+- `pf-svc-income` ownership/context subset: `7 passed, 1 skipped`.
+
+The following facts are verified and keep the release incomplete:
+
+- `pf-svc-user` persistence inserts a new `USR_USER` row without consulting
+  `USR_REGISTRATION_ALLOWLIST`; allowlist-gated JIT provisioning and rejection of unknown
+  identities are not implemented yet.
+- `pf-svc-income` still defaults to `AUTH_MODE=LEGACY_ONLY`; production backfill, Neon UID
+  verification, and `USER_ONLY` activation have not been evidenced.
+- Cloud Run IAM, API Gateway routing, dedicated Neon runtime roles, Cloud Run Job/Scheduler,
+  production integration, and Postman contract validation remain unevidenced.
+- The final `NOT NULL`/constraint phase and API-key retirement have not occurred.
+
+These results validate the status as partial implementation integrated with production rollout
+pending; they do not authorize a rollout or a completed-task status.
