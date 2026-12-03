@@ -4,6 +4,15 @@ Date: 2026-12-01
 Status: partial implementation integrated; production rollout pending; `pf-db` identity/workspace and income-ownership expansion migrations merged
 Level: L
 
+## Scope boundary
+
+`pf-cloud-infra` and IMP-023 are explicitly out of scope for this improvement and must not
+be treated as prerequisites or deployment dependencies for IMP-022. This task must be
+completed using the current approved repository and GCP deployment mechanisms. A future
+centralized infrastructure repository may later consolidate those mechanisms, but that
+follow-up must not delay, redefine, or silently change the IMP-022 authentication,
+ownership, migration, or rollout gates.
+
 ## 1. Approved authorization and contracts
 
 - [ ] Open the coordination Issue and record affected repositories and dependencies.
