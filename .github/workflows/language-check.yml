@@ -1,14 +1,8 @@
 name: CI / Documentation language
 
 on:
-  push:
+  pull_request:
     branches: [main]
-    paths:
-      - "**/*.md"
-      - "**/*.mdx"
-      - "scripts/check-language.py"
-      - "scripts/language-policy.txt"
-      - ".github/workflows/language-check.yml"
   workflow_dispatch: {}
 
 permissions:
