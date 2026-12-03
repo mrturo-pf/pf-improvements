@@ -45,6 +45,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-020` | `gcp-deprecated-artifact-residue-cleanup` | Issue pending intake | [artifact](records/IMP-020-gcp-deprecated-artifact-residue-cleanup/recommendation.md) |
 | `IMP-021` | `scheduled-cloud-run-lifecycle-audit` | Issue pending intake | [artifact](records/IMP-021-scheduled-cloud-run-lifecycle-audit/recommendation.md) |
 | `IMP-022` | `multi-user-workspaces` | Issue pending intake | [artifact](records/IMP-022-multi-user-workspaces/recommendation.md) |
+| `IMP-023` | `pf-cloud-infra` | Issue pending intake | [artifact](records/IMP-023-pf-cloud-infra/recommendation.md) |
 
 ## Source-of-truth rules
 

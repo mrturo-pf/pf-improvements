@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `32`
+- Items: `33`
 
 ## Improvement references
 
@@ -296,4 +296,13 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.
 - Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-022-multi-user-workspaces/plan.md
+- Issue: pending coordination issue
+
+### IMP-023 — pf-cloud-infra
+
+- Level: `L`; type: `architecture`
+- Owner: `pf-cloud-infra`
+- Affected: `pf-cloud-infra`, `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`
+- Next action: Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.
+- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-023-pf-cloud-infra/plan.md
 - Issue: pending coordination issue

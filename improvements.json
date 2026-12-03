@@ -514,6 +514,28 @@
       "plan_url": "https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-022-multi-user-workspaces/plan.md",
       "next_action": "Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.",
       "metadata_status": "proposed; design authorization pending"
+    },
+    {
+      "id": "IMP-023",
+      "slug": "pf-cloud-infra",
+      "level": "L",
+      "type": "architecture",
+      "owner": "pf-cloud-infra",
+      "affected": [
+        "pf-cloud-infra",
+        "pf-base",
+        "pf-db",
+        "pf-svc-user",
+        "pf-svc-gateway-proxy",
+        "pf-svc-income",
+        "pf-svc-reference",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-023-pf-cloud-infra/plan.md",
+      "next_action": "Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.",
+      "metadata_status": "proposed; coordination issue and project intake pending"
     }
   ]
 }
