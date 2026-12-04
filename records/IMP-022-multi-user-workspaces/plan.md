@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: partial implementation integrated; production rollout pending; `pf-db` identity/workspace and income-ownership expansion migrations merged
+Status: core production rollout complete; final contract/concurrency evidence and coordination closeout pending; `pf-db` migrations 0026, 0027, and 0028 applied
 Level: L
 
 ## Scope boundary
@@ -333,23 +333,45 @@ ownership, migration, or rollout gates.
 
 ## 9. Current validation evidence (2026-12-03)
 
-The workspace checkouts are clean and aligned with their tracked `main` branches. The
-following local checks pass:
+Core production rollout evidence is complete and sanitized. No token, credential, personal
+identity payload, or secret value is stored in this record.
 
-- `pf-svc-user`: `3 passed, 4 skipped`; skipped tests require PostgreSQL/integration runtime.
-- `pf-svc-gateway-proxy`: `3 passed`.
-- `pf-svc-income` ownership/context subset: `7 passed, 1 skipped`.
+### Database and ownership
 
-The following facts are verified and keep the release incomplete:
+- Legacy owner JIT provisioning succeeded through the public gateway; visible workspaces: `0`.
+- Verified local owner: exactly one `USR_USER`, status `ACTIVE`.
+- Initial income backfill completed for all eleven owned tables.
+- Post-backfill verification: `total_null_user_id=0`.
+- `pf-db` migration `0028_enforce_income_user_ownership` applied successfully after using
+  the temporary migration role; the role was then removed.
+- The temporary migration credential file was removed from the local workspace.
 
-- `pf-svc-user` persistence inserts a new `USR_USER` row without consulting
-  `USR_REGISTRATION_ALLOWLIST`; allowlist-gated JIT provisioning and rejection of unknown
-  identities are not implemented yet.
-- `pf-svc-income` still defaults to `AUTH_MODE=LEGACY_ONLY`; production backfill, Neon UID
-  verification, and `USER_ONLY` activation have not been evidenced.
-- Cloud Run IAM, API Gateway routing, dedicated Neon runtime roles, Cloud Run Job/Scheduler,
-  production integration, and Postman contract validation remain unevidenced.
-- The final `NOT NULL`/constraint phase and API-key retirement have not occurred.
+### Runtime and authentication
 
-These results validate the status as partial implementation integrated with production rollout
-pending; they do not authorize a rollout or a completed-task status.
+- `pf-svc-gateway-proxy`: revision `00025-qpw`, Identity Platform audience configured,
+  `USER_CONTEXT_REQUIRED=true`, Firebase token verification enabled.
+- `pf-svc-user`: revision `00004-6k8`, private introspection/JIT path operational.
+- `pf-svc-income`: `AUTH_MODE=USER_ONLY`; `PF_SVC_API_KEY` binding removed.
+- `pf-svc-reference`: JWT-authenticated global reference health returned `200`; its
+  `PF_SVC_API_KEY` binding was also removed.
+- Income and reference requests without JWT returned `401`.
+- Authenticated income and reference health requests returned `200` after cold start.
+- Secret Manager secret `PF_SVC_API_KEY` was deleted after both service bindings were removed.
+
+### Automated and service checks
+
+- `pf-svc-user`: `6 passed, 4 skipped` (skips require PostgreSQL/integration runtime).
+- `pf-svc-gateway-proxy`: `5 passed`; ruff passed.
+- `pf-svc-income` auth/ownership subset: `10 passed`.
+- Income/reference production smoke checks passed for authenticated and unauthenticated paths.
+
+### Remaining closeout evidence
+
+- Cross-user denial and disabled-user scenarios still require two test identities in a
+  non-production Identity Platform project; production allowlist expansion is prohibited.
+- Postman collection/environment coverage and the coordination Issue still require update
+  in their owning repository/process.
+- Cloud Run Job/Scheduler outbox deployment evidence remains outside this rollout slice.
+
+The core production rollout is complete. IMP-022 remains open only for the explicitly listed
+contract, concurrency, Postman, and coordination closeout evidence.
