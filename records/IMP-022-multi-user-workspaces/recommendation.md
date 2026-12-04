@@ -1,7 +1,7 @@
 # Recommendation: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: approved; partial implementation integrated; production rollout pending (`pf-db` migrations merged in PRs #37 and #38)
+Status: approved; core production rollout complete; final contract/concurrency evidence and coordination closeout pending (`pf-db` migrations merged in PRs #37 and #38)
 Level: L
 
 ## Approved recommendation
