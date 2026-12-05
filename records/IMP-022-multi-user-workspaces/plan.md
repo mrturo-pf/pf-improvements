@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: core production rollout complete; final contract/concurrency evidence and coordination closeout pending; `pf-db` migrations 0026, 0027, and 0028 applied
+Status: production service rollout complete; local validation complete; outbox Job/Scheduler, non-production contract/concurrency evidence, and coordination closeout pending; `pf-db` migrations 0026, 0027, and 0028 applied
 Level: L
 
 ## Scope boundary
@@ -331,7 +331,7 @@ ownership, migration, or rollout gates.
 10. Retire API Keys only after constraints are complete, validate reference isolation and
    cross-user denial, and complete the final rollout gate before expanding the allowlist.
 
-## 9. Current validation evidence (2026-12-03)
+## 9. Current validation evidence (2026-12-04)
 
 Core production rollout evidence is complete and sanitized. No token, credential, personal
 identity payload, or secret value is stored in this record.
@@ -360,18 +360,37 @@ identity payload, or secret value is stored in this record.
 
 ### Automated and service checks
 
-- `pf-svc-user`: `6 passed, 4 skipped` (skips require PostgreSQL/integration runtime).
+- `pf-svc-user`: `6 passed, 4 skipped`; skipped tests require PostgreSQL integration runtime.
 - `pf-svc-gateway-proxy`: `5 passed`; ruff passed.
-- `pf-svc-income` auth/ownership subset: `10 passed`.
+- `pf-svc-income`: `598 passed, 1 skipped`, including the three real-PostgreSQL transaction tests.
+  Local Testcontainers required `TESTCONTAINERS_RYUK_DISABLED=true` under Rancher Desktop;
+  no application code was changed for this workaround.
 - Income/reference production smoke checks passed for authenticated and unauthenticated paths.
+- The Postman collection already contains `pf-svc-user`, workspace, membership, and invitation
+  requests; execution against the target environment and API-coverage evidence remain pending.
+- Read-only GCP verification of project `coreassistant-474022` found the production services
+  deployed, but no `pf-svc-user-identity-outbox` Cloud Run Job and no
+  `pf-svc-user-identity-outbox-minute` Scheduler job.
 
-### Remaining closeout evidence
+### Current blockers and next steps
 
-- Cross-user denial and disabled-user scenarios still require two test identities in a
-  non-production Identity Platform project; production allowlist expansion is prohibited.
-- Postman collection/environment coverage and the coordination Issue still require update
-  in their owning repository/process.
-- Cloud Run Job/Scheduler outbox deployment evidence remains outside this rollout slice.
+1. Provision a dedicated Neon database role and secret for the outbox worker. Do not reuse
+   `PF_SVC_USER_DATABASE_URL` or the `pf-svc-user` runtime identity. This is a `pf-db`/Neon
+   controlled change and must include least-privilege grants for `USR_USER` and
+   `USR_IDENTITY_ACTION_OUTBOX`.
+2. Create separate Job-runtime and Scheduler-caller service accounts. Grant the Job only the
+   validated minimum Identity Platform administration permissions, secret access, and database
+   access; grant the Scheduler only permission to execute this Job.
+3. Deploy and smoke-test the outbox Job and its minute-level Scheduler, including a successful
+   bounded execution, retry/idempotency behavior, and no pending-row regression.
+4. In a non-production Identity Platform project, run two-identity tests for cross-user denial,
+   disabled-user rejection, invitation acceptance, and concurrent membership/admin operations.
+   Production allowlist expansion remains prohibited until this gate passes.
+5. Run the Postman read-only coverage/smoke checks against the approved environment and attach
+   sanitized results to the coordination Issue.
+6. Publish sanitized deployment, database, IAM, test, and rollback evidence; update the
+   coordination Issue; then close IMP-022. Recovery after ownership constraints remains
+   `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`, never legacy income.
 
-The core production rollout is complete. IMP-022 remains open only for the explicitly listed
-contract, concurrency, Postman, and coordination closeout evidence.
+The production service rollout is complete, but IMP-022 remains open until the outbox
+infrastructure, non-production contract/concurrency gate, and coordination evidence are complete.
