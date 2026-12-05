@@ -1,0 +1,130 @@
+# IMP-022 production cutover evidence
+
+Date: 2026-12-05  
+Evidence type: sanitized operational validation  
+Scope: outbox processing, canonical owner verification, income ownership cutover, and gateway authentication.
+
+## Sanitization
+
+This artifact contains no credentials, tokens, email addresses, identity UIDs, database URLs,
+financial values, raw production payloads, or personal data. Identity correlation was performed
+locally with truncated one-way hashes and is not reproduced here.
+
+## Identity and ownership inventory
+
+The read-only Neon inventory reported:
+
+- one local PF user;
+- one active local user;
+- zero disabled local users;
+- one active registration-allowlist entry;
+- ten expected `INC_` tables with `USER_ID`;
+- zero rows with `USER_ID IS NULL` in every expected income table;
+- one distinct non-null owner in every expected income table;
+- no expected income tables missing;
+- no unexpected income tables;
+- ten user-ownership foreign keys.
+
+No income backfill was executed because the ownership invariant was already satisfied.
+
+The locally refreshed Google identity token matched the only local user's canonical identity by
+truncated hash, had `email_verified=true`, and was used only through the approved gateway contract.
+
+## Outbox deployment
+
+The identity-action outbox was deployed as:
+
+```text
+Cloud Run Job: pf-svc-user-identity-outbox
+Cloud Scheduler: pf-svc-user-identity-outbox-minute
+Cadence: once per minute
+Region: us-central1
+```
+
+The Job uses a dedicated runtime service account, the Neon Secret Manager reference, and a
+project-scoped custom IAM role containing only `firebaseauth.users.update`. Scheduler has
+`roles/run.invoker` on the Job only.
+
+Manual Job executions completed successfully and emitted the sanitized completion event:
+
+```text
+Identity outbox batch completed
+```
+
+Scheduler-triggered requests returned HTTP 200.
+
+## Authentication cutover
+
+`pf-svc-income` was deployed with:
+
+```text
+AUTH_MODE=USER_ONLY
+```
+
+The gateway was configured with the Identity Platform audience, the private `pf-svc-user` backend
+URL, and the bounded user-context cache.
+
+Gateway smoke results:
+
+```text
+authenticated income request: HTTP 200
+anonymous income request: HTTP 401
+```
+
+The legacy owner's JIT provisioning through the public user contract completed successfully and
+returned zero visible workspaces, which is valid for the initial user state.
+
+## Automated validation
+
+```text
+pf-svc-user: 6 passed, 4 skipped
+pf-svc-gateway-proxy: 5 passed
+pf-svc-income user-context/ownership tests: 3 passed, 1 skipped
+pf-svc-income full local run: 594 passed, 1 skipped, 4 infrastructure errors
+```
+
+The four income errors require a local Docker/PostgreSQL daemon and are not treated as application
+failures. The skipped integration coverage remains an evidence gap.
+
+## Cross-user validation and remediation
+
+The first deployed cross-user request exposed a real authorization defect: the secondary identity
+received 25 payroll response entries with real period IDs belonging to the legacy owner. The response
+was not accepted as evidence of isolation.
+
+The defect had two parts:
+
+1. the payroll window queries did not apply the current-user predicate to the current and historical
+   period selections; and
+2. the FastAPI repository dependencies did not explicitly bind the trusted `X-PF-User-ID` header,
+   so the repository could receive a null ownership context.
+
+The income service was rebuilt and traffic was explicitly promoted to the fixed revision after the
+initial image deployments had remained at 0% traffic. The final sanitized results for the secondary
+identity were:
+
+```text
+secondary_authenticated_status=200
+secondary_authenticated_items=25
+secondary_authenticated_period_ids=[]
+secondary_period_539_status=404
+anonymous_status=401
+```
+
+The 25 response entries are synthetic projections without real period IDs. The known owner period
+`539` is not visible to the secondary identity, and anonymous access remains rejected.
+
+The fixed source changes are:
+
+- apply ownership predicates to current, previous, predecessor, and period-range selections;
+- bind `X-PF-User-ID` explicitly with FastAPI `Header` dependencies;
+- add a unit regression for the current-period ownership predicate.
+
+## Remaining gates
+
+- Commit and merge the income ownership-filter fix through its service repository workflow.
+- Validate workspace invitation and membership behavior with the second identity.
+- Execute deployed concurrency evidence.
+- Resolve or reproduce the four Docker-dependent income test errors in an environment with the
+  required database infrastructure.
+- Attach the merged income fix and second-identity evidence before closing IMP-022.
