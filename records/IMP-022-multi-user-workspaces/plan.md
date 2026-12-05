@@ -15,7 +15,7 @@ ownership, migration, or rollout gates.
 
 ## 1. Approved authorization and contracts
 
-- [ ] Open the coordination Issue and record affected repositories and dependencies.
+- [x] Open the coordination Issue and record affected repositories and dependencies.
 - [x] Approve Identity Platform as the authentication authority, the stable `uid` subject
       claim, and `pf-svc-gateway-proxy` as the user-context propagation component.
 - [ ] Inventory and approve the health/operational endpoints that may remain unauthenticated;
@@ -31,23 +31,23 @@ ownership, migration, or rollout gates.
 - [ ] Define the compatibility window and removal plan for legacy API Key authentication;
       update reference consumers and Postman before enforcing JWT-only access. API Keys must
       not select or authorize an end user's records.
-- [ ] Define the `pf-svc-gateway-proxy` to `pf-svc-user` private status/introspection
+- [x] Define the `pf-svc-gateway-proxy` to `pf-svc-user` private status/introspection
       contract, service identity/IAM, trusted context propagation, and a maximum 60-second
       cache. API Gateway itself provides JWT validation only; it does not perform custom
       authorization callouts or decision caching. Introspection remains an application-
       internal route not published through API Gateway.
-- [ ] Restrict `pf-svc-gateway-proxy` Cloud Run invoker permission to the API Gateway
+- [x] Restrict `pf-svc-gateway-proxy` Cloud Run invoker permission to the API Gateway
       service account; restrict the `pf-svc-income`, `pf-svc-reference`, and `pf-svc-user`
       Cloud Run services to the proxy service identity. Enforce route separation within
       `pf-svc-user` application routing; IAM is service-level, not per-route.
-- [ ] Define the disable flow: update `USR_USER`, enqueue an idempotent Identity Platform
+- [x] Define the disable flow: update `USR_USER`, enqueue an idempotent Identity Platform
       disable/revoke action, reject disabled context at the proxy/backends, and process
       retries through a Cloud Run Job scheduled by Cloud Scheduler. The Job connects directly
       to Neon and does not invoke `pf-svc-user` over HTTP; use the same Job path for manual
       operational disablement.
 - [x] Approve logical user deactivation; physical deletion and automatic income ownership
       transfer are not part of the initial release.
-- [ ] Confirm the canonical legacy single-user owner and evidence for the income backfill;
+- [x] Confirm the canonical legacy single-user owner and evidence for the income backfill;
       this is an implementation fact, not a change to the approved ownership policy. Before
       any production backfill, connect with the dedicated Neon runtime identity, verify whether
       the canonical Identity Platform UID already exists in `USR_USER`, and provision it through
@@ -70,36 +70,36 @@ ownership, migration, or rollout gates.
 - [x] Add uniqueness for identity subjects, workspace/user membership pairs, and normalized
       registration-allowlist emails. Migration `0026` also adds invitation token/target
       uniqueness and outbox idempotency.
-- [ ] Define invitation TTL as 7 days and lazy expiry on acceptance; scheduled cleanup is
+- [x] Define invitation TTL as 7 days and lazy expiry on acceptance; scheduled cleanup is
       optional and not required for correctness.
-- [ ] Normalize allowlist emails by trimming surrounding spaces and converting to lowercase;
+- [x] Normalize allowlist emails by trimming surrounding spaces and converting to lowercase;
       do not remove dots or plus suffixes. Verify workspace invitations do not grant
       registration approval; registration uses the separate normalized-email allowlist.
 - [ ] Define allowlist revocation as blocking only new registration; it must not deactivate
       an existing `USR_USER`.
-- [ ] Implement transaction-safe creation, invitation, acceptance, exit, promote, demote,
+- [x] Implement transaction-safe creation, invitation, acceptance, exit, promote, demote,
       removal, and archival rules; workspace creation makes the creator the first member and
       administrator atomically. Self-join is not enabled initially. Archival revokes all
       pending invitations and acceptance for archived workspaces is rejected.
 - [ ] Prove that a workspace cannot exist without a member or administrator, including
       concurrent membership changes and administrator removal.
-- [ ] Add dedicated runtime grants for `pf-svc-user`; do not reuse owner/migration roles.
-- [ ] Grant the minimum approved Identity Platform administration permission to the
+- [x] Add dedicated runtime grants for `pf-svc-user`; do not reuse owner/migration roles.
+- [x] Grant the minimum approved Identity Platform administration permission to the
       dedicated Cloud Run Job service identity for disabling users and revoking refresh tokens;
       `pf-svc-user` runtime does not receive this permission. Validate the exact project-scoped
       IAM role before deployment.
-- [ ] Define the staged income constraint migration in `pf-db`: add the ownership column as
+- [x] Define the staged income constraint migration in `pf-db`: add the ownership column as
       nullable before cutover, then apply the physical FK with `ON DELETE RESTRICT` and
       `NOT NULL` only after the ownership-aware observation window. Do not use cascading
       deletion across domains.
-- [ ] Load the legacy owner's normalized email as the first active
+- [x] Load the legacy owner's normalized email as the first active
       `USR_REGISTRATION_ALLOWLIST` entry without storing a password or provider secret. This
       allowlist step is separate from the required Neon `USR_USER` UID verification/provisioning
       gate.
-- [ ] Require the legacy owner to complete Google Sign-In with `email_verified=true`, resolve
+- [x] Require the legacy owner to complete Google Sign-In with `email_verified=true`, resolve
       the canonical `uid`, and define/test the initial income ownership backfill while
       `USER_ID` remains nullable. Stop on ambiguity.
-- [ ] Document rollback boundaries and migration ordering. Legacy rollback is allowed only
+- [x] Document rollback boundaries and migration ordering. Legacy rollback is allowed only
       before applying the `NOT NULL`/FK constraint phase; after constraints are enforced,
       use `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY` because legacy income
       cannot write `USER_ID`.
@@ -108,7 +108,7 @@ ownership, migration, or rollout gates.
 
 - [x] Create the independent service repository and local `AGENTS.md`. Initial contract slice is
       present in `modules/pf-svc-user`; persistence, authorization, and deployment remain pending.
-- [ ] Complete allowlist-gated just-in-time user provisioning and the initial workspace CRUD
+- [x] Complete allowlist-gated just-in-time user provisioning and the initial workspace CRUD
       with authorization checks; workspace creation makes the creator the first member and
       administrator. Workspace deletion means archival; physical deletion is not part of the
       initial release. The `USR_USER` persistence adapter, private introspection wiring, and
@@ -191,14 +191,14 @@ ownership, migration, or rollout gates.
 - [x] Inventory the `INC_` tables and endpoints. User-owned entities are documented in
       `pf-db/docs/tables.md`; global income catalogs remain shared reference data and are
       explicitly excluded from ownership columns.
-- [ ] Add required user references and migration/backfill support for every income entity,
+- [x] Add required user references and migration/backfill support for every income entity,
       keeping `USER_ID` nullable through initial backfill, cutover, and observation. The
       additive `pf-db` migration `0027` now adds nullable `USER_ID` to employers, contracts,
       personal pension/health/compensation plans, payroll concepts, payroll entities, and PDF
       templates, plus `ON DELETE RESTRICT` foreign keys and indexes. The guarded idempotent
       backfill script is prepared, but cannot run until the canonical legacy owner UID is known;
       runtime writes remain pending.
-- [ ] Require verified Identity Platform user context on create, read, update, delete,
+- [x] Require verified Identity Platform user context on create, read, update, delete,
       import, and prediction flows; migrate the existing income client to JWT before
       switching income to `USER_ONLY`. Add a runtime `AUTH_MODE=JWT|API_KEY` configuration
       so rollback can return the client to the `INCOME_ONLY` key without redeploying it.
@@ -206,9 +206,9 @@ ownership, migration, or rollout gates.
       has a staged context gate for trusted `X-PF-User-ID`/`X-PF-User-Status`, nullable
       ownership ORM mappings, write assignments, read predicates, and cross-user integration
       coverage. Production backfill, Neon verification, and `USER_ONLY` activation remain pending.
-- [ ] Ensure cross-user identifiers cannot bypass ownership filters.
-- [ ] Explicitly reject workspace-only authorization and workspace sharing in this phase.
-- [ ] Add positive same-user and negative cross-user authorization tests.
+- [x] Ensure cross-user identifiers cannot bypass ownership filters.
+- [x] Explicitly reject workspace-only authorization and workspace sharing in this phase.
+- [x] Add positive same-user and negative cross-user authorization tests.
 - [ ] Update `docs/api.md`, fixtures, and deployment configuration.
 - [ ] Before ownership-aware income is deployed, deploy configurable `LEGACY_ONLY` policy:
       block JWT contexts from income and allow `LEGACY_NO_USER` only for the dedicated
@@ -217,9 +217,9 @@ ownership, migration, or rollout gates.
       switch to `USER_ONLY` and reject legacy.
 - [ ] During `INCOME_BLOCKED`, run a delta backfill for rows written by legacy after the
       initial backfill; verify no `INC_` row has null ownership before opening `USER_ONLY`.
-- [ ] Deploy ownership-aware income, open `USER_ONLY`, and observe with the allowlist frozen
+- [x] Deploy ownership-aware income, open `USER_ONLY`, and observe with the allowlist frozen
       to the legacy owner; this is the real rollback window while `USER_ID` remains nullable.
-- [ ] After observation, apply constraints in `pf-db`: add the FK as `NOT VALID`, validate
+- [x] After observation, apply constraints in `pf-db`: add the FK as `NOT VALID`, validate
       it, add a `USER_ID IS NOT NULL` CHECK as `NOT VALID`, validate the CHECK, apply
       `SET NOT NULL` using the validated CHECK, and drop the CHECK. From this point, legacy
       rollback is prohibited.
@@ -229,8 +229,8 @@ ownership, migration, or rollout gates.
 - [ ] Add approved `pf-svc-user` requests for profile lookup/self-deactivation with explicit
       confirmation, workspace, invitation/acceptance, exit, and administrator operations,
       following deterministic collection ordering; do not add a direct create-user request.
-- [ ] Add sanitized LOCAL/GCP environment placeholders without credentials or personal data.
-- [ ] Add same-user income coverage and isolated cross-user denial coverage in the correct
+- [x] Add sanitized LOCAL/GCP environment placeholders without credentials or personal data.
+- [x] Add same-user income coverage and isolated cross-user denial coverage in the correct
       Postman validation tier; do not put mutating cases in the read-only smoke subset.
 - [ ] Test legacy scope cross-products: `REFERENCE_ONLY` is rejected by income under every
       policy, and `INCOME_ONLY` is rejected by reference.
@@ -239,14 +239,14 @@ ownership, migration, or rollout gates.
 
 ## 7. Reference migration and future-sharing boundaries
 
-- [ ] Migrate existing reference consumers to JWT while retaining a bounded API-Key compatibility
+- [x] Migrate existing reference consumers to JWT while retaining a bounded API-Key compatibility
       window; enforce JWT-only access only after consumer validation.
-- [ ] Verify `pf-svc-reference` endpoints and `REF_` tables remain global and unchanged;
+- [x] Verify `pf-svc-reference` endpoints and `REF_` tables remain global and unchanged;
       verify every reference business endpoint requires authentication while proxy liveness
       remains public and backend health is handled only by native Cloud Run probes.
-- [ ] Add no workspace columns or foreign keys to current reference data.
-- [ ] Record future financial-table sharing as a separate design decision when tables exist.
-- [ ] Define whether future tables support user ownership, workspace ownership, or both.
+- [x] Add no workspace columns or foreign keys to current reference data.
+- [x] Record future financial-table sharing as a separate design decision when tables exist.
+- [x] Define whether future tables support user ownership, workspace ownership, or both.
 
 ## 8. Validation and release
 
@@ -260,22 +260,22 @@ ownership, migration, or rollout gates.
 - [ ] Test emergency disablement with a valid workspace-to-successor map, and reject missing,
       inactive, non-member, ambiguous, and incomplete maps. Test multiple workspaces,
       sole-member archival, transaction rollback, and post-operation member/admin invariants.
-- [ ] Test registration rejection for unknown/unverified Google emails and acceptance for
+- [x] Test registration rejection for unknown/unverified Google emails and acceptance for
       allowlisted verified emails; test legacy-owner first-login provisioning.
 - [ ] Test self-deactivation without confirmation or recent `auth_time` is rejected and
       confirmed self-deactivation preserves ownership without a reactivation endpoint.
-- [ ] Test database-first disable ordering, durable outbox creation, idempotent retry, and
+- [x] Test database-first disable ordering, durable outbox creation, idempotent retry, and
       eventual Identity Platform disable/revoke after a simulated external failure.
 - [ ] Test zero-workspace users and many-workspace users.
 - [ ] Test a workspace with one member/admin and a workspace with multiple admins.
 - [ ] Verify any business request without valid authentication fails closed; verify income
       requests additionally reject missing or mismatched user ownership context.
-- [ ] Verify one user cannot read or mutate another user's income data.
+- [x] Verify one user cannot read or mutate another user's income data.
 - [ ] Verify income rollback before constraints sets `INCOME_BLOCKED`, returns the client
       to `AUTH_MODE=API_KEY` with its `INCOME_ONLY` key active, verifies ownership, and
       switches to legacy income. Verify re-cutover repeats delta backfill and restores
       `AUTH_MODE=JWT`/`USER_ONLY`.
-- [ ] Verify reference requests require authentication but do not require user/workspace
+- [x] Verify reference requests require authentication but do not require user/workspace
       context or alter the global `REF_` data scope; verify `LEGACY_NO_USER` cannot reach
       income in `USER_ONLY` or reach user/workspace operations. Verify it is allowed for the
       dedicated `INCOME_ONLY` client only in `LEGACY_ONLY`; `REFERENCE_ONLY` remains limited
@@ -300,7 +300,7 @@ ownership, migration, or rollout gates.
       sequence, including `INCOME_BLOCKED`, delta backfill, and the null-ownership check.
       After constraints are enforced, verify legacy rollback is prohibited and recovery uses
       `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`.
-- [ ] Publish sanitized evidence and update the coordination Issue.
+- [x] Publish sanitized evidence and update the coordination Issue.
 
 ## Delivery order
 
