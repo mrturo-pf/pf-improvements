@@ -47,6 +47,11 @@ This index intentionally does not duplicate those fields.
 | `IMP-022` | `multi-user-workspaces` | Issue pending intake | [artifact](records/IMP-022-multi-user-workspaces/recommendation.md) |
 | `IMP-023` | `pf-cloud-infra` | Issue pending intake | [artifact](records/IMP-023-pf-cloud-infra/recommendation.md) |
 | `IMP-024` | `github-repository-governance` | Issue pending intake | [artifact](records/IMP-024-github-repository-governance/recommendation.md) |
+| `IMP-025` | `release-environment-promotion` | Issue pending intake | [artifact](records/IMP-025-release-environment-promotion/recommendation.md) |
+| `IMP-026` | `cicd-supply-chain-security` | Issue pending intake | [artifact](records/IMP-026-cicd-supply-chain-security/recommendation.md) |
+| `IMP-027` | `service-catalog-ownership` | Issue pending intake | [artifact](records/IMP-027-service-catalog-ownership/recommendation.md) |
+| `IMP-028` | `policy-as-code` | Issue pending intake | [artifact](records/IMP-028-policy-as-code/recommendation.md) |
+| `IMP-029` | `disaster-recovery-restore-drills` | Issue pending intake | [artifact](records/IMP-029-disaster-recovery-restore-drills/recommendation.md) |
 
 ## Source-of-truth rules
 

@@ -43,6 +43,13 @@ python3 scripts/validate-improvements.py
 Generated outputs live under `generated/` and are produced by GitHub Actions. Do
 not edit them manually.
 
+## Dependency roadmap
+
+Technical sequencing and rationale for related improvements are documented in
+[`portfolio-roadmap.md`](portfolio-roadmap.md). The GitHub Project remains the
+source of truth for live status, priority, queue rank, owners, and blockers; the
+roadmap does not replace Issues or Project fields.
+
 ## Intake
 
 Create a GitHub Issue using the `Ecosystem improvement` template, add it to the

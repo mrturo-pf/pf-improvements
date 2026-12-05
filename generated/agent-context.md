@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `34`
+- Items: `39`
 
 ## Improvement references
 
@@ -314,4 +314,49 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-svc-common`, `pf-postman`, `pf-improvements`
 - Next action: Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md
+- Issue: pending coordination issue
+
+### IMP-025 — release-environment-promotion
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`, `pf-svc-common`
+- Next action: Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-023/024/026 foundations.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-release-environment-promotion/plan.md
+- Issue: pending coordination issue
+
+### IMP-026 — cicd-supply-chain-security
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-github-config`, `pf-cloud-infra`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-postman`
+- Next action: Inventory CI/CD supply-chain risks and implement pinned Actions, least privilege, provenance, SBOM, and secret controls.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-cicd-supply-chain-security/plan.md
+- Issue: pending coordination issue
+
+### IMP-027 — service-catalog-ownership
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`, `pf-cloud-infra`, `pf-github-config`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-postman`
+- Next action: Define the sanitized operational catalog schema and inventory current repositories, services, resources, owners, and dependencies.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-service-catalog-ownership/plan.md
+- Issue: pending coordination issue
+
+### IMP-028 — policy-as-code
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-cloud-infra`, `pf-github-config`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-postman`
+- Next action: Inventory cross-repository rules and implement advisory policy checks before making stable checks release-blocking.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-policy-as-code/plan.md
+- Issue: pending coordination issue
+
+### IMP-029 — disaster-recovery-restore-drills
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-db`, `pf-cloud-infra`, `pf-github-config`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`
+- Next action: Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md
 - Issue: pending coordination issue

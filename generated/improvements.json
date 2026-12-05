@@ -559,6 +559,114 @@
       "issue_url": null,
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md",
       "next_action": "Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings."
+    },
+    {
+      "id": "IMP-025",
+      "slug": "release-environment-promotion",
+      "level": "L",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-db",
+        "pf-svc-user",
+        "pf-svc-gateway-proxy",
+        "pf-svc-income",
+        "pf-svc-reference",
+        "pf-postman",
+        "pf-svc-common"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-release-environment-promotion/plan.md",
+      "next_action": "Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-023/024/026 foundations."
+    },
+    {
+      "id": "IMP-026",
+      "slug": "cicd-supply-chain-security",
+      "level": "L",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-github-config",
+        "pf-cloud-infra",
+        "pf-db",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-svc-gateway-proxy",
+        "pf-svc-user",
+        "pf-sheets",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-cicd-supply-chain-security/plan.md",
+      "next_action": "Inventory CI/CD supply-chain risks and implement pinned Actions, least privilege, provenance, SBOM, and secret controls."
+    },
+    {
+      "id": "IMP-027",
+      "slug": "service-catalog-ownership",
+      "level": "L",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements",
+        "pf-cloud-infra",
+        "pf-github-config",
+        "pf-db",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-svc-gateway-proxy",
+        "pf-svc-user",
+        "pf-sheets",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-service-catalog-ownership/plan.md",
+      "next_action": "Define the sanitized operational catalog schema and inventory current repositories, services, resources, owners, and dependencies."
+    },
+    {
+      "id": "IMP-028",
+      "slug": "policy-as-code",
+      "level": "L",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-cloud-infra",
+        "pf-github-config",
+        "pf-db",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-svc-gateway-proxy",
+        "pf-svc-user",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-policy-as-code/plan.md",
+      "next_action": "Inventory cross-repository rules and implement advisory policy checks before making stable checks release-blocking."
+    },
+    {
+      "id": "IMP-029",
+      "slug": "disaster-recovery-restore-drills",
+      "level": "L",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-db",
+        "pf-cloud-infra",
+        "pf-github-config",
+        "pf-svc-user",
+        "pf-svc-gateway-proxy",
+        "pf-svc-income",
+        "pf-svc-reference"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md",
+      "next_action": "Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling."
     }
   ]
 }
