@@ -16,7 +16,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-income`, `pf-db`, `pf-svc-common`, `pf-rates`, `pf-sheets`
 - Next action: Schema/ORM compatibility slice and production smoke validation complete; continue the authorized pf-payroll to pf-svc-income identity cutover with GCP resources, consumers, rollback window, and cleanup evidence
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-007-pf-svc-income-renaming/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-007-pf-svc-income-renaming/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/11
 
 ### HIST-008 — gcp-scheduler-credential-exposure
@@ -25,7 +25,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: none
 - Next action: Investigation and remediation evidence closed; follow-up OIDC hardening is tracked separately as IMP-009
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-008-gcp-scheduler-credential-exposure/investigation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-008-gcp-scheduler-credential-exposure/investigation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/12
 
 ### HIST-009 — employers-contracts-maintenance
@@ -34,7 +34,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-db`
 - Next action: Code, migration, tests, API contract, and production deployment evidence completed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-009-employers-contracts-maintenance/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-009-employers-contracts-maintenance/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/13
 
 ### HIST-010 — health-additional-uf-mismatch
@@ -43,7 +43,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-rates`
 - Next action: Investigation says production issue resolved; one reference-data decision remains deliberately non-actionable
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-010-health-additional-uf-mismatch/investigation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-010-health-additional-uf-mismatch/investigation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/14
 
 ### HIST-011 — payroll-operations-endpoint-usage
@@ -52,7 +52,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-base`, `pf-db`, `pf-rates`, `pf-sheets`
 - Next action: Current OpenAPI/docs/Postman surface reconciled; historical traffic retained as context
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-011-payroll-operations-endpoint-usage/investigation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-011-payroll-operations-endpoint-usage/investigation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/15
 
 ### HIST-012 — cli-removal
@@ -61,7 +61,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: none
 - Next action: Removed in `3e9acb6`; CI/deploy run `37169399930` passed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-012-cli-removal/investigation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-012-cli-removal/investigation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/16
 
 ### HIST-013 — future-increase-ipc-extrapolation
@@ -70,7 +70,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: none
 - Next action: Code paths `_extrapolate_cycle_ratio` and `_apply_ipc_step` are present; included in deployed descendant `50e7bb5`, run `37128861113` passed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-013-future-increase-ipc-extrapolation/recommendation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-013-future-increase-ipc-extrapolation/recommendation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/17
 
 ### HIST-014 — net-pay-prediction-reimplementation
@@ -79,7 +79,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-rates`
 - Next action: Deployed with successful run `36933676711`; later improvements remain subject to their own release evidence
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-014-net-pay-prediction-reimplementation/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-014-net-pay-prediction-reimplementation/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/18
 
 ### HIST-015 — pay-period-columns-removal
@@ -88,7 +88,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-db`
 - Next action: Migration and consumer implementation are historical; current code is the contract
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-015-pay-period-columns-removal/recommendation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-015-pay-period-columns-removal/recommendation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/19
 
 ### HIST-016 — payroll-update-delete
@@ -97,7 +97,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: none
 - Next action: Commit `7db5d3b`; CI/deployment run `37219998220` passed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-016-payroll-update-delete/recommendation.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-016-payroll-update-delete/recommendation.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/20
 
 ### HIST-017 — payroll-natural-key-conflict
@@ -106,7 +106,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: none
 - Next action: Implementation, tests, API docs, Postman, CI and deployment evidence completed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-017-payroll-natural-key-conflict/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-017-payroll-natural-key-conflict/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/21
 
 ### HIST-018 — pdf-import
@@ -115,7 +115,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-rates`
 - Next action: Living action plan records implementation and validation
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-018-pdf-import/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-018-pdf-import/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/22
 
 ### HIST-019 — pdf-template-management
@@ -124,7 +124,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-db`
 - Next action: Living plan records schema and consumer follow-ups
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-019-pdf-template-management/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-019-pdf-template-management/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/23
 
 ### HIST-020 — pf-rates-batch-lookup
@@ -133,7 +133,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-rates`
 - Next action: Implemented in `4ecaaa2`, coverage in `acc49da`; release/deploy run `37166988500` passed after the initial feature run failed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-020-pf-rates-batch-lookup/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-020-pf-rates-batch-lookup/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/24
 
 ### HIST-021 — spreadsheet-export
@@ -142,7 +142,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: none
 - Next action: Living plan records implementation corrections and live verification
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/HIST-021-spreadsheet-export/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/HIST-021-spreadsheet-export/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/25
 
 ### IMP-001 — scheduler-credential-exposure-remediation
@@ -151,7 +151,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-payroll`
 - Affected: `pf-base`
 - Next action: Credential remediation and validation completed; residual historical log limitation accepted; OIDC remains separate
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-001-scheduler-credential-exposure-remediation/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-001-scheduler-credential-exposure-remediation/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/5
 
 ### IMP-002 — neon-credential-and-backup-hardening
@@ -160,7 +160,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-db`
 - Affected: `pf-base`, `pf-payroll`, `pf-rates`
 - Next action: Backup/restore, dump/credential cleanup, ownership migration, and runtime cutover complete; provider-managed role residual risk accepted
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-002-neon-credential-and-backup-hardening/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-002-neon-credential-and-backup-hardening/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/10
 
 ### IMP-003 — database-runtime-role-hardening
@@ -169,7 +169,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-db`
 - Affected: `pf-payroll`, `pf-rates`, `pf-base`
 - Next action: Superseded by IMP-002, which implemented and evidenced the role hardening; retained for historical traceability
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-003-database-runtime-role-hardening/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-003-database-runtime-role-hardening/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/7
 
 ### IMP-004 — pf-rates-database-secret-access-review
@@ -178,7 +178,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-rates`
 - Affected: `pf-db`, `pf-rates`, `pf-base`
 - Next action: Scoped IAM mutation complete and verified; post-mutation health and authenticated read passed
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-004-pf-rates-database-secret-access-review/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-004-pf-rates-database-secret-access-review/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/8
 
 ### IMP-005 — cloud-deployer-identity-hardening
@@ -187,7 +187,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-svc-common`
 - Affected: `pf-base`, `pf-db`, `pf-rates`, `pf-payroll`
 - Next action: WIF production deployments and smoke tests passed; legacy keys/grants removed; cleanup evidence recorded
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-005-cloud-deployer-identity-hardening/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-005-cloud-deployer-identity-hardening/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/6
 
 ### IMP-006 — ecosystem-http-error-baseline
@@ -196,7 +196,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-reference`, `pf-svc-income`, `pf-sheets`
 - Next action: Define error categories, evidence requirements, and monitoring outputs.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-006-ecosystem-http-error-baseline/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-006-ecosystem-http-error-baseline/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/1
 
 ### IMP-007 — cloud-run-observability-and-capacity
@@ -205,7 +205,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-svc-common`
 - Affected: `pf-db`, `pf-svc-reference`, `pf-svc-income`
 - Next action: Closed with bounded-evidence limitation: pf-svc-income scale-out was observed, while pf-svc-reference scale-out was not observed under the approved bounded load; no Cloud Run defect was confirmed.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-007-cloud-run-observability-and-capacity/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-007-cloud-run-observability-and-capacity/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/2
 
 ### IMP-008 — database-identifier-length-policy
@@ -214,7 +214,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-db`
 - Affected: `pf-base`, `pf-payroll`
 - Next action: Policy and validator complete; local quality validation passed; commit/push/CI evidence pending; physical rename migration delegated
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-008-database-identifier-length-policy/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-008-database-identifier-length-policy/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/9
 
 ### IMP-009 — scheduler-oidc-hardening
@@ -223,7 +223,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-svc-income`
 - Affected: `pf-base`, `gcp-scheduler-runner`
 - Next action: Create a separate OIDC design only when explicitly authorized.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-009-scheduler-oidc-hardening/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-009-scheduler-oidc-hardening/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/3
 
 ### IMP-010 — ecosystem-improvement-tracking-migration
@@ -232,7 +232,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-sheets`, `pf-svc-common`
 - Next action: Validate generated context and repository automation before historical migration.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-010-ecosystem-improvement-tracking-migration/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-010-ecosystem-improvement-tracking-migration/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/4
 
 ### IMP-011 — api-endpoint-coverage-and-postman-automation
@@ -241,7 +241,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-postman`
 - Affected: `pf-postman`, `pf-svc-reference`, `pf-svc-income`, `pf-sheets`
 - Next action: Approve the layered coverage, assertion, Newman, fixture, and safety design before implementation
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-011-api-endpoint-coverage-and-postman-automation/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-011-api-endpoint-coverage-and-postman-automation/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/35
 
 ### IMP-012 — gcp-pf-payroll-identity-residue-cleanup
@@ -250,7 +250,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-income`, `pf-rates`
 - Next action: Closed: legacy secret deleted; active GCP resource names verified clean; historical Asset Inventory key records accepted as audit history.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-012-gcp-pf-payroll-identity-residue-cleanup/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-012-gcp-pf-payroll-identity-residue-cleanup/plan.md
 - Issue: pending coordination issue
 
 ### IMP-013 — pf-svc-reference-to-reference
@@ -259,7 +259,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-reference`, `pf-db`, `pf-svc-common`, `pf-svc-income`, `pf-sheets`, `pf-postman`
 - Next action: Inventory consumers and prepare the reversible RAT_* to REF_* migration before execution.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md
 - Issue: pending coordination issue
 
 ### IMP-015 — backend-request-correlation-id
@@ -268,7 +268,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: both backend services deployed with request correlation and production log propagation validated.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-015-backend-request-correlation-id/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-015-backend-request-correlation-id/plan.md
 - Issue: pending coordination issue
 
 ### IMP-016 — gcp-native-api-gateway
@@ -277,7 +277,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-svc-common`
 - Affected: `pf-svc-common`, `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: gateway facade, proxy, route map, IAM enforcement, service migration, acceptance validation, and rollback evidence recorded.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-016-gcp-native-api-gateway/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-016-gcp-native-api-gateway/plan.md
 - Issue: pending coordination issue
 
 ### IMP-017 — gateway-api-key-ownership
@@ -286,7 +286,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-svc-common`
 - Affected: `pf-svc-common`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: gateway-owned API-key enforcement, service removal, IAM boundary, Postman integration, and direct income-to-reference identity flow are deployed; residual revocation, restriction, rollback, and documentation risks are accepted operational follow-up.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-017-gateway-api-key-ownership/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-017-gateway-api-key-ownership/plan.md
 - Issue: pending coordination issue
 
 ### IMP-022 — multi-user-workspaces
@@ -295,8 +295,8 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-022-multi-user-workspaces/plan.md
-- Issue: pending coordination issue
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-022-multi-user-workspaces/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/44
 
 ### IMP-023 — pf-cloud-infra
 
@@ -304,8 +304,8 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-cloud-infra`
 - Affected: `pf-cloud-infra`, `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`
 - Next action: Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.
-- Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-023-pf-cloud-infra/plan.md
-- Issue: pending coordination issue
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-023-pf-cloud-infra/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/45
 
 ### IMP-024 — github-repository-governance
 
@@ -314,7 +314,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-svc-common`, `pf-postman`, `pf-improvements`
 - Next action: Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/46
 
 ### IMP-025 — release-environment-promotion
 
@@ -323,7 +323,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`, `pf-svc-common`
 - Next action: Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-023/024/026 foundations.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-release-environment-promotion/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/47
 
 ### IMP-026 — cicd-supply-chain-security
 
@@ -332,7 +332,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-github-config`, `pf-cloud-infra`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-postman`
 - Next action: Inventory CI/CD supply-chain risks and implement pinned Actions, least privilege, provenance, SBOM, and secret controls.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-cicd-supply-chain-security/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/48
 
 ### IMP-027 — service-catalog-ownership
 
@@ -341,7 +341,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-base`, `pf-improvements`, `pf-cloud-infra`, `pf-github-config`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-postman`
 - Next action: Define the sanitized operational catalog schema and inventory current repositories, services, resources, owners, and dependencies.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-service-catalog-ownership/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/49
 
 ### IMP-028 — policy-as-code
 
@@ -350,7 +350,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-cloud-infra`, `pf-github-config`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-postman`
 - Next action: Inventory cross-repository rules and implement advisory policy checks before making stable checks release-blocking.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-policy-as-code/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/50
 
 ### IMP-029 — disaster-recovery-restore-drills
 
@@ -359,4 +359,4 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-db`, `pf-cloud-infra`, `pf-github-config`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/51
