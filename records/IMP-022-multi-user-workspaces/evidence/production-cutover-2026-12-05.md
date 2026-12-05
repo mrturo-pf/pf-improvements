@@ -120,11 +120,82 @@ The fixed source changes are:
 - bind `X-PF-User-ID` explicitly with FastAPI `Header` dependencies;
 - add a unit regression for the current-period ownership predicate.
 
+## Workspace and membership validation
+
+A temporary production workspace validation completed with the owner and the explicitly allowlisted
+secondary identity. The workspace was archived after validation.
+
+```text
+create_workspace_status=201
+create_invitation_status=201
+accept_invitation_status=200
+secondary_workspace_list_status=200
+secondary_workspace_visible=True
+owner_members_status=200
+member_count=2
+archive_workspace_status=200
+```
+
+The secondary identity became an active workspace member, while income authorization remained
+user-scoped and did not expose the owner's real payroll periods.
+
+## Concurrency validation
+
+Three workspace creations were submitted concurrently as the same owner. All requests succeeded,
+produced unique workspace IDs, and were archived during cleanup.
+
+```text
+create_statuses=201,201,201
+unique_ids=True
+archive_statuses=200,200,200
+```
+
+This validates the deployed workspace creation/archival path for this bounded case. It does not
+replace the deeper concurrent administrator-transfer and outbox-claim tests.
+
+## Template ownership deployment
+
+The merged income ownership fix was rebuilt from `main` commit `7bdc3ca` and deployed to Cloud Run.
+The active revision is `pf-svc-income-00066-dfs` with 100% traffic. The fix scopes PDF template
+creation, reads, updates, and deactivation to the trusted `USER_ID` context.
+
+After refreshing both Identity Platform tokens, the remote smoke completed successfully. A single
+owner template request returned a transient gateway `504`, but three immediate retries returned
+`200` with the owner payload. The secondary identity returned `200` with zero templates.
+
+```text
+owner_templates_retry_statuses=200,200,200
+secondary_templates_status=200
+secondary_templates_items=0
+owner_payroll_status=200
+owner_payroll_real_ids=539,540,541,542,543,544,545,546,547,548
+secondary_payroll_status=200
+secondary_payroll_real_ids=none
+secondary_owner_period_status=404
+anonymous_payroll_status=401
+```
+
+The transient owner `504` is recorded as an operational cold-start/first-request observation,
+not an authorization failure. The deployed code and local PostgreSQL ownership integration
+coverage are green.
+
+## Outbox claim concurrency validation
+
+With the local PostgreSQL container running, two outbox workers were executed concurrently against
+one pending identity action. The integration test passed and confirmed that `FOR UPDATE SKIP LOCKED`
+allows exactly one worker to claim/process the action.
+
+```text
+pf-svc-user integration tests: 11 passed
+workers_claimed: [0, 1]
+identity_action_executions: 1
+final_status: COMPLETED
+```
+
+The test change is submitted in `pf-svc-user` PR #10.
+
 ## Remaining gates
 
-- Commit and merge the income ownership-filter fix through its service repository workflow.
-- Validate workspace invitation and membership behavior with the second identity.
-- Execute deployed concurrency evidence.
-- Resolve or reproduce the four Docker-dependent income test errors in an environment with the
-  required database infrastructure.
-- Attach the merged income fix and second-identity evidence before closing IMP-022.
+- Merge PR #10 and retain its CI evidence.
+- Validate deeper concurrent administrator transfer behavior if the release gate requires it.
+- Complete formal IMP-022 Issue/Project closeout after the evidence PRs are merged.
