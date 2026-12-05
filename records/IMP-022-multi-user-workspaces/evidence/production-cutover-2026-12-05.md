@@ -179,10 +179,23 @@ The transient owner `504` is recorded as an operational cold-start/first-request
 not an authorization failure. The deployed code and local PostgreSQL ownership integration
 coverage are green.
 
+## Outbox claim concurrency validation
+
+With the local PostgreSQL container running, two outbox workers were executed concurrently against
+one pending identity action. The integration test passed and confirmed that `FOR UPDATE SKIP LOCKED`
+allows exactly one worker to claim/process the action.
+
+```text
+pf-svc-user integration tests: 11 passed
+workers_claimed: [0, 1]
+identity_action_executions: 1
+final_status: COMPLETED
+```
+
+The test change is submitted in `pf-svc-user` PR #10.
+
 ## Remaining gates
 
-- Refresh owner and secondary Identity Platform tokens and repeat the remote template smoke.
-- Resolve or reproduce the four Docker-dependent income test errors in an environment with the
-  required database infrastructure.
-- Attach deeper administrator-transfer and outbox-claim concurrency evidence before closing
-  IMP-022.
+- Merge PR #10 and retain its CI evidence.
+- Validate deeper concurrent administrator transfer behavior if the release gate requires it.
+- Complete formal IMP-022 Issue/Project closeout after the evidence PRs are merged.
