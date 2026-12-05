@@ -9,6 +9,9 @@ live blockers. This roadmap does not replace Issues or Project fields.
 ## Required order
 
 ```text
+IMP-022 multi-user workspaces
+    -> IMP-030 scheduler workload authentication
+
 IMP-023 pf-cloud-infra
     -> IMP-024 github-repository-governance
         -> IMP-026 cicd-supply-chain-security
@@ -36,6 +39,7 @@ Existing capabilities remain dependencies:
 5. `IMP-028` should turn the proven rules into blocking policy gates instead of guessing at policy first.
 6. `IMP-029` exercises the resulting infrastructure and release model through recovery drills.
 7. `IMP-027` runs as the catalog track after the initial inventories and supplies ownership metadata to every track.
+8. `IMP-030` follows `IMP-022` because the workload-authentication contract depends on the completed user/workload boundary and must not be solved by impersonating a user.
 
 ## Existing improvements intentionally extended instead of duplicated
 
