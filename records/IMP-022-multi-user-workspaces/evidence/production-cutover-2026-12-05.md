@@ -120,11 +120,28 @@ The fixed source changes are:
 - bind `X-PF-User-ID` explicitly with FastAPI `Header` dependencies;
 - add a unit regression for the current-period ownership predicate.
 
+## Workspace and membership validation
+
+A temporary production workspace validation completed with the owner and the explicitly allowlisted
+secondary identity. The workspace was archived after validation.
+
+```text
+create_workspace_status=201
+create_invitation_status=201
+accept_invitation_status=200
+secondary_workspace_list_status=200
+secondary_workspace_visible=True
+owner_members_status=200
+member_count=2
+archive_workspace_status=200
+```
+
+The secondary identity became an active workspace member, while income authorization remained
+user-scoped and did not expose the owner's real payroll periods.
+
 ## Remaining gates
 
-- Commit and merge the income ownership-filter fix through its service repository workflow.
-- Validate workspace invitation and membership behavior with the second identity.
 - Execute deployed concurrency evidence.
 - Resolve or reproduce the four Docker-dependent income test errors in an environment with the
   required database infrastructure.
-- Attach the merged income fix and second-identity evidence before closing IMP-022.
+- Attach concurrency evidence before closing IMP-022.
