@@ -386,11 +386,77 @@ identity payload, or secret value is stored in this record.
 4. In a non-production Identity Platform project, run two-identity tests for cross-user denial,
    disabled-user rejection, invitation acceptance, and concurrent membership/admin operations.
    Production allowlist expansion remains prohibited until this gate passes.
-5. Run the Postman read-only coverage/smoke checks against the approved environment and attach
+5. Add and validate a Postman authentication helper in a local/non-production environment:
+   use OAuth 2.0 Authorization Code with PKCE for interactive Google Sign-In, exchange the
+   Google ID token through Identity Platform `accounts:signInWithIdp`, and save only the
+   returned Firebase/Identity Platform ID token to the local `pf-svc-user-token` variable.
+   The helper must never commit tokens, client secrets, raw production payloads, or token
+   values to repository files. Do not treat a Google access token, API key, service-account
+   token, or custom JWT as a substitute for the Identity Platform ID token.
+6. Keep the production Postman environment on manual secret-token entry until the helper has
+   passed non-production validation for token claims, expiry/refresh, allowlist rejection,
+   disabled-user rejection, and authenticated reference/income requests. Production allowlist
+   expansion remains prohibited during this validation.
+7. Run the Postman read-only coverage/smoke checks against the approved environment and attach
    sanitized results to the coordination Issue.
-6. Publish sanitized deployment, database, IAM, test, and rollback evidence; update the
+8. Publish sanitized deployment, database, IAM, test, and rollback evidence; update the
    coordination Issue; then close IMP-022. Recovery after ownership constraints remains
    `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`, never legacy income.
 
 The production service rollout is complete, but IMP-022 remains open until the outbox
-infrastructure, non-production contract/concurrency gate, and coordination evidence are complete.
+infrastructure, non-production contract/concurrency gate, Postman authentication validation,
+and coordination evidence are complete.
+
+## 10. Postman authentication promotion plan
+
+The Postman OAuth helper is a client-tooling change and must be promoted independently from
+backend authentication enforcement. It must not be treated as a reason to widen the production
+registration allowlist or bypass the rollout gates.
+
+### Non-production first
+
+Implement and validate the helper only in a local or non-production environment using:
+
+```text
+Google Sign-In
+  -> OAuth 2.0 Authorization Code with PKCE
+  -> Google ID token
+  -> Identity Platform accounts:signInWithIdp
+  -> Firebase/Identity Platform ID token
+  -> local pf-svc-user-token variable
+```
+
+The helper must use the Postman callback `https://oauth.pstmn.io/v1/callback`, keep OAuth client
+configuration and Firebase Web API keys environment-specific, and never commit tokens, client
+secrets, raw production payloads, or generated authorization values. The collection must not
+mistake a Google access token, service-account token, API key, or unexchanged custom token for
+the Firebase/Identity Platform ID token required by the gateway.
+
+Non-production acceptance requires checking `aud`, `iss`, `email_verified`, `sub`, and `exp`,
+then validating expiry/refresh, allowlist rejection, disabled-user rejection, cross-user denial,
+and authenticated reference/income requests. Token values must not appear in logs, exported
+collections, workflow inputs, or committed environment files.
+
+### Production promotion
+
+After non-production acceptance, keep the production GCP environment on manual secret-token
+entry first. Run read-only smoke checks with the authorized legacy owner only; do not expand the
+production allowlist. Confirm that reference and income reject API Keys and require the
+Identity Platform JWT, and confirm that the helper returns an Identity Platform token whose
+claims target the production project `coreassistant-474022`.
+
+Only after that observation gate passes may the helper be enabled for production Postman. Use a
+separate production OAuth client and production Firebase Web API key, with the same Postman
+callback registered for that client. Never share non-production client configuration or token
+values with production. Keep the production token in a local Postman secret variable; do not
+store it in the collection or repository.
+
+The final production gate requires successful non-production and production read-only smoke
+checks, token claim and expiry validation, unknown-user/disabled-user rejection, cross-user
+isolation evidence, review of request correlation and logs for secret leakage, and sanitized
+evidence attached to the coordination Issue. Allowlist expansion remains an explicit follow-up
+approval, not an automatic consequence of enabling the helper.
+
+The Postman promotion does not close the remaining IMP-022 infrastructure work. The outbox
+Cloud Run Job, Scheduler, dedicated Neon role/secret, least-privilege IAM, concurrency tests,
+and coordination evidence must still be complete before IMP-022 is closed.
