@@ -139,9 +139,23 @@ archive_workspace_status=200
 The secondary identity became an active workspace member, while income authorization remained
 user-scoped and did not expose the owner's real payroll periods.
 
+## Concurrency validation
+
+Three workspace creations were submitted concurrently as the same owner. All requests succeeded,
+produced unique workspace IDs, and were archived during cleanup.
+
+```text
+create_statuses=201,201,201
+unique_ids=True
+archive_statuses=200,200,200
+```
+
+This validates the deployed workspace creation/archival path for this bounded case. It does not
+replace the deeper concurrent administrator-transfer and outbox-claim tests.
+
 ## Remaining gates
 
-- Execute deployed concurrency evidence.
 - Resolve or reproduce the four Docker-dependent income test errors in an environment with the
   required database infrastructure.
-- Attach concurrency evidence before closing IMP-022.
+- Attach deeper administrator-transfer and outbox-claim concurrency evidence before closing
+  IMP-022.
