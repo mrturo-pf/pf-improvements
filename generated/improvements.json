@@ -536,6 +536,29 @@
       "plan_url": "https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-023-pf-cloud-infra/plan.md",
       "next_action": "Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.",
       "metadata_status": "proposed; coordination issue and project intake pending"
+    },
+    {
+      "id": "IMP-024",
+      "slug": "github-repository-governance",
+      "level": "L",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-db",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-svc-gateway-proxy",
+        "pf-svc-user",
+        "pf-sheets",
+        "pf-svc-common",
+        "pf-postman",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md",
+      "next_action": "Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings."
     }
   ]
 }

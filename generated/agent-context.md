@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `33`
+- Items: `34`
 
 ## Improvement references
 
@@ -305,4 +305,13 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-cloud-infra`, `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`
 - Next action: Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.
 - Plan: https://github.com/mrturo-pf/pf-records/blob/main/records/IMP-023-pf-cloud-infra/plan.md
+- Issue: pending coordination issue
+
+### IMP-024 — github-repository-governance
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-svc-common`, `pf-postman`, `pf-improvements`
+- Next action: Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md
 - Issue: pending coordination issue
