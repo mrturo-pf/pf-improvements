@@ -153,8 +153,19 @@ archive_statuses=200,200,200
 This validates the deployed workspace creation/archival path for this bounded case. It does not
 replace the deeper concurrent administrator-transfer and outbox-claim tests.
 
+## Template ownership deployment
+
+The merged income ownership fix was rebuilt from `main` commit `7bdc3ca` and deployed to Cloud Run.
+The active revision is `pf-svc-income-00066-dfs` with 100% traffic. The fix scopes PDF template
+creation, reads, updates, and deactivation to the trusted `USER_ID` context.
+
+The remote secondary-user template smoke could not be completed in this run because both local
+Identity Platform tokens had expired. The deployed code and local PostgreSQL ownership integration
+coverage are green; the remote smoke must be repeated after refreshing both tokens.
+
 ## Remaining gates
 
+- Refresh owner and secondary Identity Platform tokens and repeat the remote template smoke.
 - Resolve or reproduce the four Docker-dependent income test errors in an environment with the
   required database infrastructure.
 - Attach deeper administrator-transfer and outbox-claim concurrency evidence before closing
