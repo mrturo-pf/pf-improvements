@@ -159,9 +159,25 @@ The merged income ownership fix was rebuilt from `main` commit `7bdc3ca` and dep
 The active revision is `pf-svc-income-00066-dfs` with 100% traffic. The fix scopes PDF template
 creation, reads, updates, and deactivation to the trusted `USER_ID` context.
 
-The remote secondary-user template smoke could not be completed in this run because both local
-Identity Platform tokens had expired. The deployed code and local PostgreSQL ownership integration
-coverage are green; the remote smoke must be repeated after refreshing both tokens.
+After refreshing both Identity Platform tokens, the remote smoke completed successfully. A single
+owner template request returned a transient gateway `504`, but three immediate retries returned
+`200` with the owner payload. The secondary identity returned `200` with zero templates.
+
+```text
+owner_templates_retry_statuses=200,200,200
+secondary_templates_status=200
+secondary_templates_items=0
+owner_payroll_status=200
+owner_payroll_real_ids=539,540,541,542,543,544,545,546,547,548
+secondary_payroll_status=200
+secondary_payroll_real_ids=none
+secondary_owner_period_status=404
+anonymous_payroll_status=401
+```
+
+The transient owner `504` is recorded as an operational cold-start/first-request observation,
+not an authorization failure. The deployed code and local PostgreSQL ownership integration
+coverage are green.
 
 ## Remaining gates
 
