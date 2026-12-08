@@ -52,8 +52,9 @@ ownership, migration, or rollout gates.
       any production backfill, connect with the dedicated Neon runtime identity, verify whether
       the canonical Identity Platform UID already exists in `USR_USER`, and provision it through
       `pf-svc-user` if absent. Record the Neon verification result and UID before continuing.
-- [ ] Define API contracts for profile lookup/self-deactivation, workspace, invitation,
-      membership, and administrator operations; user creation remains internal JIT only.
+- [x] Define API contracts for self-deactivation, workspace, invitation, membership, and
+      administrator operations; user creation remains internal JIT only. Profile lookup is
+      not an approved endpoint in this release and is intentionally not exposed.
 - [ ] Define audit events without storing tokens or sensitive identity payloads.
 - [x] Document that Identity Platform tenants, if enabled later, are not PF workspaces and
       cannot replace `USR_WORKSPACE` membership.
