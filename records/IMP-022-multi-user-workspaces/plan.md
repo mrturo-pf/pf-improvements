@@ -120,10 +120,8 @@ ownership, migration, or rollout gates.
       with authorization checks; workspace creation makes the creator the first member and
       administrator. Workspace deletion means archival; physical deletion is not part of the
       initial release. The `USR_USER` persistence adapter, private introspection wiring, and
-      workspace lifecycle exist in `pf-svc-user`, but introspection currently inserts any
-      verified identity without checking `USR_REGISTRATION_ALLOWLIST`. Unknown identities are
-      therefore not yet rejected as required. PostgreSQL integration and production integration
-      evidence remain incomplete.
+      workspace lifecycle exist in `pf-svc-user`. Allowlist-gated introspection rejects unknown
+      identities, preserves existing lifecycle state, and has PostgreSQL/production evidence.
 - [ ] Implement self-deactivation only with an explicit confirmation field and
       `auth_time` no older than 5 minutes; workspace-admin endpoints cannot deactivate users,
       and no system-admin API role exists in this release. If other active workspace members
@@ -145,8 +143,8 @@ ownership, migration, or rollout gates.
       target in one transaction when the target is the only admin of a workspace with other
       members. Reject missing, inactive, or non-member successors. If the target is the sole
       member of a workspace, archive it atomically. Enqueue idempotent Identity Platform
-      actions in `USR_IDENTITY_ACTION_OUTBOX`; Cloud Run Job/Scheduler deployment remains
-      pending.
+      actions in `USR_IDENTITY_ACTION_OUTBOX`; the Cloud Run Job/Scheduler deployment and
+      successful bounded executions are validated.
 - [x] Reject last-member and last-administrator removal with stable API errors. The initial
       membership repository applies sole-member archival and admin-transfer requirements while
       locking the workspace and active members in one transaction. Multi-workspace emergency
@@ -157,10 +155,10 @@ ownership, migration, or rollout gates.
       initial release.
 - [ ] Add unit, repository, API, concurrency, and contract tests.
 - [x] Implement the Cloud Run Job entrypoint, ADC-backed Identity Platform adapter, bounded
-      outbox processing, retry state, and deployment/IAM/Scheduler documentation. Actual Cloud
-      Run Job, Scheduler, Neon role, and IAM provisioning remain pending an approved deployment
-      change. Manual operators must receive only the validated Job execution permission; do not
-      grant service invoker to `pf-svc-user` for this path.
+      outbox processing, retry state, and deployment/IAM/Scheduler documentation. The dedicated
+      Cloud Run Job, Scheduler, Neon secret access, custom Identity Platform role, and manual
+      execution boundary are deployed and validated. Manual operators do not receive service
+      invoker on `pf-svc-user` for this path.
 
 ## 4. `pf-svc-gateway-proxy` implementation
 
