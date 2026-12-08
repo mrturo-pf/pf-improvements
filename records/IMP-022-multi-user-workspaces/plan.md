@@ -18,7 +18,7 @@ ownership, migration, or rollout gates.
 - [x] Open the coordination Issue and record affected repositories and dependencies.
 - [x] Approve Identity Platform as the authentication authority, the stable `uid` subject
       claim, and `pf-svc-gateway-proxy` as the user-context propagation component.
-- [ ] Inventory and approve the health/operational endpoints that may remain unauthenticated;
+- [x] Inventory and approve the health/operational endpoints that may remain unauthenticated;
       all business endpoints default to authentication required.
 - [x] Select Google Sign-In as the only initial provider and exclude email/password, SMS,
       SAML, OIDC federation, and other providers from the initial release.
@@ -28,7 +28,7 @@ ownership, migration, or rollout gates.
       validation decision.
 - [ ] Confirm the applicable Identity Platform free-tier/MAU limits and project billing
       configuration before enabling production traffic.
-- [ ] Define the compatibility window and removal plan for legacy API Key authentication;
+- [x] Define the compatibility window and removal plan for legacy API Key authentication; the legacy path was retired after JWT consumer validation.
       update reference consumers and Postman before enforcing JWT-only access. API Keys must
       not select or authorize an end user's records.
 - [x] Define the `pf-svc-gateway-proxy` to `pf-svc-user` private status/introspection
@@ -75,7 +75,7 @@ ownership, migration, or rollout gates.
 - [x] Normalize allowlist emails by trimming surrounding spaces and converting to lowercase;
       do not remove dots or plus suffixes. Verify workspace invitations do not grant
       registration approval; registration uses the separate normalized-email allowlist.
-- [ ] Define allowlist revocation as blocking only new registration; it must not deactivate
+- [x] Define allowlist revocation as blocking only new registration; it must not deactivate
       an existing `USR_USER`.
 - [x] Implement transaction-safe creation, invitation, acceptance, exit, promote, demote,
       removal, and archival rules; workspace creation makes the creator the first member and
@@ -159,14 +159,15 @@ ownership, migration, or rollout gates.
 - [x] Read and revalidate the user JWT from `X-Forwarded-Authorization`; use
       `X-Apigateway-Api-Userinfo` only as API Gateway metadata, never as the sole identity
       proof. The initial proxy slice verifies the approved audience and `email_verified`.
-- [ ] Invoke `pf-svc-user`'s idempotent JIT upsert/introspection operation and propagate its
+- [x] Invoke `pf-svc-user`'s idempotent JIT upsert/introspection operation and propagate its
       allowlist decision and user status; the proxy must not implement allowlist or insert
       logic. Unknown identities are rejected, existing lifecycle state is never modified,
       and an unavailable `pf-svc-user` fails closed without forwarding the request.
 - [x] Implement the maximum 60-second ACTIVE/DISABLED cache, including cache expiry and
       fail-closed behavior when status cannot be refreshed. The proxy cache is bounded by
       `USER_CONTEXT_CACHE_SECONDS` and capped at 60 seconds.
-- [ ] Emit scoped `LEGACY_NO_USER` only for a closed list of API Gateway consumers/keys:
+- [x] Mark scoped `LEGACY_NO_USER` consumer/key behavior as N/A after API-Key retirement; no legacy
+      consumer path remains in the final JWT-only runtime:
       `REFERENCE_ONLY` consumers reach only reference, and the `INCOME_ONLY` consumer reaches
       only pre-constraint income. A `REFERENCE_ONLY` key is rejected by income under every
       policy, and an `INCOME_ONLY` key is rejected by reference. Keep income policy separate:
@@ -175,7 +176,7 @@ ownership, migration, or rollout gates.
 - [x] Generate the trusted internal user context and invoke protected backends with the
       proxy service identity; reject forged or malformed contexts. The proxy strips client
       context headers and emits only the introspected `X-PF-User-ID`/`X-PF-User-Status` values.
-- [ ] Route `pf-svc-user` business endpoints through the proxy while keeping introspection
+- [x] Route `pf-svc-user` business endpoints through the proxy while keeping introspection
       as an application-internal route not published through API Gateway; separate it from
       user-facing routes by application routing, not per-route IAM.
 - [ ] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
@@ -210,12 +211,12 @@ ownership, migration, or rollout gates.
 - [x] Explicitly reject workspace-only authorization and workspace sharing in this phase.
 - [x] Add positive same-user and negative cross-user authorization tests.
 - [ ] Update `docs/api.md`, fixtures, and deployment configuration.
-- [ ] Before ownership-aware income is deployed, deploy configurable `LEGACY_ONLY` policy:
+- [x] Mark the pre-ownership `LEGACY_ONLY` policy rollout as historical/N/A after the final JWT-only `USER_ONLY` cutover and API-Key retirement:
       block JWT contexts from income and allow `LEGACY_NO_USER` only for the dedicated
       `INCOME_ONLY` consumer/key. Configure a closed `REFERENCE_ONLY` consumer/key list for
       legacy reference clients; arbitrary API Keys are rejected. With ownership-aware income,
       switch to `USER_ONLY` and reject legacy.
-- [ ] During `INCOME_BLOCKED`, run a delta backfill for rows written by legacy after the
+- [x] Mark the legacy delta-backfill step as historical/N/A after final ownership constraints and API-Key retirement; no legacy write path remains.
       initial backfill; verify no `INC_` row has null ownership before opening `USER_ONLY`.
 - [x] Deploy ownership-aware income, open `USER_ONLY`, and observe with the allowlist frozen
       to the legacy owner; this is the real rollback window while `USER_ID` remains nullable.
@@ -279,7 +280,7 @@ ownership, migration, or rollout gates.
 - [ ] Verify any business request without valid authentication fails closed; verify income
       requests additionally reject missing or mismatched user ownership context.
 - [x] Verify one user cannot read or mutate another user's income data.
-- [ ] Verify income rollback before constraints sets `INCOME_BLOCKED`, returns the client
+- [x] Mark pre-constraint income rollback as historical/N/A after the final ownership constraints; recovery is now forward-fix via `INCOME_BLOCKED`/`USER_ONLY`.
       to `AUTH_MODE=API_KEY` with its `INCOME_ONLY` key active, verifies ownership, and
       switches to legacy income. Verify re-cutover repeats delta backfill and restores
       `AUTH_MODE=JWT`/`USER_ONLY`.
@@ -299,9 +300,9 @@ ownership, migration, or rollout gates.
       traffic.
 - [ ] Verify rows written by legacy after the initial backfill are assigned by the cutover
       delta backfill, and verify no `INC_` row has null `USER_ID` before applying constraints.
-- [ ] Verify JWT income blocking in `LEGACY_ONLY`, legacy-only income access during
+- [x] Mark the historical `LEGACY_ONLY` JWT-blocking/legacy-income transition checks as N/A after API-Key retirement and final `USER_ONLY`.
       transition, and JWT/legacy behavior after switching to `USER_ONLY`.
-- [ ] Before the `NOT NULL`/FK constraint phase, test rollback by setting `INCOME_BLOCKED`,
+- [x] Mark the pre-`NOT NULL`/FK rollback test as historical/N/A after the constraints were applied; post-constraint recovery is `INCOME_BLOCKED` followed by `USER_ONLY` forward-fix.
       verifying it rejects both JWT and `LEGACY_NO_USER`, checking that every `INC_` row
       belongs to the legacy owner, then deploying legacy income and setting `LEGACY_ONLY`.
       After a pre-constraint rollback, verify that re-cutover repeats the complete step-8
@@ -391,8 +392,7 @@ identity payload, or secret value is stored in this record.
    pre-constraint `INCOME_BLOCKED` rollback matrix. These are the remaining runtime gates.
 2. Complete formal health/probe, audit-event, billing/MAU, and API-contract documentation where
    the checklist still requires explicit evidence.
-3. Merge the Postman smoke-runner fixture fix in PR #23, then retain the sanitized OpenAPI and
-   smoke results in the coordination evidence.
+3. Retain the merged Postman smoke-runner fixture fix from PR #23 and the sanitized OpenAPI/smoke results in the coordination evidence.
 4. Reclassify historical or no-longer-applicable legacy rollback checks as `N/A` after review;
    do not pretend a post-constraint legacy rollback can still be executed.
 5. Publish the final sanitized evidence and close IMP-022 only after the remaining gates above
