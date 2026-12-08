@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: production service rollout complete; local validation complete; outbox Job/Scheduler, non-production contract/concurrency evidence, and coordination closeout pending; `pf-db` migrations 0026, 0027, and 0028 applied
+Status: runtime rollout and Postman validation complete; lifecycle, rollback, documentation, and final coordination closeout pending; `pf-db` migrations 0026, 0027, and 0028 applied
 Level: L
 
 ## Scope boundary
@@ -369,11 +369,12 @@ identity payload, or secret value is stored in this record.
 
 ### Automated and service checks
 
-- `pf-svc-user`: `6 passed, 4 skipped`; skipped tests require PostgreSQL integration runtime.
+- `pf-svc-user`: `11 passed` with the local PostgreSQL integration runtime, including outbox
+  claim concurrency and self-deactivation persistence coverage.
 - `pf-svc-gateway-proxy`: `5 passed`; ruff passed.
-- `pf-svc-income`: `598 passed, 1 skipped`, including the three real-PostgreSQL transaction tests.
-  Local Testcontainers required `TESTCONTAINERS_RYUK_DISABLED=true` under Rancher Desktop;
-  no application code was changed for this workaround.
+- `pf-svc-income`: `599 passed, 1 skipped` in the full local suite; ownership integration and
+  template isolation tests passed, and coverage reached `100%` with the local PostgreSQL
+  runtime. Rancher Desktop required `TESTCONTAINERS_RYUK_DISABLED=true` for Testcontainers.
 - Income/reference production smoke checks passed for authenticated and unauthenticated paths.
 - The Postman collection contains the approved user/workspace/membership/invitation requests,
   the OAuth PKCE/Identity Platform helper, and the automatic refresh guard. OpenAPI coverage
@@ -381,9 +382,9 @@ identity payload, or secret value is stored in this record.
   read-only GCP smoke passed with `24 requests` and `0 failures` using a temporary authenticated
   environment. The Postman smoke runner excludes workspace-resource requests unless a disposable
   workspace fixture is explicitly supplied.
-- Read-only GCP verification of project `coreassistant-474022` found the production services
-  deployed, but no `pf-svc-user-identity-outbox` Cloud Run Job and no
-  `pf-svc-user-identity-outbox-minute` Scheduler job.
+- GCP verification confirms `pf-svc-user-identity-outbox` and
+  `pf-svc-user-identity-outbox-minute` are deployed and operational; Scheduler-triggered
+  executions return `200` and completed batches emit the sanitized completion event.
 
 ### Current blockers and next steps
 
@@ -452,6 +453,7 @@ isolation evidence, review of request correlation and logs for secret leakage, a
 evidence attached to the coordination Issue. Allowlist expansion remains an explicit follow-up
 approval, not an automatic consequence of enabling the helper.
 
-The Postman promotion does not close the remaining IMP-022 infrastructure work. The outbox
-Cloud Run Job, Scheduler, dedicated Neon role/secret, least-privilege IAM, concurrency tests,
-and coordination evidence must still be complete before IMP-022 is closed.
+The Postman promotion and runtime evidence are now complete. IMP-022 remains open for the
+remaining self-deactivation/admin-transfer lifecycle tests, invitation expiry/archival checks,
+rollback/N/A reconciliation, formal probe/audit/billing/API documentation, and final Issue/Project
+coordination closeout.
