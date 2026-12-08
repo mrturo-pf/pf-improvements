@@ -87,8 +87,10 @@ ownership, migration, or rollout gates.
       removal, and archival rules; workspace creation makes the creator the first member and
       administrator atomically. Self-join is not enabled initially. Archival revokes all
       pending invitations and acceptance for archived workspaces is rejected.
-- [ ] Prove that a workspace cannot exist without a member or administrator, including
-      concurrent membership changes and administrator removal.
+- [x] Prove that a workspace cannot exist without a member or administrator, including
+      concurrent membership changes and administrator removal. PostgreSQL integration coverage
+      is merged in `pf-svc-user` PR #12 and verifies active-member/admin invariants after
+      concurrent demote/remove operations.
 - [x] Add dedicated runtime grants for `pf-svc-user`; do not reuse owner/migration roles.
 - [x] Grant the minimum approved Identity Platform administration permission to the
       dedicated Cloud Run Job service identity for disabling users and revoking refresh tokens;
