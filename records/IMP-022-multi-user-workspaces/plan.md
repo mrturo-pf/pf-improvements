@@ -55,7 +55,9 @@ ownership, migration, or rollout gates.
 - [x] Define API contracts for self-deactivation, workspace, invitation, membership, and
       administrator operations; user creation remains internal JIT only. Profile lookup is
       not an approved endpoint in this release and is intentionally not exposed.
-- [ ] Define audit events without storing tokens or sensitive identity payloads.
+- [x] Define audit events without storing tokens or sensitive identity payloads; the approved
+      catalog and retention/forbidden-field rules are recorded in
+      `evidence/authorization-contract-gates-2026-12-08.md`.
 - [x] Document that Identity Platform tenants, if enabled later, are not PF workspaces and
       cannot replace `USR_WORKSPACE` membership.
 
