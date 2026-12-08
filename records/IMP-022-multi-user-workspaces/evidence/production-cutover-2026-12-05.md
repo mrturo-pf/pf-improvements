@@ -192,10 +192,16 @@ identity_action_executions: 1
 final_status: COMPLETED
 ```
 
-The test change is submitted in `pf-svc-user` PR #10.
+The test change is merged in `pf-svc-user` PR #10.
+
+## Self-deactivation persistence validation
+
+`pf-svc-user` PR #11 is also merged and adds PostgreSQL integration coverage for self-deactivation
+without workspaces. The test verifies that the local user becomes `DISABLED` and that durable
+`DISABLE_IDENTITY` and `REVOKE_REFRESH_TOKENS` outbox actions are created and cleaned up safely.
+The HTTP/auth-time/admin-transfer scenarios remain separate gates.
 
 ## Remaining gates
 
-- Merge PR #10 and retain its CI evidence.
 - Validate deeper concurrent administrator transfer behavior if the release gate requires it.
-- Complete formal IMP-022 Issue/Project closeout after the evidence PRs are merged.
+- Complete formal IMP-022 Issue/Project closeout after the remaining evidence gates are resolved.
