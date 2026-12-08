@@ -156,7 +156,10 @@ ownership, migration, or rollout gates.
       initial release. The complete contract is merged in `pf-svc-user` PR #14, including the
       endpoint reference, stable error matrix, `X-Request-ID` propagation, and liveness/probe
       separation.
-- [ ] Add unit, repository, API, concurrency, and contract tests.
+- [x] Add the complete unit, repository, API, concurrency, and contract test matrix, including
+      self-deactivation, administrator transfer, and workspace lifecycle coverage. The matrix
+      and explicit unit/contract suites are merged in `pf-svc-user` PR #15; validation reports
+      `23 passed` with PostgreSQL (`14 passed, 9 skipped` without the database).
 - [x] Implement the Cloud Run Job entrypoint, ADC-backed Identity Platform adapter, bounded
       outbox processing, retry state, and deployment/IAM/Scheduler documentation. The dedicated
       Cloud Run Job, Scheduler, Neon secret access, custom Identity Platform role, and manual
