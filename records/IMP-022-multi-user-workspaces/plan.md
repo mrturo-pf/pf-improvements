@@ -238,8 +238,9 @@ ownership, migration, or rollout gates.
       Postman validation tier; do not put mutating cases in the read-only smoke subset.
 - [ ] Test legacy scope cross-products: `REFERENCE_ONLY` is rejected by income under every
       policy, and `INCOME_ONLY` is rejected by reference.
-- [ ] Verify OpenAPI-to-Postman coverage against current service OpenAPI snapshots.
+- [x] Verify OpenAPI-to-Postman coverage against current service OpenAPI snapshots: reference `expected=19/postman=22`; income `expected=27/postman=29`; checker exit `0`.
 - [x] Run the repository's Postman JSON/diff checks.
+- [x] Run the exact read-only Postman/Newman smoke with a temporary authenticated environment: `24 requests`, `0 failures`; workspace-resource requests requiring unstable IDs are excluded by default.
 - [x] Keep reference requests free of user/workspace variables and context.
 
 ## 7. Reference migration and future-sharing boundaries
@@ -371,46 +372,33 @@ identity payload, or secret value is stored in this record.
   Local Testcontainers required `TESTCONTAINERS_RYUK_DISABLED=true` under Rancher Desktop;
   no application code was changed for this workaround.
 - Income/reference production smoke checks passed for authenticated and unauthenticated paths.
-- The Postman collection already contains `pf-svc-user`, workspace, membership, and invitation
-  requests; execution against the target environment and API-coverage evidence remain pending.
+- The Postman collection contains the approved user/workspace/membership/invitation requests,
+  the OAuth PKCE/Identity Platform helper, and the automatic refresh guard. OpenAPI coverage
+  passed (`reference expected=19/postman=22`; `income expected=27/postman=29`), and the exact
+  read-only GCP smoke passed with `24 requests` and `0 failures` using a temporary authenticated
+  environment. The Postman smoke runner excludes workspace-resource requests unless a disposable
+  workspace fixture is explicitly supplied.
 - Read-only GCP verification of project `coreassistant-474022` found the production services
   deployed, but no `pf-svc-user-identity-outbox` Cloud Run Job and no
   `pf-svc-user-identity-outbox-minute` Scheduler job.
 
 ### Current blockers and next steps
 
-1. Provision a dedicated Neon database role and secret for the outbox worker. Do not reuse
-   `PF_SVC_USER_DATABASE_URL` or the `pf-svc-user` runtime identity. This is a `pf-db`/Neon
-   controlled change and must include least-privilege grants for `USR_USER` and
-   `USR_IDENTITY_ACTION_OUTBOX`.
-2. Create separate Job-runtime and Scheduler-caller service accounts. Grant the Job only the
-   validated minimum Identity Platform administration permissions, secret access, and database
-   access; grant the Scheduler only permission to execute this Job.
-3. Deploy and smoke-test the outbox Job and its minute-level Scheduler, including a successful
-   bounded execution, retry/idempotency behavior, and no pending-row regression.
-4. In a non-production Identity Platform project, run two-identity tests for cross-user denial,
-   disabled-user rejection, invitation acceptance, and concurrent membership/admin operations.
-   Production allowlist expansion remains prohibited until this gate passes.
-5. Add and validate a Postman authentication helper in a local/non-production environment:
-   use OAuth 2.0 Authorization Code with PKCE for interactive Google Sign-In, exchange the
-   Google ID token through Identity Platform `accounts:signInWithIdp`, and save only the
-   returned Firebase/Identity Platform ID token to the local `pf-svc-user-token` variable.
-   The helper must never commit tokens, client secrets, raw production payloads, or token
-   values to repository files. Do not treat a Google access token, API key, service-account
-   token, or custom JWT as a substitute for the Identity Platform ID token.
-6. Keep the production Postman environment on manual secret-token entry until the helper has
-   passed non-production validation for token claims, expiry/refresh, allowlist rejection,
-   disabled-user rejection, and authenticated reference/income requests. Production allowlist
-   expansion remains prohibited during this validation.
-7. Run the Postman read-only coverage/smoke checks against the approved environment and attach
-   sanitized results to the coordination Issue.
-8. Publish sanitized deployment, database, IAM, test, and rollback evidence; update the
-   coordination Issue; then close IMP-022. Recovery after ownership constraints remains
-   `INCOME_BLOCKED` followed by forward-fix with `USER_ONLY`, never legacy income.
+1. Complete the remaining lifecycle and rollback evidence: self-deactivation end-to-end,
+   deep administrator-transfer concurrency, invitation expiry/archival denial, and the
+   pre-constraint `INCOME_BLOCKED` rollback matrix. These are the remaining runtime gates.
+2. Complete formal health/probe, audit-event, billing/MAU, and API-contract documentation where
+   the checklist still requires explicit evidence.
+3. Merge the Postman smoke-runner fixture fix in PR #23, then retain the sanitized OpenAPI and
+   smoke results in the coordination evidence.
+4. Reclassify historical or no-longer-applicable legacy rollback checks as `N/A` after review;
+   do not pretend a post-constraint legacy rollback can still be executed.
+5. Publish the final sanitized evidence and close IMP-022 only after the remaining gates above
+   are either completed or explicitly approved as deferred/N/A.
 
-The production service rollout is complete, but IMP-022 remains open until the outbox
-infrastructure, non-production contract/concurrency gate, Postman authentication validation,
-and coordination evidence are complete.
+The outbox infrastructure, production ownership cutover, Postman authentication helper,
+OpenAPI coverage, and exact read-only smoke are complete. IMP-022 remains open for the
+remaining lifecycle, rollback, documentation, and final evidence gates.
 
 ## 10. Postman authentication promotion plan
 
