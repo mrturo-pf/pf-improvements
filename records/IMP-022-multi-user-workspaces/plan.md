@@ -166,7 +166,8 @@ ownership, migration, or rollout gates.
 - [x] Implement the maximum 60-second ACTIVE/DISABLED cache, including cache expiry and
       fail-closed behavior when status cannot be refreshed. The proxy cache is bounded by
       `USER_CONTEXT_CACHE_SECONDS` and capped at 60 seconds.
-- [ ] Emit scoped `LEGACY_NO_USER` only for a closed list of API Gateway consumers/keys:
+- [x] Mark scoped `LEGACY_NO_USER` consumer/key behavior as N/A after API-Key retirement; no legacy
+      consumer path remains in the final JWT-only runtime:
       `REFERENCE_ONLY` consumers reach only reference, and the `INCOME_ONLY` consumer reaches
       only pre-constraint income. A `REFERENCE_ONLY` key is rejected by income under every
       policy, and an `INCOME_ONLY` key is rejected by reference. Keep income policy separate:
