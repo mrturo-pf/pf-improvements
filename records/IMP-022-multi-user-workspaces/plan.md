@@ -236,8 +236,10 @@ ownership, migration, or rollout gates.
 - [x] Add sanitized LOCAL/GCP environment placeholders without credentials or personal data.
 - [x] Add same-user income coverage and isolated cross-user denial coverage in the correct
       Postman validation tier; do not put mutating cases in the read-only smoke subset.
-- [ ] Test legacy scope cross-products: `REFERENCE_ONLY` is rejected by income under every
-      policy, and `INCOME_ONLY` is rejected by reference.
+- [x] Mark legacy scope cross-products as `N/A` after API-Key retirement: the legacy
+      `REFERENCE_ONLY`/`INCOME_ONLY` consumer path and API-Key secret were removed, current
+      consumers use Identity Platform JWTs, and JWT income/reference isolation is covered by
+      the authenticated/cross-user smoke evidence.
 - [x] Verify OpenAPI-to-Postman coverage against current service OpenAPI snapshots: reference `expected=19/postman=22`; income `expected=27/postman=29`; checker exit `0`.
 - [x] Run the repository's Postman JSON/diff checks.
 - [x] Run the exact read-only Postman/Newman smoke with a temporary authenticated environment: `24 requests`, `0 failures`; workspace-resource requests requiring unstable IDs are excluded by default.
