@@ -150,10 +150,12 @@ ownership, migration, or rollout gates.
       membership repository applies sole-member archival and admin-transfer requirements while
       locking the workspace and active members in one transaction. Multi-workspace emergency
       transfer ordering remains pending.
-- [ ] Add health, error, correlation, logging, and API documentation consistent with the
+- [x] Add health, error, correlation, logging, and API documentation consistent with the
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
-      initial release.
+      initial release. The complete contract is merged in `pf-svc-user` PR #14, including the
+      endpoint reference, stable error matrix, `X-Request-ID` propagation, and liveness/probe
+      separation.
 - [ ] Add unit, repository, API, concurrency, and contract tests.
 - [x] Implement the Cloud Run Job entrypoint, ADC-backed Identity Platform adapter, bounded
       outbox processing, retry state, and deployment/IAM/Scheduler documentation. The dedicated
