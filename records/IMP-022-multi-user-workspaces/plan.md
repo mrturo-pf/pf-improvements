@@ -122,7 +122,7 @@ ownership, migration, or rollout gates.
       initial release. The `USR_USER` persistence adapter, private introspection wiring, and
       workspace lifecycle exist in `pf-svc-user`. Allowlist-gated introspection rejects unknown
       identities, preserves existing lifecycle state, and has PostgreSQL/production evidence.
-- [ ] Implement self-deactivation only with an explicit confirmation field and
+- [x] Implement self-deactivation only with an explicit confirmation field and
       `auth_time` no older than 5 minutes; workspace-admin endpoints cannot deactivate users,
       and no system-admin API role exists in this release. If other active workspace members
       remain and the user is the only admin, reject with stable
@@ -130,7 +130,8 @@ ownership, migration, or rollout gates.
       Mark the database user disabled first, enqueue the idempotent Identity Platform
       disable/revoke action, and process it with the Cloud Run Job scheduled by Cloud
       Scheduler; the Job connects directly to Neon and does not invoke `pf-svc-user` over
-      HTTP. Document future reactivation as the only recovery.
+      HTTP. Document future reactivation as the only recovery. End-to-end API and PostgreSQL
+      coverage is merged in `pf-svc-user` PR #13 with `17 passed` tests.
 - [x] Implement membership invitation/acceptance by normalized email without a user-search
       endpoint or registration-status disclosure; return generic responses and require the
       invitee's verified JWT email to match the invitation exactly before acceptance. Invitations
