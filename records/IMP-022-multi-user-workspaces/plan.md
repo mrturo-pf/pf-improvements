@@ -226,16 +226,21 @@ ownership, migration, or rollout gates.
 
 ## 6. Postman contract and validation
 
-- [ ] Add approved `pf-svc-user` requests for profile lookup/self-deactivation with explicit
-      confirmation, workspace, invitation/acceptance, exit, and administrator operations,
-      following deterministic collection ordering; do not add a direct create-user request.
+- [x] Add approved `pf-svc-user` requests for self-deactivation with explicit confirmation,
+      workspace, invitation/acceptance, exit, and administrator operations, following
+      deterministic collection ordering; no direct create-user request is included. Profile
+      lookup is not an approved endpoint in this release and is therefore not added.
+- [x] Implement the local Postman Identity Platform authentication helper: interactive Google
+      OAuth/PKCE bootstrap, `accounts:signInWithIdp` exchange, secret local token storage, and
+      automatic near-expiry refresh. The first Google consent remains intentionally interactive.
 - [x] Add sanitized LOCAL/GCP environment placeholders without credentials or personal data.
 - [x] Add same-user income coverage and isolated cross-user denial coverage in the correct
       Postman validation tier; do not put mutating cases in the read-only smoke subset.
 - [ ] Test legacy scope cross-products: `REFERENCE_ONLY` is rejected by income under every
       policy, and `INCOME_ONLY` is rejected by reference.
-- [ ] Verify OpenAPI-to-Postman coverage and run the repository's JSON/diff checks.
-- [ ] Keep reference requests free of user/workspace variables and context.
+- [ ] Verify OpenAPI-to-Postman coverage against current service OpenAPI snapshots.
+- [x] Run the repository's Postman JSON/diff checks.
+- [x] Keep reference requests free of user/workspace variables and context.
 
 ## 7. Reference migration and future-sharing boundaries
 
