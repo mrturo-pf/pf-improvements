@@ -14,9 +14,10 @@ identitytoolkit.googleapis.com=enabled
 ```
 
 This confirms that the project has billing enabled and the Identity Toolkit API enabled.
-The applicable Identity Platform no-cost MAU allowance and current MAU/billing consumption were
-not available through the approved local `gcloud` surface and remain an explicit operator review
-before any registration expansion. No allowance is inferred from billing being enabled.
+The official Identity Platform pricing table documents Tier 1 providers with a zero price from
+0 through 50,000 MAU: https://cloud.google.com/identity-platform/pricing. Current MAU/billing
+consumption is not exposed by the approved local `gcloud` surface; billing remains enabled and
+registration expansion still requires an explicit product/operations approval.
 
 ## Audit-event catalog
 
@@ -52,5 +53,6 @@ and a generated operation ID otherwise.
 
 - Audit-event catalog: defined.
 - Billing enabled/API enabled: verified.
-- MAU/free-tier allowance and consumption: still requires operator confirmation before registration
-  expansion.
+- Tier-1 0–50,000 MAU pricing allowance: confirmed from the official pricing source.
+- Current MAU consumption: not exposed by the approved local `gcloud` surface; no consumption
+  estimate is inferred or stored as evidence.

@@ -26,8 +26,11 @@ ownership, migration, or rollout gates.
       until constraints are applied, API Keys are retired, and the final validation gate
       passes. Open registration and adding other allowlist identities require a later
       validation decision.
-- [ ] Confirm the applicable Identity Platform free-tier/MAU limits and project billing
-      configuration before enabling production traffic.
+- [x] Confirm the applicable Identity Platform free-tier/MAU limits and project billing
+      configuration before enabling production traffic. GCP billing is enabled for
+      `coreassistant-474022`, Identity Toolkit is enabled, and the official pricing table
+      documents Tier 1 providers with `0` price through `50,000` MAU:
+      https://cloud.google.com/identity-platform/pricing
 - [x] Define the compatibility window and removal plan for legacy API Key authentication; the legacy path was retired after JWT consumer validation.
       update reference consumers and Postman before enforcing JWT-only access. API Keys must
       not select or authorize an end user's records.
