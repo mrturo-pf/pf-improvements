@@ -145,12 +145,12 @@ ownership, migration, or rollout gates.
       the target atomically. PostgreSQL integration coverage is merged in `pf-svc-user` PR #16
       and verifies valid multi-workspace transfer, outbox creation, missing/inactive/non-member
       successor rejection with rollback, and sole-member archival.
-- [ ] Complete explicit API/repository evidence for rejecting last-member and
+- [x] Complete explicit API/repository evidence for rejecting last-member and
       last-administrator removal with stable errors. The repository locks the workspace and
-      active members and implements the rules; existing evidence covers sole-admin
-      self-deactivation and concurrent invariants, but explicit `WORKSPACE_LAST_MEMBER` and
-      last-administrator removal tests remain required. Multi-workspace emergency transfer
-      ordering remains pending.
+      active members and implements the rules; PostgreSQL integration coverage is merged in
+      `pf-svc-user` PR #17 and verifies `WORKSPACE_LAST_MEMBER`,
+      `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, rollback, and membership preservation. Multi-workspace
+      emergency transfer ordering remains pending as a separate gate.
 - [x] Add health, error, correlation, logging, and API documentation consistent with the
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
