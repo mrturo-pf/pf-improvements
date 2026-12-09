@@ -139,12 +139,12 @@ ownership, migration, or rollout gates.
       expire after seven days, store only a token digest, and are single-use. The private
       user-status/introspection operation is exposed for `pf-svc-gateway-proxy` use. Covered by
       PostgreSQL integration tests in `pf-svc-user`.
-- [ ] Complete evidence for the emergency disable operation for the Job parameter map
+- [x] Complete evidence for the emergency disable operation for the Job parameter map
       `workspace_id -> successor_user_id`; the implementation locks affected workspaces in
       ascending ID order, requires active member successors, promotes successors, and disables
-      the target atomically. Valid successor transfer across multiple workspaces and outbox
-      creation are tested, but tests are still required for missing, inactive, and non-member
-      successors, plus sole-member archival.
+      the target atomically. PostgreSQL integration coverage is merged in `pf-svc-user` PR #16
+      and verifies valid multi-workspace transfer, outbox creation, missing/inactive/non-member
+      successor rejection with rollback, and sole-member archival.
 - [ ] Complete explicit API/repository evidence for rejecting last-member and
       last-administrator removal with stable errors. The repository locks the workspace and
       active members and implements the rules; existing evidence covers sole-admin
