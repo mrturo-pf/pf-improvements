@@ -114,8 +114,9 @@ ownership, migration, or rollout gates.
 
 ## 3. New `pf-svc-user`
 
-- [x] Create the independent service repository and local `AGENTS.md`. Initial contract slice is
-      present in `modules/pf-svc-user`; persistence, authorization, and deployment remain pending.
+- [x] Create the independent service repository and local `AGENTS.md`. The service repository,
+      persistence, authorization, deployment, and runtime contracts are implemented and validated
+      in the merged `pf-svc-user` changes described below.
 - [x] Complete allowlist-gated just-in-time user provisioning and the initial workspace CRUD
       with authorization checks; workspace creation makes the creator the first member and
       administrator. Workspace deletion means archival; physical deletion is not part of the
@@ -138,18 +139,18 @@ ownership, migration, or rollout gates.
       expire after seven days, store only a token digest, and are single-use. The private
       user-status/introspection operation is exposed for `pf-svc-gateway-proxy` use. Covered by
       PostgreSQL integration tests in `pf-svc-user`.
-- [x] Implement the emergency disable operation for the Job parameter map
-      `workspace_id -> successor_user_id`; lock affected workspaces in ascending ID order,
-      require each successor to be an active member, promote each successor, and disable the
-      target in one transaction when the target is the only admin of a workspace with other
-      members. Reject missing, inactive, or non-member successors. If the target is the sole
-      member of a workspace, archive it atomically. Enqueue idempotent Identity Platform
-      actions in `USR_IDENTITY_ACTION_OUTBOX`; the Cloud Run Job/Scheduler deployment and
-      successful bounded executions are validated.
-- [x] Reject last-member and last-administrator removal with stable API errors. The initial
-      membership repository applies sole-member archival and admin-transfer requirements while
-      locking the workspace and active members in one transaction. Multi-workspace emergency
-      transfer ordering remains pending.
+- [ ] Complete evidence for the emergency disable operation for the Job parameter map
+      `workspace_id -> successor_user_id`; the implementation locks affected workspaces in
+      ascending ID order, requires active member successors, promotes successors, and disables
+      the target atomically. Valid successor transfer across multiple workspaces and outbox
+      creation are tested, but tests are still required for missing, inactive, and non-member
+      successors, plus sole-member archival.
+- [ ] Complete explicit API/repository evidence for rejecting last-member and
+      last-administrator removal with stable errors. The repository locks the workspace and
+      active members and implements the rules; existing evidence covers sole-admin
+      self-deactivation and concurrent invariants, but explicit `WORKSPACE_LAST_MEMBER` and
+      last-administrator removal tests remain required. Multi-workspace emergency transfer
+      ordering remains pending.
 - [x] Add health, error, correlation, logging, and API documentation consistent with the
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
