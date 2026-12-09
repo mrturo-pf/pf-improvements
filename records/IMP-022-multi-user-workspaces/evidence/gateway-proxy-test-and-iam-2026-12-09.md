@@ -68,3 +68,27 @@ An authenticated deployed first-login/disabled-user integration requires a valid
 Platform JWT and an approved test identity. No such token or test identity was available for this
 read-only validation, so the plan check remains open for that final production-like integration
 scenario rather than treating an unauthenticated `401` as equivalent evidence.
+
+## Continuation runbook
+
+The next session must complete these steps before changing the plan item to `[x]`:
+
+1. Obtain or refresh the local `identity-platform-web-api-key` Postman secret. The previous local
+   `accounts:signInWithIdp` attempt returned `HTTP 400: API key not valid`; no Firebase ID token
+   was produced.
+2. Use the documented local OAuth/PKCE flow in `postman/README.md` and the Postman Authentication
+   folder to exchange the short-lived Google OAuth credential. Keep the resulting ID token only
+   in the local secret environment; never print, commit, or paste it into chat or CI inputs.
+3. Run an authenticated read-only request to `GET https://pf-svc-88uq0qjn.uc.gateway.dev/user/workspaces`
+   with the resulting `pf-svc-user-token`. Record only HTTP status, response shape, and correlation
+   ID; do not record email addresses, UIDs, workspace payloads, or tokens.
+4. Use a separately approved non-owner test identity for the first-login/JIT case. Confirm the
+   first authenticated request provisions the local user and returns the expected empty initial
+   workspace state, or record the stable rejection if the identity is not allowlisted.
+5. Use a separately approved identity already marked `DISABLED` for the disabled-user case. Confirm
+   the gateway rejects it before forwarding to the business backend. Do not disable the legacy owner
+   or any real user as a test.
+6. Append sanitized results to this evidence file and only then change the plan check to `[x]`.
+
+The current unit, IAM, unauthenticated route, and unpublished-introspection evidence is sufficient
+for the partial implementation but not for the authenticated deployed integration gate.
