@@ -147,10 +147,11 @@ ownership, migration, or rollout gates.
       successor rejection with rollback, and sole-member archival.
 - [x] Complete explicit API/repository evidence for rejecting last-member and
       last-administrator removal with stable errors. The repository locks the workspace and
-      active members and implements the rules; PostgreSQL integration coverage is merged in
-      `pf-svc-user` PR #17 and verifies `WORKSPACE_LAST_MEMBER`,
-      `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, rollback, and membership preservation. Multi-workspace
-      emergency transfer ordering remains pending as a separate gate.
+      active members and PostgreSQL integration coverage is merged in `pf-svc-user` PR #17;
+      HTTP error mapping coverage is merged in PR #18. Together they verify
+      `WORKSPACE_LAST_MEMBER`, `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, HTTP `409`, rollback, and
+      membership preservation. Multi-workspace emergency transfer ordering remains pending as
+      a separate gate.
 - [x] Add health, error, correlation, logging, and API documentation consistent with the
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
@@ -160,7 +161,8 @@ ownership, migration, or rollout gates.
 - [x] Add the complete unit, repository, API, concurrency, and contract test matrix, including
       self-deactivation, administrator transfer, and workspace lifecycle coverage. The matrix
       and explicit unit/contract suites are merged in `pf-svc-user` PR #15; validation reports
-      `23 passed` with PostgreSQL (`14 passed, 9 skipped` without the database).
+      `27 passed` with PostgreSQL (`16 passed, 11 skipped` without the database) after the
+      removal API contract coverage in `pf-svc-user` PR #18.
 - [x] Implement the Cloud Run Job entrypoint, ADC-backed Identity Platform adapter, bounded
       outbox processing, retry state, and deployment/IAM/Scheduler documentation. The dedicated
       Cloud Run Job, Scheduler, Neon secret access, custom Identity Platform role, and manual
