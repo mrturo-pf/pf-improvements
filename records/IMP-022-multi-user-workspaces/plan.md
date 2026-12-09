@@ -150,8 +150,9 @@ ownership, migration, or rollout gates.
       active members and PostgreSQL integration coverage is merged in `pf-svc-user` PR #17;
       HTTP error mapping coverage is merged in PR #18. Together they verify
       `WORKSPACE_LAST_MEMBER`, `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, HTTP `409`, rollback, and
-      membership preservation. Multi-workspace emergency transfer ordering remains pending as
-      a separate gate.
+      membership preservation. Multi-workspace emergency transfer ordering is covered by the
+      concurrent PostgreSQL test and participant/workspace lock ordering merged in
+      `pf-svc-user` PR #19.
 - [x] Add health, error, correlation, logging, and API documentation consistent with the
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
@@ -161,8 +162,9 @@ ownership, migration, or rollout gates.
 - [x] Add the complete unit, repository, API, concurrency, and contract test matrix, including
       self-deactivation, administrator transfer, and workspace lifecycle coverage. The matrix
       and explicit unit/contract suites are merged in `pf-svc-user` PR #15; validation reports
-      `27 passed` with PostgreSQL (`16 passed, 11 skipped` without the database) after the
-      removal API contract coverage in `pf-svc-user` PR #18.
+      `28 passed` with PostgreSQL (`16 passed, 12 skipped` without the database) after the
+      removal API contract and emergency-disable concurrency coverage in `pf-svc-user` PRs
+      #18 and #19.
 - [x] Implement the Cloud Run Job entrypoint, ADC-backed Identity Platform adapter, bounded
       outbox processing, retry state, and deployment/IAM/Scheduler documentation. The dedicated
       Cloud Run Job, Scheduler, Neon secret access, custom Identity Platform role, and manual
