@@ -193,9 +193,12 @@ ownership, migration, or rollout gates.
 - [x] Generate the trusted internal user context and invoke protected backends with the
       proxy service identity; reject forged or malformed contexts. The proxy strips client
       context headers and emits only the introspected `X-PF-User-ID`/`X-PF-User-Status` values.
-- [x] Route `pf-svc-user` business endpoints through the proxy while keeping introspection
+- [ ] Route `pf-svc-user` business endpoints through the proxy while keeping introspection
       as an application-internal route not published through API Gateway; separate it from
-      user-facing routes by application routing, not per-route IAM.
+      user-facing routes by application routing, not per-route IAM. The proxy source has a
+      generic `/{service}/{path}` route, but this checkout does not provide deployed
+      `USER_URL`/identity configuration, API Gateway user-route evidence, or the required
+      proxy-to-`pf-svc-user` IAM binding; do not mark this complete until those are verified.
 - [ ] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
       tests, including first-login and disabled-user scenarios. JWT/introspection, cache,
       outage, and disabled-user scenarios now have unit coverage; IAM and deployed integration
