@@ -204,9 +204,13 @@ ownership, migration, or rollout gates.
       reaches JWT enforcement with `401 Jwt is missing`, and `/user/internal/v1/identity/introspect`
       returns gateway `404` because it is not an API Gateway route.
 - [ ] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
-      tests, including first-login and disabled-user scenarios. JWT/introspection, cache,
-      outage, and disabled-user scenarios now have unit coverage; IAM and deployed integration
-      evidence remain pending.
+      tests, including first-login and disabled-user scenarios. The proxy now has 11 passing
+      unit tests covering JWT/introspection, cache hit/expiry, token headers, first-login/JIT,
+      outage, rejected identities, and disabled users. Read-only production validation confirms
+      proxy-only `pf-svc-user` IAM and deployed `/user/*` JWT/hidden-introspection behavior;
+      authenticated deployed first-login/disabled-user integration remains pending because an
+      approved test Identity Platform JWT and test identity were not available. Evidence:
+      `evidence/gateway-proxy-test-and-iam-2026-12-09.md`.
 - [ ] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
       for private backends; backend health must not require an end-user JWT and must not be
       publicly invokable.
