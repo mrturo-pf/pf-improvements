@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `39`
+- Items: `40`
 
 ## Improvement references
 
@@ -360,3 +360,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/51
+
+### IMP-031 — agents-readme-standard
+
+- Level: `L`; type: `documentation`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-common`, `pf-sheets`, `pf-postman`, `pf-improvements`
+- Next action: Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/54

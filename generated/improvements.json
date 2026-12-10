@@ -667,6 +667,29 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/51",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md",
       "next_action": "Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling."
+    },
+    {
+      "id": "IMP-031",
+      "slug": "agents-readme-standard",
+      "level": "L",
+      "type": "documentation",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-db",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-svc-user",
+        "pf-svc-gateway-proxy",
+        "pf-svc-common",
+        "pf-sheets",
+        "pf-postman",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/54",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md",
+      "next_action": "Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements."
     }
   ]
 }

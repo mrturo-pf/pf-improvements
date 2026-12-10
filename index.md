@@ -52,6 +52,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-027` | `service-catalog-ownership` | Issue pending intake | [artifact](records/IMP-027-service-catalog-ownership/recommendation.md) |
 | `IMP-028` | `policy-as-code` | Issue pending intake | [artifact](records/IMP-028-policy-as-code/recommendation.md) |
 | `IMP-029` | `disaster-recovery-restore-drills` | Issue pending intake | [artifact](records/IMP-029-disaster-recovery-restore-drills/recommendation.md) |
+| `IMP-031` | `agents-readme-standard` | [Issue](https://github.com/mrturo-pf/pf-base/issues/54) | [artifact](records/IMP-031-agents-readme-standard/recommendation.md) |
 
 ## Source-of-truth rules
 
