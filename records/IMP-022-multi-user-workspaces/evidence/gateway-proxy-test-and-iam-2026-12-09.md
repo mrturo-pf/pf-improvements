@@ -92,3 +92,18 @@ The next session must complete these steps before changing the plan item to `[x]
 
 The current unit, IAM, unauthenticated route, and unpublished-introspection evidence is sufficient
 for the partial implementation but not for the authenticated deployed integration gate.
+
+## Continuation attempt
+
+A local validation rerun on 2026-12-09 confirmed:
+
+```text
+uv run pytest: 11 passed
+uv run ruff check src tests: All checks passed
+```
+
+The local Postman environment was inspected without exposing values. The required
+`identity-platform-web-api-key`, Google OAuth credential, and `pf-svc-user-token` variables were
+all empty, so no Identity Platform exchange was attempted in this continuation. The authenticated
+first-login and disabled-user gates remain blocked pending an approved API key and separately
+approved test identities.
