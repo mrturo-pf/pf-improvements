@@ -366,9 +366,9 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `gcp-scheduler-runner`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-postman`
-- Next action: Open the coordination Issue and add it to the PF Ecosystem Improvements Project.
+- Next action: Complete the GCP identity and current-route inventory, then finalize the cross-repository workload-authentication contract.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-scheduler-workload-authentication/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/55
 
 ### IMP-031 — agents-readme-standard
 

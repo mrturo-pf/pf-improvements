@@ -681,9 +681,9 @@
         "pf-postman"
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
-      "issue_url": null,
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/55",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-scheduler-workload-authentication/plan.md",
-      "next_action": "Open the coordination Issue and add it to the PF Ecosystem Improvements Project."
+      "next_action": "Complete the GCP identity and current-route inventory, then finalize the cross-repository workload-authentication contract."
     },
     {
       "id": "IMP-031",
