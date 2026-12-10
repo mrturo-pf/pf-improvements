@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `40`
+- Items: `41`
 
 ## Improvement references
 
@@ -360,6 +360,15 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/51
+
+### IMP-030 — scheduler-workload-authentication
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `gcp-scheduler-runner`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-postman`
+- Next action: Open the coordination Issue and add it to the PF Ecosystem Improvements Project.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-scheduler-workload-authentication/plan.md
+- Issue: pending coordination issue
 
 ### IMP-031 — agents-readme-standard
 

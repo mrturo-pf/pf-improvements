@@ -669,6 +669,23 @@
       "next_action": "Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling."
     },
     {
+      "id": "IMP-030",
+      "slug": "scheduler-workload-authentication",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "gcp-scheduler-runner",
+        "pf-svc-gateway-proxy",
+        "pf-svc-reference",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-scheduler-workload-authentication/plan.md",
+      "next_action": "Open the coordination Issue and add it to the PF Ecosystem Improvements Project."
+    },
+    {
       "id": "IMP-031",
       "slug": "agents-readme-standard",
       "level": "L",
