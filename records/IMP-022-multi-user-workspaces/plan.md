@@ -209,7 +209,9 @@ ownership, migration, or rollout gates.
       outage, rejected identities, and disabled users. Read-only production validation confirms
       proxy-only `pf-svc-user` IAM and deployed `/user/*` JWT/hidden-introspection behavior;
       authenticated deployed first-login/disabled-user integration remains pending because an
-      approved test Identity Platform JWT and test identity were not available. Evidence:
+      approved test Identity Platform JWT and test identity were not available. The attempted
+      local Identity Platform exchange returned `HTTP 400: API key not valid`; refresh the local
+      `identity-platform-web-api-key` before continuing. Evidence and the continuation runbook:
       `evidence/gateway-proxy-test-and-iam-2026-12-09.md`.
 - [ ] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
       for private backends; backend health must not require an end-user JWT and must not be
