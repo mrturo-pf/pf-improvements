@@ -109,7 +109,7 @@ The request must be rejected before business forwarding.
 
 ### 4. Network access
 
-Run the validation from Walmart VPN, Eagle WiFi, or an approved authenticated corporate proxy.
+Run the validation from Corporative VPN, Eagle WiFi, or an approved authenticated corporate proxy.
 Do not bypass the corporate proxy with tunnels or by disabling security controls.
 
 First verify that the request reaches the gateway rather than BigIP:
