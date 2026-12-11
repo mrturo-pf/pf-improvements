@@ -290,8 +290,8 @@ ownership, migration, or rollout gates.
 ## 8. Validation and release
 
 - [ ] Run schema migration tests against a disposable database.
-- [ ] Test workspace invariants under concurrent invitation/acceptance/exit/admin operations.
-- [ ] Test disabling a user who is sole admin across multiple workspaces, locking affected
+- [x] Test workspace invariants under concurrent invitation/acceptance/exit/admin operations.
+- [x] Test disabling a user who is sole admin across multiple workspaces, locking affected
       workspaces in ascending workspace ID order to avoid deadlocks. Test that self-deactivation
       with other active members fails with `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, while a sole
       member may archive its workspace atomically.
@@ -301,7 +301,7 @@ ownership, migration, or rollout gates.
       sole-member archival, transaction rollback, and post-operation member/admin invariants.
 - [x] Test registration rejection for unknown/unverified Google emails and acceptance for
       allowlisted verified emails; test legacy-owner first-login provisioning.
-- [ ] Test self-deactivation without confirmation or recent `auth_time` is rejected and
+- [x] Test self-deactivation without confirmation or recent `auth_time` is rejected and
       confirmed self-deactivation preserves ownership without a reactivation endpoint.
 - [x] Test database-first disable ordering, durable outbox creation, idempotent retry, and
       eventual Identity Platform disable/revoke after a simulated external failure.
@@ -328,7 +328,7 @@ ownership, migration, or rollout gates.
 - [ ] Verify invitation expiry, archival revocation, archived-workspace acceptance denial,
       disabled-user rejection, and that `INCOME_BLOCKED` rejects both JWT and `LEGACY_NO_USER`
       traffic.
-- [ ] Verify rows written by legacy after the initial backfill are assigned by the cutover
+- [x] Verify rows written by legacy after the initial backfill are assigned by the cutover
       delta backfill, and verify no `INC_` row has null `USER_ID` before applying constraints.
 - [x] Mark the historical `LEGACY_ONLY` JWT-blocking/legacy-income transition checks as N/A after API-Key retirement and final `USER_ONLY`.
       transition, and JWT/legacy behavior after switching to `USER_ONLY`.
