@@ -74,18 +74,27 @@ Level: L
 
 ## Phase 4 — Apply the structure
 
-- [ ] Restructure each local `AGENTS.md` to the standard sections.
-- [ ] Expand `pf-svc-user` and `pf-svc-gateway-proxy` guides to cover all applicable
-      sections.
-- [ ] Move procedural content from `pf-postman/README.md` and large `AGENTS.md`
-      sections into `docs/`.
-- [ ] Normalize local `README.md` files, including `pf-svc-common` and
-      `pf-svc-gateway-proxy`.
+- [x] Restructure each local `AGENTS.md` to the standard sections ([pf-db#49](https://github.com/mrturo-pf/pf-db/pull/49),
+      [pf-sheets#20](https://github.com/mrturo-pf/pf-sheets/pull/20), [pf-svc-common#70](https://github.com/mrturo-pf/pf-svc-common/pull/70), [pf-svc-gateway-proxy#35](https://github.com/mrturo-pf/pf-svc-gateway-proxy/pull/35),
+      [pf-svc-income#60](https://github.com/mrturo-pf/pf-svc-income/pull/60), [pf-svc-reference#34](https://github.com/mrturo-pf/pf-svc-reference/pull/34), [pf-svc-user#21](https://github.com/mrturo-pf/pf-svc-user/pull/21),
+      [pf-postman#27](https://github.com/mrturo-pf/pf-postman/pull/27), [pf-improvements#60](https://github.com/mrturo-pf/pf-improvements/pull/60)).
+- [x] Expand `pf-svc-user` and `pf-svc-gateway-proxy` guides to cover all applicable
+      sections ([pf-svc-user#21](https://github.com/mrturo-pf/pf-svc-user/pull/21), [pf-svc-gateway-proxy#35](https://github.com/mrturo-pf/pf-svc-gateway-proxy/pull/35)).
+- [x] Move procedural content from `pf-postman/README.md` and large `AGENTS.md`
+      sections into `docs/` ([pf-postman#27](https://github.com/mrturo-pf/pf-postman/pull/27), [pf-svc-common#70](https://github.com/mrturo-pf/pf-svc-common/pull/70)).
+- [x] Normalize local `README.md` files, including `pf-svc-common` and
+      `pf-svc-gateway-proxy` ([pf-svc-common#70](https://github.com/mrturo-pf/pf-svc-common/pull/70), [pf-svc-gateway-proxy#35](https://github.com/mrturo-pf/pf-svc-gateway-proxy/pull/35),
+      [pf-svc-user#21](https://github.com/mrturo-pf/pf-svc-user/pull/21)).
 
 ## Phase 5 — Drift detection
 
-- [ ] Implement the advisory link and local-reference check in the approved home.
-- [ ] Run it across all repositories and fix findings.
+- [x] Implement the advisory link and local-reference check in the approved home
+      (`pf-svc-common/scripts/check_docs.py` and a reusable workflow: [pf-svc-common#71](https://github.com/mrturo-pf/pf-svc-common/pull/71),
+      [pf-svc-common#72](https://github.com/mrturo-pf/pf-svc-common/pull/72)).
+- [x] Run it across all repositories and fix findings (first run: 5 broken links or
+      anchors and 1 false positive; fixed in [pf-db#49](https://github.com/mrturo-pf/pf-db/pull/49), [pf-svc-reference#34](https://github.com/mrturo-pf/pf-svc-reference/pull/34),
+      [pf-base#62](https://github.com/mrturo-pf/pf-base/pull/62), and the checker). Caller workflows added in every repository
+      (advisory).
 - [ ] Promote it to a required check after one clean cycle.
 
 ## Validation
@@ -128,3 +137,8 @@ local text only if the root section was also reverted.
   rule under "CLI policy"); stale `pf-base/postman/...` paths and nonexistent Postman
   variables in service guides; `pf-postman` documentation describing three workflows
   removed earlier as stale; relative links to the root `AGENTS.md` that break on GitHub.
+- 2026-12-10 — Phase 4 merged in nine repositories. The new check also found two lost
+  endpoint headings in `pf-svc-reference/docs/api.md`.
+- 2026-12-10 — Phase 5: `check_docs.py` merged in `pf-svc-common`; caller workflows
+  opened in every repository in advisory mode. Promotion to `strict` and a required
+  check needs a clean cycle and explicit owner authorization for branch protection.
