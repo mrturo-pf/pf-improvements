@@ -744,6 +744,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/60",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-gcp-project-id-externalization/plan.md",
       "next_action": "Decide organization-level versus repository-level variables, then apply phase 1 (scripts, tests, examples)."
+    },
+    {
+      "id": "IMP-032",
+      "slug": "user-correlation-and-membership-authorization",
+      "level": "M",
+      "type": "api/contract",
+      "owner": "pf-svc-user",
+      "affected": [
+        "pf-svc-user",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/57",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-032-user-correlation-and-membership-authorization/plan.md",
+      "next_action": "Confirm intended leave semantics and status code for WORKSPACE_ADMIN_REQUIRED, then implement X-Request-ID middleware with tests."
     }
   ]
 }

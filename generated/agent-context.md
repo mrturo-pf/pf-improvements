@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `43`
+- Items: `44`
 
 ## Improvement references
 
@@ -378,6 +378,15 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/54
+
+### IMP-032 — user-correlation-and-membership-authorization
+
+- Level: `M`; type: `api/contract`
+- Owner: `pf-svc-user`
+- Affected: `pf-svc-user`, `pf-postman`
+- Next action: Confirm intended leave semantics and status code for WORKSPACE_ADMIN_REQUIRED, then implement X-Request-ID middleware with tests.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-032-user-correlation-and-membership-authorization/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/57
 
 ### IMP-033 — real-employment-data-removal
 
