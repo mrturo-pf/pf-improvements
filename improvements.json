@@ -759,6 +759,22 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/57",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-user-correlation-and-membership-authorization/plan.md",
       "next_action": "Confirm intended leave semantics and status code for WORKSPACE_ADMIN_REQUIRED, then implement X-Request-ID middleware with tests."
+    },
+    {
+      "id": "IMP-034",
+      "slug": "income-per-user-uniqueness",
+      "level": "L",
+      "type": "data/schema",
+      "owner": "pf-db",
+      "affected": [
+        "pf-db",
+        "pf-svc-income",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/69",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-income-per-user-uniqueness/plan.md",
+      "next_action": "Decide the uniqueness and error model (same-user duplicate status code, case-insensitive employer names) and write the recommendation."
     }
   ]
 }

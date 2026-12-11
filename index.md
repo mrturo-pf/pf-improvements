@@ -57,6 +57,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-031` | `user-correlation-and-membership-authorization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/57) | [artifact](records/IMP-031-user-correlation-and-membership-authorization/recommendation.md) |
 | `IMP-032` | `real-employment-data-removal` | [Issue](https://github.com/mrturo-pf/pf-base/issues/59) | [artifact](records/IMP-032-real-employment-data-removal/recommendation.md) |
 | `IMP-033` | `gcp-project-id-externalization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/60) | [artifact](records/IMP-033-gcp-project-id-externalization/recommendation.md) |
+| `IMP-034` | `income-per-user-uniqueness` | [Issue](https://github.com/mrturo-pf/pf-base/issues/69) | [artifact](records/IMP-034-income-per-user-uniqueness/brief.md) |
 
 ## Source-of-truth rules
 
