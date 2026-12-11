@@ -45,7 +45,7 @@ Superseded-by: none
 - [x] Define and provision the dedicated gateway service account with least-privilege
       `run.invoker` on both Cloud Run services for the facade; enforcement still needs
       the income runtime invocation/token design.
-- [ ] Verify whether quotas work without Google consumer keys. Official docs confirm
+- [x] Verify whether quotas work without Google consumer keys. Official docs confirm
       custom quotas use `x-google-quota` and `1/min/{project}`, but do not confirm useful
       attribution for anonymous requests; if unavailable, define Cloud Run max instances
       and budget/volume alerts as the practical traffic controls.

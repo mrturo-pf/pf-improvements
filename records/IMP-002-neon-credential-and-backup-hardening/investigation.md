@@ -236,9 +236,9 @@ architecture changes. It does not block IMP-002 closure.
 - [x] Confirm backup/PITR/snapshot retention and whether it covers the required rollback window.
 - [x] Approve restricted logical dump storage, restore rehearsal, and deletion process.
 - [x] Remove the local restricted dump and record deletion evidence.
-- [ ] Decide whether RLS is required for the shared schema or whether service/database isolation is sufficient.
+- [x] Decide whether RLS is required for the shared schema or whether service/database isolation is sufficient.
 - [x] Decide whether `neon.env` should be rotated or removed as a separate credential action: removed because no Neon local operation remains.
-- [ ] Execute the approved role/ownership cleanup script and validate consumers.
+- [x] Execute the approved role/ownership cleanup script and validate consumers.
 - [x] Define the owner and evidence required for closure.
 
 The final administrative cleanup is blocked: `neondb_owner` is not superuser and

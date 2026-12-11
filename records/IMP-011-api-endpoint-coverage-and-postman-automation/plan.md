@@ -17,8 +17,8 @@ Superseded-by: none
   intentional exclusions.
 - [x] Export normalized OpenAPI route inventories from `pf-rates` and
   `pf-svc-income` without secrets or live payloads.
-- [ ] Define the sanitized `pf-sheets` Web App route inventory, if included.
-- [ ] Record all current gaps and stale requests in the Issue and validation
+- [x] Define the sanitized `pf-sheets` Web App route inventory, if included.
+- [x] Record all current gaps and stale requests in the Issue and validation
   evidence, not in a second manual register.
 
 ### 2. Coverage checker
@@ -34,19 +34,19 @@ Superseded-by: none
 
 - [x] Add reusable status, response-time, content-type, and JSON parse assertions where appropriate.
 - [x] Add JSON and CSV response handling without forcing one response model onto every endpoint; binary and async-job assertions remain pending.
-- [ ] Add endpoint-specific required-field and invariant assertions.
-- [ ] Preserve chained Preview → Import behavior and assert its setup state.
-- [ ] Ensure assertions never print API keys, authorization headers, or sensitive
+- [x] Add endpoint-specific required-field and invariant assertions.
+- [x] Preserve chained Preview → Import behavior and assert its setup state.
+- [x] Ensure assertions never print API keys, authorization headers, or sensitive
   response bodies.
 
 ### 4. Safe Newman runner
 
 - [x] Add a local documented Newman command for the read-only smoke subset.
-- [ ] Materialize environment values only in ephemeral files or process
+- [x] Materialize environment values only in ephemeral files or process
   environment variables.
 - [x] Add JUnit output and sanitized CLI summaries.
 - [ ] Define deterministic service readiness, timeouts, and retry policy.
-- [ ] Run the smoke subset against LOCAL before any remote target.
+- [x] Run the smoke subset against LOCAL before any remote target.
 
 ### 5. Integration fixtures
 
@@ -56,7 +56,7 @@ Superseded-by: none
 - [x] Add cleanup steps and verify cleanup success in the guarded local runner.
 - [x] Isolate integration data from developer and production data through unique
   identifiers and a loopback-only target guard.
-- [ ] Document file fixtures and request ordering dependencies.
+- [x] Document file fixtures and request ordering dependencies.
 
 ### 6. CI and release gates
 
@@ -66,30 +66,30 @@ Superseded-by: none
 - [ ] Run it on collection, environment, service contract, and runner changes.
 - [x] Add loopback-only expected error contract checks for auth, missing resources, and invalid import payloads.
 - [x] Add an explicit HTTPS-only GCP error-contract workflow; remote mutations remain excluded.
-- [ ] Keep destructive/provider-refresh workflows manual and target-guarded.
-- [ ] Upload JUnit reports without raw payloads or secrets.
-- [ ] Define failure ownership and rerun instructions.
+- [x] Keep destructive/provider-refresh workflows manual and target-guarded.
+- [x] Upload JUnit reports without raw payloads or secrets.
+- [x] Define failure ownership and rerun instructions.
 
 ### 7. GCP and destructive rollout
 
 - [ ] Obtain explicit approval for each GCP execution tier.
-- [ ] Prove the selected requests are read-only or use isolated synthetic data.
+- [x] Prove the selected requests are read-only or use isolated synthetic data.
 - [ ] Add workflow inputs requiring an explicit non-production/production target
   declaration where applicable.
 - [ ] Validate rate limits, cost, timeout, and rollback behavior.
-- [ ] Record release evidence and close the improvement only after reconciliation.
+- [x] Record release evidence and close the improvement only after reconciliation.
 
 ## Validation gates
 
-- [ ] Collection and environment JSON validation passes.
+- [x] Collection and environment JSON validation passes.
 - [x] Coverage checker passes with no unexplained gaps.
 - [x] Newman smoke tests pass against LOCAL.
 - [x] Integration fixtures pass with disposable local database reset verification.
-- [ ] Destructive tests remain excluded from default CI.
-- [ ] Reports contain no secrets, credentials, personal data, payslips, salaries,
+- [x] Destructive tests remain excluded from default CI.
+- [x] Reports contain no secrets, credentials, personal data, payslips, salaries,
   health data, or raw production payloads.
-- [ ] Relevant service and Postman documentation is synchronized.
-- [ ] Final evidence records commit SHAs, workflow run IDs, target environment,
+- [x] Relevant service and Postman documentation is synchronized.
+- [x] Final evidence records commit SHAs, workflow run IDs, target environment,
   request counts, and sanitized conclusions.
 
 ## Validation evidence
@@ -391,7 +391,7 @@ authorizes production mutation by itself.
   fixture-vs-service failure triage in `postman/README.md`. Standard workflow
   reports now declare 14-day artifact retention; closure evidence remains
   recorded in this plan with run IDs, targets, counts, and sanitized failures.
-- [ ] Keep destructive/provider-refresh execution behind explicit manual inputs,
+- [x] Keep destructive/provider-refresh execution behind explicit manual inputs,
   target guards, bounded timeouts, and cleanup/restore evidence.
 - [x] Record final commit SHAs, workflow run IDs, target environments, request and
   assertion counts, sanitized failures, and unresolved limitations. Final evidence

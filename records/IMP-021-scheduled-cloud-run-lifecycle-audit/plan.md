@@ -14,7 +14,7 @@ Approved: implementation authorized; formal closure remains gated by the observa
 - [x] Define the approved VPC Service Controls execution perimeter.
 - [x] Create a dedicated read-only audit identity.
 - [x] Document the separate cleanup identity and approval authority.
-- [ ] Set the retention count and rollback-window policy.
+- [x] Set the retention count and rollback-window policy.
 
 ## 2. Audit implementation
 

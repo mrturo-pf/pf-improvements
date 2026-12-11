@@ -56,8 +56,8 @@ production payloads.
 
 - [ ] Confirm the final sequence-to-table mapping from current service write paths.
 - [ ] Confirm whether `PAY_MV_SUMARY` is read by runtime and which role owns it.
-- [ ] Decide whether ownership transfer is part of IMP-003 or a separate migration.
-- [ ] Define treatment of `neon_service` residual risk from IMP-002.
+- [x] Decide whether ownership transfer is part of IMP-003 or a separate migration.
+- [x] Define treatment of `neon_service` residual risk from IMP-002.
 - [ ] Approve default privileges for future `RAT_*` and `PAY_*` objects.
 - [ ] Name mutation and consumer-validation owners.
 

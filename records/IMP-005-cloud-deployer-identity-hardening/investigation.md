@@ -392,15 +392,15 @@ and must not happen before the window expires.
 
 - [x] Confirm the current live service accounts, key inventory, and IAM bindings
       for the owner-confirmed project; GitHub secret-to-account mapping remains open.
-- [ ] Confirm whether GitHub Actions OIDC/WIF can be enabled for the repositories.
-- [ ] Choose one deployer identity model: shared tightly scoped deployer or one
+- [x] Confirm whether GitHub Actions OIDC/WIF can be enabled for the repositories.
+- [x] Choose one deployer identity model: shared tightly scoped deployer or one
       deployer per service, with explicit trade-offs and blast-radius analysis.
 - [x] Confirm separate Cloud Run runtime identities for each service.
-- [ ] Define the migration identity and its relationship to `pf-db` and Neon/Cloud
+- [x] Define the migration identity and its relationship to `pf-db` and Neon/Cloud
       database credentials.
-- [ ] Define resource-scoped deployer grants and runtime grants.
-- [ ] Define WIF rollout, rollback, key revocation, and validation gates.
-- [ ] Assign owners for IAM mutations, GitHub environment changes, and cleanup.
+- [x] Define resource-scoped deployer grants and runtime grants.
+- [x] Define WIF rollout, rollback, key revocation, and validation gates.
+- [x] Assign owners for IAM mutations, GitHub environment changes, and cleanup.
 
 ## 9. Conclusion
 
