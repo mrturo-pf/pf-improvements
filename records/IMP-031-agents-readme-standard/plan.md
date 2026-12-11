@@ -142,3 +142,9 @@ local text only if the root section was also reverted.
 - 2026-12-10 — Phase 5: `check_docs.py` merged in `pf-svc-common`; caller workflows
   opened in every repository in advisory mode. Promotion to `strict` and a required
   check needs a clean cycle and explicit owner authorization for branch protection.
+- 2026-12-10 — First CI cycle was not clean: the checker resolved links against the
+  local workspace, so links to sibling repositories under `modules/`, the ignored
+  `modules/INDEX.json`, and paths outside a repository passed locally but are broken
+  on GitHub (44 links in `pf-base`, `pf-sheets`, and `pf-svc-reference`). The checker
+  now requires tracked targets inside the repository, and its tests no longer emit CI
+  annotations. The clean cycle restarts after these fixes merge.
