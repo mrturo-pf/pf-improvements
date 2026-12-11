@@ -95,13 +95,27 @@ Level: L
       anchors and 1 false positive; fixed in [pf-db#49](https://github.com/mrturo-pf/pf-db/pull/49), [pf-svc-reference#34](https://github.com/mrturo-pf/pf-svc-reference/pull/34),
       [pf-base#62](https://github.com/mrturo-pf/pf-base/pull/62), and the checker). Caller workflows added in every repository
       (advisory).
-- [ ] Promote it to a required check after one clean cycle.
+- [ ] Promote it to a required check after one clean cycle. Clean cycle confirmed on
+      2026-12-10: manual runs on `main` report 0 findings in all ten repositories.
+      Strict mode: [pf-svc-common#74](https://github.com/mrturo-pf/pf-svc-common/pull/74). Pending: add `Documentation links` to each
+      repository's required checks (branch protection; explicit owner authorization).
 
 ## Validation
 
-- [ ] Each repository's language, banned-term, and Markdown checks pass.
-- [ ] Every acceptance criterion in [`brief.md`](brief.md) has a linked pull request.
-- [ ] A final cross-repository search confirms no remaining contradictions from the
+- [x] Each repository's language, banned-term, and Markdown checks pass (every phase
+      pull request merged with green required checks; documentation check 0 findings).
+- [x] Every acceptance criterion in [`brief.md`](brief.md) has a linked pull request:
+
+      | Criterion | Evidence |
+      | --- | --- |
+      | 1. Written standard | [`recommendation.md`](recommendation.md), [pf-improvements#53](https://github.com/mrturo-pf/pf-improvements/pull/53); approved (Decisions) |
+      | 2. No contradictions | Phase 1 pull requests; final search below |
+      | 3. Single source per rule | Phase 3 pull requests ([pf-base#61](https://github.com/mrturo-pf/pf-base/pull/61) and local links) |
+      | 4. Standard service sections | Phase 4 pull requests |
+      | 5. API docs listed | [pf-svc-user#20](https://github.com/mrturo-pf/pf-svc-user/pull/20), [pf-base#56](https://github.com/mrturo-pf/pf-base/pull/56) |
+      | 6. No local or internal references | Phase 2 pull requests, [pf-improvements#58](https://github.com/mrturo-pf/pf-improvements/pull/58), documentation check |
+      | 7. Automated check | [pf-svc-common#71](https://github.com/mrturo-pf/pf-svc-common/pull/71), [pf-svc-common#72](https://github.com/mrturo-pf/pf-svc-common/pull/72), [pf-svc-common#73](https://github.com/mrturo-pf/pf-svc-common/pull/73), caller workflows |
+- [x] A final cross-repository search confirms no remaining contradictions from the
       investigation.
 
 ## Delivery order
@@ -148,3 +162,8 @@ local text only if the root section was also reverted.
   on GitHub (44 links in `pf-base`, `pf-sheets`, and `pf-svc-reference`). The checker
   now requires tracked targets inside the repository, and its tests no longer emit CI
   annotations. The clean cycle restarts after these fixes merge.
+- 2026-12-10 — Clean cycle confirmed (0 findings on `main` in all ten repositories).
+  Final search found no direct-to-`main` rule, root Postman ownership, workspace
+  Postman path, or local proxy helper in active guidance; `IMP-006` historical evidence
+  keeps its original Postman location. Strict mode opened; required-check promotion
+  awaits owner authorization.
