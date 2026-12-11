@@ -6,7 +6,8 @@ It consolidates the conventions proven useful in the existing investigation,
 brief, recommendation, and living-plan documents.
 
 The workflow applies to changes touching one or more of `pf-base`, `pf-db`,
-`pf-svc-reference`, `pf-svc-income`, `pf-sheets`, or `pf-svc-common`.
+`pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`,
+`pf-sheets`, `pf-svc-common`, `pf-postman`, or `pf-improvements`.
 
 ## Principles
 
@@ -27,9 +28,10 @@ The workflow applies to changes touching one or more of `pf-base`, `pf-db`,
    separate JavaScript/Apps Script system, not as a Python service.
 6. **The public contract is synchronized in the same change.** HTTP changes
    require route/OpenAPI verification, service `docs/api.md` updates, and the
-   root Postman collection update when applicable. For Postman request selection,
-   operational examples, and negative-test boundaries, follow
-   [`postman/README.md`](../postman/README.md).
+   matching update in the independent
+   [`pf-postman`](https://github.com/mrturo-pf/pf-postman) repository when
+   applicable. For Postman request selection, operational examples, and
+   negative-test boundaries, follow that repository's `README.md`.
 7. **Synthetic data only.** Investigations and tests must not introduce real
    payslips, RUTs, salaries, health information, or credentials into git.
 8. **No autonomous release authority.** Commit, push, deployment approval, and
@@ -71,17 +73,18 @@ transition.
 
 | Artifact | Path | Purpose | Lifecycle |
 | --- | --- | --- | --- |
-| Investigation | `modules/*/docs/investigations/<slug>.md` | Evidence and current-state analysis | Closed after findings are resolved; may receive factual corrections |
-| Brief | `modules/*/records/<ID>-<slug>/<slug>-brief.md` | Problem, constraints, acceptance criteria, and questions for design | Frozen after approval; supersede rather than silently rewrite |
-| Recommendation | `modules/*/records/<ID>-<slug>/<slug>-recommendation.md` | Design decision, alternatives, contracts, and acceptance criteria | Decision record; amend only when the decision changes |
-| Plan | `modules/*/records/<ID>-<slug>/<slug>-plan.md` | Ordered implementation slices and live progress | Living document through implementation and rollout |
+| Investigation | `records/<ID>-<slug>/investigation.md` | Evidence and current-state analysis | Closed after findings are resolved; may receive factual corrections |
+| Brief | `records/<ID>-<slug>/brief.md` | Problem, constraints, acceptance criteria, and questions for design | Frozen after approval; supersede rather than silently rewrite |
+| Recommendation | `records/<ID>-<slug>/recommendation.md` | Design decision, alternatives, contracts, and acceptance criteria | Decision record; amend only when the decision changes |
+| Plan | `records/<ID>-<slug>/plan.md` | Ordered implementation slices and live progress | Living document through implementation and rollout |
 
-For a cross-repository change, artifacts live in the repository/module that
-initiated the change and are linked from the other affected modules' docs or
-README files through `Related artifacts`. The initiating repository
-owns the coordination record; each affected repository still owns its code,
-tests, migrations, and release status. If the change is genuinely ecosystem-
-wide rather than initiated by one module, use the root `records/<ID>-<slug>/` area.
+All artifacts live in this repository's `records/<ID>-<slug>/` directory, including
+for cross-repository changes. Affected repositories link to the record through
+`Related artifacts` in their docs or README files. This repository owns the
+coordination record; each affected repository still owns its code, tests,
+migrations, and release status. Historical records may contain only the artifacts
+that existed in their source repository; missing metadata is marked explicitly
+rather than inferred.
 
 ## Operational tracking platform
 
@@ -618,12 +621,14 @@ For every level:
 
 ## Naming and status conventions
 
-Use one slug across every artifact:
+Use one `<ID>-<slug>` directory for every artifact of an improvement:
 
 ```text
-<slug>-brief.md
-<slug>-recommendation.md
-<slug>-plan.md
+records/<ID>-<slug>/
+├── investigation.md
+├── brief.md
+├── recommendation.md
+└── plan.md
 ```
 
 For Level S, no proposal metadata is required. For Level M and L, begin each
