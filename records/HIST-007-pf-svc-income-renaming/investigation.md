@@ -24,7 +24,7 @@ The requested target name is `pf-svc-income`. The user has now decided that the 
 
 Historical inspection baseline (the source repositories have since advanced):
 
-- root repository `pf-base` at `/Users/mrturo/Documents/reps-personal/pf`;
+- root repository `pf-base` at the local workspace root;
 - service repository `pf-payroll`, remote `https://github.com/mrturo-pf/pf-payroll`;
 - schema repository `pf-db`, remote `https://github.com/mrturo-pf/pf-db`;
 - shared tooling repository `pf-common`;
@@ -500,3 +500,5 @@ The remaining HIST-007 work is the approved service identity migration from `pf-
 to `pf-svc-income`: repository/package identity, GCP resources and secrets, Postman and
 consumer URLs, cutover, rollback window, and cleanup. The `/payroll/*` domain route family
 and `INC_*` database vocabulary remain authoritative.
+
+Sanitized 2026-12-10 under IMP-031: local machine paths replaced with neutral wording; no factual, date, or outcome changes.
