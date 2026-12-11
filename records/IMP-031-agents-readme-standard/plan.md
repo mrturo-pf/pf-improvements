@@ -65,9 +65,12 @@ Level: L
 
 ## Phase 3 — Single source for shared rules
 
-- [ ] Ensure each shared rule is complete in the root `AGENTS.md`.
-- [ ] Replace local copies with a one-sentence summary and link in each repository.
-- [ ] Reduce the root `README.md` to summaries that link to the root `AGENTS.md`.
+- [x] Ensure each shared rule is complete in the root `AGENTS.md` ([pf-base#61](https://github.com/mrturo-pf/pf-base/pull/61)).
+- [x] Replace local copies with a one-sentence summary and link in each repository
+      ([pf-db#48](https://github.com/mrturo-pf/pf-db/pull/48), [pf-sheets#19](https://github.com/mrturo-pf/pf-sheets/pull/19), [pf-svc-common#69](https://github.com/mrturo-pf/pf-svc-common/pull/69),
+      [pf-svc-reference#33](https://github.com/mrturo-pf/pf-svc-reference/pull/33), [pf-svc-income#59](https://github.com/mrturo-pf/pf-svc-income/pull/59), [pf-postman#26](https://github.com/mrturo-pf/pf-postman/pull/26)).
+- [x] Reduce the root `README.md` to summaries that link to the root `AGENTS.md`
+      ([pf-base#61](https://github.com/mrturo-pf/pf-base/pull/61)).
 
 ## Phase 4 — Apply the structure
 
@@ -119,3 +122,9 @@ local text only if the root section was also reverted.
   (request correlation, gateway URL publication, post-push monitoring, network
   resilience) and local copies replaced by summaries with links. Lost "Language
   policy" headings restored in `pf-db` and `pf-svc-income`.
+- 2026-12-10 — Phase 3 merged in eight repositories.
+- 2026-12-10 — Phase 4 started. Additional findings fixed in scope: lost headings in
+  `pf-db` (development commands under "CLI policy") and `pf-sheets` (API and Postman
+  rule under "CLI policy"); stale `pf-base/postman/...` paths and nonexistent Postman
+  variables in service guides; `pf-postman` documentation describing three workflows
+  removed earlier as stale; relative links to the root `AGENTS.md` that break on GitHub.
