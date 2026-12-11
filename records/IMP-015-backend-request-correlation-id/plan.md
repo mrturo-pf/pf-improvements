@@ -54,10 +54,10 @@ Superseded-by: none
       and reason code are returned.
 - [x] Test response-header echoing on success, handled errors, and authentication
       failures.
-- [ ] Test that `401`/`403` responses carry `X-Request-ID`, and that an invalid
+- [x] Test that `401`/`403` responses carry `X-Request-ID`, and that an invalid
       correlation header with an invalid API key returns `400`.
 - [x] Test request-context cleanup across sequential requests in one worker.
-- [ ] Test income-to-reference propagation with a stubbed HTTP server.
+- [x] Test income-to-reference propagation with a stubbed HTTP server.
 - [x] Test that retries reuse one ID rather than generating per attempt.
 - [x] Test exception/cancellation paths for context cleanup, logging metadata, and
       request ID headers on unhandled `500` responses.
@@ -75,7 +75,7 @@ Superseded-by: none
       never a secret.
 - [x] Document Cloud Logging queries using `jsonPayload.request_id` for the
       structured application log field.
-- [ ] Add an adoption note for future `pf-svc-*` services.
+- [x] Add an adoption note for future `pf-svc-*` services.
 - [x] Verify the current repositories contain no API gateway or CORS middleware;
       any future gateway must preserve `X-Request-ID`, and browser-facing responses
       must expose it with `Access-Control-Expose-Headers`.
