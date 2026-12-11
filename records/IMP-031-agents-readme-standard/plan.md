@@ -8,25 +8,40 @@ Level: L
 
 ## Coordination gates
 
-- [ ] Open the coordination Issue with the `Ecosystem improvement` template and add it
-      to the `PF Ecosystem Improvements` Project.
-- [ ] Decide the open questions in [`investigation.md`](investigation.md): shared-rule
-      linking style, drift-check ownership, and the local proxy-helper replacement.
+- [x] Open the coordination Issue with the `Ecosystem improvement` template and add it
+      to the `PF Ecosystem Improvements` Project ([pf-base#54](https://github.com/mrturo-pf/pf-base/issues/54)).
+- [x] Decide the open questions in [`investigation.md`](investigation.md): shared-rule
+      linking style, drift-check ownership, and the local proxy-helper replacement
+      (see Decisions).
 - [ ] Approve the standard in [`recommendation.md`](recommendation.md).
+
+## Decisions
+
+- 2026-12-10 — Shared rules: local files keep a one-line summary plus a link to the
+  root `AGENTS.md` section.
+- 2026-12-10 — Drift detection: implement the check as a script in `pf-svc-common`
+  run by each repository's CI, and reuse the same script as a policy under `IMP-028`.
+- 2026-12-10 — Local proxy helper: replace maintainer-local paths and aliases with a
+  generic, self-contained instruction that unsets the HTTP(S) proxy environment
+  variables inline.
 
 ## Phase 1 — Correct contradictions
 
-- [ ] `pf-base`: merge pull request #53 (contribution workflow).
-- [ ] `pf-base`: reconcile the direct-call statement between root `README.md` and
+- [x] `pf-base`: merge pull request #53 (contribution workflow) ([pf-base#53](https://github.com/mrturo-pf/pf-base/pull/53)).
+- [x] `pf-base` ([pf-base#56](https://github.com/mrturo-pf/pf-base/pull/56)): reconcile the direct-call statement between root `README.md` and
       `AGENTS.md`; add `pf-svc-user` to the documentation contracts and separate
       file entries from contract descriptions.
-- [ ] `pf-postman`: replace the direct-to-`main` workflow with the pull-request workflow.
-- [ ] `pf-svc-gateway-proxy`: update routes, user-context propagation, and ownership
+- [x] `pf-postman`: replace the direct-to-`main` workflow with the pull-request workflow
+      ([pf-postman#24](https://github.com/mrturo-pf/pf-postman/pull/24)).
+- [x] `pf-svc-gateway-proxy` ([pf-svc-gateway-proxy#34](https://github.com/mrturo-pf/pf-svc-gateway-proxy/pull/34)): update routes, user-context propagation, and ownership
       after verifying the current route definitions.
-- [ ] `pf-svc-reference`, `pf-svc-income`: restore the lost CI/CD heading and move
-      content out of "CLI policy".
-- [ ] `pf-svc-user`: create `docs/api.md` from the verified OpenAPI.
-- [ ] `pf-improvements`: align `workflow.md` repository list, Postman ownership, and
+- [x] `pf-svc-reference`, `pf-svc-income`: restore the lost CI/CD heading and move
+      content out of "CLI policy" ([pf-svc-reference#31](https://github.com/mrturo-pf/pf-svc-reference/pull/31),
+      [pf-svc-income#57](https://github.com/mrturo-pf/pf-svc-income/pull/57)).
+- [x] `pf-svc-user`: create `docs/api.md` from the verified OpenAPI
+      ([pf-svc-user#20](https://github.com/mrturo-pf/pf-svc-user/pull/20)); code gaps found while documenting
+      are tracked as `IMP-032` ([pf-base#57](https://github.com/mrturo-pf/pf-base/issues/57)).
+- [x] `pf-improvements` ([pf-improvements#55](https://github.com/mrturo-pf/pf-improvements/pull/55)): align `workflow.md` repository list, Postman ownership, and
       artifact paths with `README.md` and `AGENTS.md`.
 
 ## Phase 2 — Remove environment coupling
@@ -78,3 +93,12 @@ after Phase 1.
 Each change is an isolated documentation pull request and can be reverted
 independently. Reverting a local link-only change requires restoring the previous
 local text only if the root section was also reverted.
+
+## Change log
+
+- 2026-12-10 — Phase 1 merged in all seven repositories.
+- 2026-12-10 — Phase 2 started. Findings outside this improvement's scope: functional
+  payroll template identifiers that name a real employer (database seed, tests, and
+  Postman fixture), absolute paths in historical records, and a real GCP project id
+  in deployment configuration and scripts. These require a separate owner decision;
+  historical evidence is not rewritten without explicit authorization.

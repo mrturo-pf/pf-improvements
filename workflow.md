@@ -242,8 +242,9 @@ the user to execute on their machine.
 - Runtime result directories and credential files remain ignored.
 ### Required script behavior
 Every Neon script must:
-1. Source the approved unset-proxy helper before `neonctl`, DNS, or `psql` access so
-   direct Neon connectivity is attempted without stale corporate proxy variables.
+1. Clear HTTP(S) proxy environment variables (see the root `AGENTS.md` "GitHub and
+   network operations") before `neonctl`, DNS, or `psql` access so direct Neon
+   connectivity is attempted without stale proxy variables.
 2. Use `#!/usr/bin/env bash`, `set -euo pipefail`, `umask 077`, and never `set -x`.
 3. Define explicit `PROJECT_ID`, `BRANCH`, and `DATABASE` variables; validate the
    project and branch before showing the target context.
