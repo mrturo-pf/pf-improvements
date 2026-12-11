@@ -443,7 +443,7 @@
       "type": "data/schema"
     },
     {
-      "id": "IMP-015",
+      "id": "IMP-014",
       "slug": "backend-request-correlation-id",
       "level": "M",
       "type": "observability",
@@ -455,12 +455,12 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": null,
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-015-backend-request-correlation-id/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-014-backend-request-correlation-id/plan.md",
       "next_action": "Completed: both backend services deployed with request correlation and production log propagation validated.",
       "metadata_status": "implementation completed; production evidence recorded in the plan"
     },
     {
-      "id": "IMP-016",
+      "id": "IMP-015",
       "slug": "gcp-native-api-gateway",
       "level": "L",
       "type": "architecture",
@@ -473,12 +473,12 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": null,
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-016-gcp-native-api-gateway/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-015-gcp-native-api-gateway/plan.md",
       "next_action": "Completed: gateway facade, proxy, route map, IAM enforcement, service migration, acceptance validation, and rollback evidence recorded.",
       "metadata_status": "implementation completed; cost and traffic-volume conclusions explicitly deferred to operational monitoring"
     },
     {
-      "id": "IMP-017",
+      "id": "IMP-016",
       "slug": "gateway-api-key-ownership",
       "level": "L",
       "type": "security",
@@ -492,12 +492,12 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": null,
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-017-gateway-api-key-ownership/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-016-gateway-api-key-ownership/plan.md",
       "next_action": "Completed: gateway-owned API-key enforcement, service removal, IAM boundary, Postman integration, and direct income-to-reference identity flow are deployed; residual revocation, restriction, rollback, and documentation risks are accepted operational follow-up.",
-      "metadata_status": "completed with accepted operational limitations; closure recorded in IMP-017 plan on 2026-11-23"
+      "metadata_status": "completed with accepted operational limitations; closure recorded in IMP-016 plan on 2026-11-23"
     },
     {
-      "id": "IMP-022",
+      "id": "IMP-021",
       "slug": "multi-user-workspaces",
       "level": "L",
       "type": "architecture",
@@ -511,12 +511,12 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/44",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-022-multi-user-workspaces/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md",
       "next_action": "Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.",
       "metadata_status": "proposed; design authorization pending"
     },
     {
-      "id": "IMP-023",
+      "id": "IMP-022",
       "slug": "pf-cloud-infra",
       "level": "L",
       "type": "architecture",
@@ -533,12 +533,12 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/45",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-023-pf-cloud-infra/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-022-pf-cloud-infra/plan.md",
       "next_action": "Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.",
       "metadata_status": "proposed; coordination issue and project intake pending"
     },
     {
-      "id": "IMP-024",
+      "id": "IMP-023",
       "slug": "github-repository-governance",
       "level": "L",
       "type": "process",
@@ -557,11 +557,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/46",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-023-github-repository-governance/plan.md",
       "next_action": "Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings."
     },
     {
-      "id": "IMP-025",
+      "id": "IMP-024",
       "slug": "release-environment-promotion",
       "level": "L",
       "type": "process",
@@ -578,11 +578,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/47",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-release-environment-promotion/plan.md",
-      "next_action": "Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-023/024/026 foundations."
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-release-environment-promotion/plan.md",
+      "next_action": "Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-022/024/026 foundations."
     },
     {
-      "id": "IMP-026",
+      "id": "IMP-025",
       "slug": "cicd-supply-chain-security",
       "level": "L",
       "type": "process",
@@ -600,11 +600,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/48",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-cicd-supply-chain-security/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-cicd-supply-chain-security/plan.md",
       "next_action": "Inventory CI/CD supply-chain risks and implement pinned Actions, least privilege, provenance, SBOM, and secret controls."
     },
     {
-      "id": "IMP-027",
+      "id": "IMP-026",
       "slug": "service-catalog-ownership",
       "level": "L",
       "type": "process",
@@ -624,11 +624,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/49",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-service-catalog-ownership/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-service-catalog-ownership/plan.md",
       "next_action": "Define the sanitized operational catalog schema and inventory current repositories, services, resources, owners, and dependencies."
     },
     {
-      "id": "IMP-028",
+      "id": "IMP-027",
       "slug": "policy-as-code",
       "level": "L",
       "type": "process",
@@ -645,11 +645,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/50",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-policy-as-code/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-policy-as-code/plan.md",
       "next_action": "Inventory cross-repository rules and implement advisory policy checks before making stable checks release-blocking."
     },
     {
-      "id": "IMP-029",
+      "id": "IMP-028",
       "slug": "disaster-recovery-restore-drills",
       "level": "L",
       "type": "process",
@@ -665,11 +665,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/51",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-disaster-recovery-restore-drills/plan.md",
       "next_action": "Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling."
     },
     {
-      "id": "IMP-030",
+      "id": "IMP-029",
       "slug": "scheduler-workload-authentication",
       "level": "L",
       "type": "security",
@@ -682,11 +682,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/55",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-scheduler-workload-authentication/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-scheduler-workload-authentication/plan.md",
       "next_action": "Complete the GCP identity and current-route inventory, then finalize the cross-repository workload-authentication contract."
     },
     {
-      "id": "IMP-031",
+      "id": "IMP-030",
       "slug": "agents-readme-standard",
       "level": "L",
       "type": "documentation",
@@ -705,11 +705,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/54",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-agents-readme-standard/plan.md",
       "next_action": "Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements."
     },
     {
-      "id": "IMP-033",
+      "id": "IMP-032",
       "slug": "real-employment-data-removal",
       "level": "L",
       "type": "privacy",
@@ -722,11 +722,11 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/59",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-real-employment-data-removal/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-032-real-employment-data-removal/plan.md",
       "next_action": "Confirm the production template exists (read-only), then decide where the private template definition is stored."
     },
     {
-      "id": "IMP-034",
+      "id": "IMP-033",
       "slug": "gcp-project-id-externalization",
       "level": "L",
       "type": "operations",
@@ -742,8 +742,23 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/60",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-gcp-project-id-externalization/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-gcp-project-id-externalization/plan.md",
       "next_action": "Decide organization-level versus repository-level variables, then apply phase 1 (scripts, tests, examples)."
+    },
+    {
+      "id": "IMP-031",
+      "slug": "user-correlation-and-membership-authorization",
+      "level": "M",
+      "type": "api/contract",
+      "owner": "pf-svc-user",
+      "affected": [
+        "pf-svc-user",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/57",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-user-correlation-and-membership-authorization/plan.md",
+      "next_action": "Confirm intended leave semantics and status code for WORKSPACE_ADMIN_REQUIRED, then implement X-Request-ID middleware with tests."
     }
   ]
 }
