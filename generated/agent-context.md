@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `41`
+- Items: `43`
 
 ## Improvement references
 
@@ -378,3 +378,21 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/54
+
+### IMP-033 — real-employment-data-removal
+
+- Level: `L`; type: `privacy`
+- Owner: `pf-db`
+- Affected: `pf-db`, `pf-svc-income`, `pf-postman`, `pf-improvements`
+- Next action: Confirm the production template exists (read-only), then decide where the private template definition is stored.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-real-employment-data-removal/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/59
+
+### IMP-034 — gcp-project-id-externalization
+
+- Level: `L`; type: `operations`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-svc-common`, `pf-db`, `pf-improvements`
+- Next action: Decide organization-level versus repository-level variables, then apply phase 1 (scripts, tests, examples).
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-gcp-project-id-externalization/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/60
