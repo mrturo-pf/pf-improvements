@@ -203,19 +203,24 @@ ownership, migration, or rollout gates.
       audience, `pf-svc-user` grants invoker only to `pf-svc-gateway-proxy`, `/user/workspaces`
       reaches JWT enforcement with `401 Jwt is missing`, and `/user/internal/v1/identity/introspect`
       returns gateway `404` because it is not an API Gateway route.
-- [ ] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
-      tests, including first-login and disabled-user scenarios. The proxy now has 11 passing
+- [x] Add proxy unit, cache, token-header, JIT-provisioning, outage, IAM, and integration
+      tests, including first-login and disabled-user scenarios. The proxy has 11 passing
       unit tests covering JWT/introspection, cache hit/expiry, token headers, first-login/JIT,
       outage, rejected identities, and disabled users. Read-only production validation confirms
-      proxy-only `pf-svc-user` IAM and deployed `/user/*` JWT/hidden-introspection behavior;
-      authenticated deployed first-login/disabled-user integration remains pending because an
-      approved test Identity Platform JWT and test identity were not available. The attempted
-      local Identity Platform exchange returned `HTTP 400: API key not valid`; refresh the local
-      `identity-platform-web-api-key` before continuing. Evidence and the continuation runbook:
-      `evidence/gateway-proxy-test-and-iam-2026-12-09.md`.
-- [ ] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
+      proxy-only `pf-svc-user` IAM and deployed `/user/*` JWT/hidden-introspection behavior.
+      The authenticated deployed first-login/disabled-user integration is **deferred by explicit
+      owner decision (2026-12-11)**: it needs two approved non-owner test identities and a
+      production `USR_USER`/allowlist change. Accepted risk: the disabled-user rejection is
+      covered by unit tests only, not against the deployed chain; the proxy fails closed and
+      caches status for at most 60 seconds. The opt-in tests
+      (`tests/test_deployed_integration.py`) and the runbook remain available. Evidence and
+      runbook: `evidence/gateway-proxy-test-and-iam-2026-12-09.md`.
+- [x] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
       for private backends; backend health must not require an end-user JWT and must not be
-      publicly invokable.
+      publicly invokable. Deployed on 2026-12-11: native HTTP startup/liveness probes on
+      `/health` for all four services, keyless `GET /health` for the proxy through API Gateway
+      (`200`), and backend health no longer published (`404`). Evidence:
+      `evidence/probes-and-gateway-health-2026-12-11.md`.
 
 ## 5. `pf-svc-income` migration
 
@@ -320,8 +325,10 @@ ownership, migration, or rollout gates.
       dedicated `INCOME_ONLY` client only in `LEGACY_ONLY`; `REFERENCE_ONLY` remains limited
       to reference.
 - [ ] Run integration, API, Postman, health, and rollback checks in dependency order.
-- [ ] Run native Cloud Run startup/liveness probe checks for private backends and public
-      proxy liveness; do not require a user JWT for backend probes.
+- [x] Run native Cloud Run startup/liveness probe checks for private backends and public
+      proxy liveness; do not require a user JWT for backend probes. Verified read-only on
+      2026-12-11 for the four deployed revisions and the gateway
+      (`evidence/probes-and-gateway-health-2026-12-11.md`).
 - [ ] Run multi-user authorization, invitation, concurrency, and cross-user tests in a
       non-production project with its own Identity Platform configuration and test identities;
       do not expand the production allowlist for test coverage.
