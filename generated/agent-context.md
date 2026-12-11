@@ -262,146 +262,146 @@ Query the Project before making planning decisions; this generated file stores n
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md
 - Issue: pending coordination issue
 
-### IMP-015 — backend-request-correlation-id
+### IMP-014 — backend-request-correlation-id
 
 - Level: `M`; type: `observability`
 - Owner: `pf-base`
 - Affected: `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: both backend services deployed with request correlation and production log propagation validated.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-015-backend-request-correlation-id/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-014-backend-request-correlation-id/plan.md
 - Issue: pending coordination issue
 
-### IMP-016 — gcp-native-api-gateway
+### IMP-015 — gcp-native-api-gateway
 
 - Level: `L`; type: `architecture`
 - Owner: `pf-svc-common`
 - Affected: `pf-svc-common`, `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: gateway facade, proxy, route map, IAM enforcement, service migration, acceptance validation, and rollback evidence recorded.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-016-gcp-native-api-gateway/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-015-gcp-native-api-gateway/plan.md
 - Issue: pending coordination issue
 
-### IMP-017 — gateway-api-key-ownership
+### IMP-016 — gateway-api-key-ownership
 
 - Level: `L`; type: `security`
 - Owner: `pf-svc-common`
 - Affected: `pf-svc-common`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-svc-income`, `pf-postman`
 - Next action: Completed: gateway-owned API-key enforcement, service removal, IAM boundary, Postman integration, and direct income-to-reference identity flow are deployed; residual revocation, restriction, rollback, and documentation risks are accepted operational follow-up.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-017-gateway-api-key-ownership/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-016-gateway-api-key-ownership/plan.md
 - Issue: pending coordination issue
 
-### IMP-022 — multi-user-workspaces
+### IMP-021 — multi-user-workspaces
 
 - Level: `L`; type: `architecture`
 - Owner: `pf-base`
 - Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-022-multi-user-workspaces/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/44
 
-### IMP-023 — pf-cloud-infra
+### IMP-022 — pf-cloud-infra
 
 - Level: `L`; type: `architecture`
 - Owner: `pf-cloud-infra`
 - Affected: `pf-cloud-infra`, `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`
 - Next action: Authorize the centralized pf-cloud-infra design, create the repository, and perform a read-only GCP resource inventory before bootstrapping Terraform state.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-023-pf-cloud-infra/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-022-pf-cloud-infra/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/45
 
-### IMP-024 — github-repository-governance
+### IMP-023 — github-repository-governance
 
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-svc-common`, `pf-postman`, `pf-improvements`
 - Next action: Authorize the dedicated pf-github-config repository, create the coordination Issue, and perform a read-only inventory of managed GitHub repositories and settings.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-github-repository-governance/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-023-github-repository-governance/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/46
 
-### IMP-025 — release-environment-promotion
+### IMP-024 — release-environment-promotion
 
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-db`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-postman`, `pf-svc-common`
-- Next action: Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-023/024/026 foundations.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-release-environment-promotion/plan.md
+- Next action: Define the release manifest, compatibility gates, immutable artifact promotion, and rollback boundaries after IMP-022/024/026 foundations.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-024-release-environment-promotion/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/47
 
-### IMP-026 — cicd-supply-chain-security
+### IMP-025 — cicd-supply-chain-security
 
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-github-config`, `pf-cloud-infra`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-postman`
 - Next action: Inventory CI/CD supply-chain risks and implement pinned Actions, least privilege, provenance, SBOM, and secret controls.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-cicd-supply-chain-security/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-025-cicd-supply-chain-security/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/48
 
-### IMP-027 — service-catalog-ownership
+### IMP-026 — service-catalog-ownership
 
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`, `pf-cloud-infra`, `pf-github-config`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-sheets`, `pf-postman`
 - Next action: Define the sanitized operational catalog schema and inventory current repositories, services, resources, owners, and dependencies.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-service-catalog-ownership/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-026-service-catalog-ownership/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/49
 
-### IMP-028 — policy-as-code
+### IMP-027 — policy-as-code
 
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-cloud-infra`, `pf-github-config`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-postman`
 - Next action: Inventory cross-repository rules and implement advisory policy checks before making stable checks release-blocking.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-policy-as-code/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-027-policy-as-code/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/50
 
-### IMP-029 — disaster-recovery-restore-drills
+### IMP-028 — disaster-recovery-restore-drills
 
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-db`, `pf-cloud-infra`, `pf-github-config`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Define recovery objectives and perform the first non-production restore drill for state, database, runtime, routing, and scheduling.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-disaster-recovery-restore-drills/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-028-disaster-recovery-restore-drills/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/51
 
-### IMP-030 — scheduler-workload-authentication
+### IMP-029 — scheduler-workload-authentication
 
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `gcp-scheduler-runner`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-postman`
 - Next action: Complete the GCP identity and current-route inventory, then finalize the cross-repository workload-authentication contract.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-scheduler-workload-authentication/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-scheduler-workload-authentication/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/55
 
-### IMP-031 — agents-readme-standard
+### IMP-030 — agents-readme-standard
 
 - Level: `L`; type: `documentation`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-db`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-user`, `pf-svc-gateway-proxy`, `pf-svc-common`, `pf-sheets`, `pf-postman`, `pf-improvements`
 - Next action: Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-030-agents-readme-standard/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/54
 
-### IMP-032 — user-correlation-and-membership-authorization
+### IMP-031 — user-correlation-and-membership-authorization
 
 - Level: `M`; type: `api/contract`
 - Owner: `pf-svc-user`
 - Affected: `pf-svc-user`, `pf-postman`
 - Next action: Confirm intended leave semantics and status code for WORKSPACE_ADMIN_REQUIRED, then implement X-Request-ID middleware with tests.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-032-user-correlation-and-membership-authorization/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-user-correlation-and-membership-authorization/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/57
 
-### IMP-033 — real-employment-data-removal
+### IMP-032 — real-employment-data-removal
 
 - Level: `L`; type: `privacy`
 - Owner: `pf-db`
 - Affected: `pf-db`, `pf-svc-income`, `pf-postman`, `pf-improvements`
 - Next action: Confirm the production template exists (read-only), then decide where the private template definition is stored.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-real-employment-data-removal/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-032-real-employment-data-removal/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/59
 
-### IMP-034 — gcp-project-id-externalization
+### IMP-033 — gcp-project-id-externalization
 
 - Level: `L`; type: `operations`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-svc-common`, `pf-db`, `pf-improvements`
 - Next action: Decide organization-level versus repository-level variables, then apply phase 1 (scripts, tests, examples).
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-gcp-project-id-externalization/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-gcp-project-id-externalization/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/60

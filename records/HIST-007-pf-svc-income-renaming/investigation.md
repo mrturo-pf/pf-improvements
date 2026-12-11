@@ -501,4 +501,4 @@ to `pf-svc-income`: repository/package identity, GCP resources and secrets, Post
 consumer URLs, cutover, rollback window, and cleanup. The `/payroll/*` domain route family
 and `INC_*` database vocabulary remain authoritative.
 
-Sanitized 2026-12-10 under IMP-031: local machine paths replaced with neutral wording; no factual, date, or outcome changes.
+Sanitized 2026-12-10 under IMP-030: local machine paths replaced with neutral wording; no factual, date, or outcome changes.

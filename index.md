@@ -37,26 +37,26 @@ This index intentionally does not duplicate those fields.
 | `IMP-011` | `api-endpoint-coverage-and-postman-automation` | [Issue](https://github.com/mrturo-pf/pf-base/issues/35) | [artifact](records/IMP-011-api-endpoint-coverage-and-postman-automation/recommendation.md) |
 | `IMP-012` | `gcp-pf-payroll-identity-residue-cleanup` | Issue pending intake | [artifact](records/IMP-012-gcp-pf-payroll-identity-residue-cleanup/recommendation.md) |
 | `IMP-013` | `pf-rates-to-reference` | Issue pending intake | [artifact](records/IMP-013-pf-rates-to-reference/recommendation.md) |
-| `IMP-015` | `backend-request-correlation-id` | Issue pending intake | [artifact](records/IMP-015-backend-request-correlation-id/recommendation.md) |
-| `IMP-016` | `gcp-native-api-gateway` | Issue pending intake | [artifact](records/IMP-016-gcp-native-api-gateway/recommendation.md) |
-| `IMP-017` | `gateway-api-key-ownership` | Issue pending intake | [artifact](records/IMP-017-gateway-api-key-ownership/recommendation.md) |
-| `IMP-018` | `active-service-name-normalization` | Issue pending intake | [artifact](records/IMP-018-active-service-name-normalization/recommendation.md) |
-| `IMP-019` | `pf-common-and-gateway-service-renaming` | Issue pending intake | [artifact](records/IMP-019-pf-common-and-gateway-service-renaming/recommendation.md) |
-| `IMP-020` | `gcp-deprecated-artifact-residue-cleanup` | Issue pending intake | [artifact](records/IMP-020-gcp-deprecated-artifact-residue-cleanup/recommendation.md) |
-| `IMP-021` | `scheduled-cloud-run-lifecycle-audit` | Issue pending intake | [artifact](records/IMP-021-scheduled-cloud-run-lifecycle-audit/recommendation.md) |
-| `IMP-022` | `multi-user-workspaces` | Issue pending intake | [artifact](records/IMP-022-multi-user-workspaces/recommendation.md) |
-| `IMP-023` | `pf-cloud-infra` | Issue pending intake | [artifact](records/IMP-023-pf-cloud-infra/recommendation.md) |
-| `IMP-024` | `github-repository-governance` | Issue pending intake | [artifact](records/IMP-024-github-repository-governance/recommendation.md) |
-| `IMP-025` | `release-environment-promotion` | [Issue](https://github.com/mrturo-pf/pf-base/issues/47) | [artifact](records/IMP-025-release-environment-promotion/recommendation.md) |
-| `IMP-026` | `cicd-supply-chain-security` | [Issue](https://github.com/mrturo-pf/pf-base/issues/48) | [artifact](records/IMP-026-cicd-supply-chain-security/recommendation.md) |
-| `IMP-027` | `service-catalog-ownership` | [Issue](https://github.com/mrturo-pf/pf-base/issues/49) | [artifact](records/IMP-027-service-catalog-ownership/recommendation.md) |
-| `IMP-028` | `policy-as-code` | [Issue](https://github.com/mrturo-pf/pf-base/issues/50) | [artifact](records/IMP-028-policy-as-code/recommendation.md) |
-| `IMP-029` | `disaster-recovery-restore-drills` | [Issue](https://github.com/mrturo-pf/pf-base/issues/51) | [artifact](records/IMP-029-disaster-recovery-restore-drills/recommendation.md) |
-| `IMP-030` | `scheduler-workload-authentication` | [Issue](https://github.com/mrturo-pf/pf-base/issues/55) | [artifact](records/IMP-030-scheduler-workload-authentication/recommendation.md) |
-| `IMP-031` | `agents-readme-standard` | [Issue](https://github.com/mrturo-pf/pf-base/issues/54) | [artifact](records/IMP-031-agents-readme-standard/recommendation.md) |
-| `IMP-032` | `user-correlation-and-membership-authorization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/57) | [artifact](records/IMP-032-user-correlation-and-membership-authorization/recommendation.md) |
-| `IMP-033` | `real-employment-data-removal` | [Issue](https://github.com/mrturo-pf/pf-base/issues/59) | [artifact](records/IMP-033-real-employment-data-removal/recommendation.md) |
-| `IMP-034` | `gcp-project-id-externalization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/60) | [artifact](records/IMP-034-gcp-project-id-externalization/recommendation.md) |
+| `IMP-014` | `backend-request-correlation-id` | Issue pending intake | [artifact](records/IMP-014-backend-request-correlation-id/recommendation.md) |
+| `IMP-015` | `gcp-native-api-gateway` | Issue pending intake | [artifact](records/IMP-015-gcp-native-api-gateway/recommendation.md) |
+| `IMP-016` | `gateway-api-key-ownership` | Issue pending intake | [artifact](records/IMP-016-gateway-api-key-ownership/recommendation.md) |
+| `IMP-017` | `active-service-name-normalization` | Issue pending intake | [artifact](records/IMP-017-active-service-name-normalization/recommendation.md) |
+| `IMP-018` | `pf-common-and-gateway-service-renaming` | Issue pending intake | [artifact](records/IMP-018-pf-common-and-gateway-service-renaming/recommendation.md) |
+| `IMP-019` | `gcp-deprecated-artifact-residue-cleanup` | Issue pending intake | [artifact](records/IMP-019-gcp-deprecated-artifact-residue-cleanup/recommendation.md) |
+| `IMP-020` | `scheduled-cloud-run-lifecycle-audit` | Issue pending intake | [artifact](records/IMP-020-scheduled-cloud-run-lifecycle-audit/recommendation.md) |
+| `IMP-021` | `multi-user-workspaces` | Issue pending intake | [artifact](records/IMP-021-multi-user-workspaces/recommendation.md) |
+| `IMP-022` | `pf-cloud-infra` | Issue pending intake | [artifact](records/IMP-022-pf-cloud-infra/recommendation.md) |
+| `IMP-023` | `github-repository-governance` | Issue pending intake | [artifact](records/IMP-023-github-repository-governance/recommendation.md) |
+| `IMP-024` | `release-environment-promotion` | [Issue](https://github.com/mrturo-pf/pf-base/issues/47) | [artifact](records/IMP-024-release-environment-promotion/recommendation.md) |
+| `IMP-025` | `cicd-supply-chain-security` | [Issue](https://github.com/mrturo-pf/pf-base/issues/48) | [artifact](records/IMP-025-cicd-supply-chain-security/recommendation.md) |
+| `IMP-026` | `service-catalog-ownership` | [Issue](https://github.com/mrturo-pf/pf-base/issues/49) | [artifact](records/IMP-026-service-catalog-ownership/recommendation.md) |
+| `IMP-027` | `policy-as-code` | [Issue](https://github.com/mrturo-pf/pf-base/issues/50) | [artifact](records/IMP-027-policy-as-code/recommendation.md) |
+| `IMP-028` | `disaster-recovery-restore-drills` | [Issue](https://github.com/mrturo-pf/pf-base/issues/51) | [artifact](records/IMP-028-disaster-recovery-restore-drills/recommendation.md) |
+| `IMP-029` | `scheduler-workload-authentication` | [Issue](https://github.com/mrturo-pf/pf-base/issues/55) | [artifact](records/IMP-029-scheduler-workload-authentication/recommendation.md) |
+| `IMP-030` | `agents-readme-standard` | [Issue](https://github.com/mrturo-pf/pf-base/issues/54) | [artifact](records/IMP-030-agents-readme-standard/recommendation.md) |
+| `IMP-031` | `user-correlation-and-membership-authorization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/57) | [artifact](records/IMP-031-user-correlation-and-membership-authorization/recommendation.md) |
+| `IMP-032` | `real-employment-data-removal` | [Issue](https://github.com/mrturo-pf/pf-base/issues/59) | [artifact](records/IMP-032-real-employment-data-removal/recommendation.md) |
+| `IMP-033` | `gcp-project-id-externalization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/60) | [artifact](records/IMP-033-gcp-project-id-externalization/recommendation.md) |
 
 ## Source-of-truth rules
 

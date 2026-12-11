@@ -26,7 +26,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 
-EVIDENCE_DIR = Path("records/IMP-018-active-service-name-normalization/evidence")
+EVIDENCE_DIR = Path("records/IMP-017-active-service-name-normalization/evidence")
 IGNORED_DIRECTORIES = {
     ".git",
     ".mypy_cache",
