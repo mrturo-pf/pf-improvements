@@ -1,9 +1,13 @@
 # AGENTS.md — pf-improvements
 
+Ecosystem rules are defined once in the root
+[`AGENTS.md`](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md); this file adds
+only what is specific to `pf-improvements`.
+
+## Scope
+
 This repository owns the PF ecosystem's improvement investigations, design records,
 implementation plans, validation evidence, and generated agent context.
-
-## Source-of-truth boundaries
 
 - GitHub Project `PF Ecosystem Improvements` owns current status, categorical
   priority, numeric queue rank, blockers, and operational views.
@@ -16,16 +20,7 @@ implementation plans, validation evidence, and generated agent context.
 
 Do not add current task status, priority, or queue rank to repository metadata.
 
-## Safety
-
-- Never commit credentials, tokens, connection strings, personal data, health data,
-  salaries, payslips, raw production payloads, or unsanitized logs.
-- Security, privacy, data-loss, production-safety, and credential findings require
-  immediate escalation; an Issue never replaces incident response.
-- Preserve stable IDs and artifact history. Do not delete or rewrite historical
-  evidence without explicit authorization.
-
-## Artifact layout
+## Architecture
 
 Use one directory per improvement:
 
@@ -40,6 +35,15 @@ records/<ID>-<slug>/
 Only create applicable artifacts. A Level L change requires a plan. Historical
 missing metadata must be marked as unknown, not inferred.
 
+## Invariants
+
+- Never commit credentials, tokens, connection strings, personal data, health data,
+  salaries, payslips, raw production payloads, or unsanitized logs.
+- Security, privacy, data-loss, production-safety, and credential findings require
+  immediate escalation; an Issue never replaces incident response.
+- Preserve stable IDs and artifact history. Do not delete or rewrite historical
+  evidence without explicit authorization.
+
 ## Validation
 
 Run:
@@ -51,7 +55,15 @@ python3 scripts/validate-improvements.py
 
 Keep generated files under `generated/` deterministic and never edit them manually.
 
-## Language and style
+## Workflow
 
-Documentation and identifiers are English. Use concise Markdown, stable links, and
-preserve the workflow gates in `workflow.md`.
+Follow the root [contribution workflow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#repository-contribution-workflow),
+[shared rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules), and
+[GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations). Required checks:
+`Documentation language` and `Improvement metadata validation`. Use concise Markdown and
+stable links, and preserve the lifecycle gates in [`workflow.md`](workflow.md).
+
+## References
+
+- [`README.md`](README.md), [`workflow.md`](workflow.md), [`index.md`](index.md), and
+  [`portfolio-roadmap.md`](portfolio-roadmap.md).
