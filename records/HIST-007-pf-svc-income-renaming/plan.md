@@ -611,7 +611,7 @@ Commands are examples and must be run from the correct repository after reading 
 - generated OpenAPI versus `docs/api.md` comparison;
 - CI workflow validation;
 - authorized GCP `gcloud` describe/list checks;
-- authorized GitHub `gh` workflow/run checks only after `source "$HOME/Documents/scripts/unset_proxies.sh"` and unsetting certificate overrides as required by repository instructions.
+- authorized GitHub `gh` workflow/run checks only after clearing HTTP(S) proxy environment variables and unsetting certificate overrides as required by repository instructions.
 
 ## 5. Change log
 
@@ -704,3 +704,5 @@ The first identity slice is prepared in `pf-payroll` branch
 `PF_INCOME_API_KEY`, distribution identity `pf-svc-income`, target workflow
 identity `pf-svc-income`, and corresponding local/deployment documentation while
 preserving the `/payroll/*` routes and `src/payroll` domain package.
+
+Sanitized 2026-12-10 under IMP-031: local machine paths replaced with neutral wording; no factual, date, or outcome changes.
