@@ -54,12 +54,12 @@ production payloads.
 
 ## 5. Open decisions
 
-- [ ] Confirm the final sequence-to-table mapping from current service write paths.
-- [ ] Confirm whether `PAY_MV_SUMARY` is read by runtime and which role owns it.
+- [-] Confirm the final sequence-to-table mapping from current service write paths. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Confirm whether `PAY_MV_SUMARY` is read by runtime and which role owns it. — *Not done: Superseded by IMP-002; not executed in this artifact.*
 - [x] Decide whether ownership transfer is part of IMP-003 or a separate migration.
 - [x] Define treatment of `neon_service` residual risk from IMP-002.
-- [ ] Approve default privileges for future `RAT_*` and `PAY_*` objects.
-- [ ] Name mutation and consumer-validation owners.
+- [-] Approve default privileges for future `RAT_*` and `PAY_*` objects. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Name mutation and consumer-validation owners. — *Not done: Superseded by IMP-002; not executed in this artifact.*
 
 ## 6. Conclusion
 

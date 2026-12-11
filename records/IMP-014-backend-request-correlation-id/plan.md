@@ -63,7 +63,7 @@ Superseded-by: none
       request ID headers on unhandled `500` responses.
 - [x] Test that request-start and request-completion events share the same
       `request_id`.
-- [ ] Capture sanitized evidence showing identical `request_id` values in both services.
+- [-] Capture sanitized evidence showing identical `request_id` values in both services. — *Not done: No sanitized evidence of the same `request_id` in both services.*
 
 ## 4. Contract and documentation synchronization
 

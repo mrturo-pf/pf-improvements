@@ -27,8 +27,8 @@ Superseded-by: none
   repository (`pf-postman` unless the service contract requires an adapter).
 - [x] Normalize path parameters, trailing slashes, and service URL variables.
 - [x] Fail on missing, stale, and undocumented duplicate mappings.
-- [ ] Add fixtures for valid coverage, intentional exclusion, duplicate request,
-  and stale path cases.
+- [-] Add fixtures for valid coverage, intentional exclusion, duplicate request,
+  and stale path cases. — *Not done: No checker fixtures or tests exist in `pf-postman`.*
 
 ### 3. Request assertions
 
@@ -45,7 +45,7 @@ Superseded-by: none
 - [x] Materialize environment values only in ephemeral files or process
   environment variables.
 - [x] Add JUnit output and sanitized CLI summaries.
-- [ ] Define deterministic service readiness, timeouts, and retry policy.
+- [-] Define deterministic service readiness, timeouts, and retry policy. — *Not done: Readiness loop exists, but no documented timeout/retry policy for Newman.*
 - [x] Run the smoke subset against LOCAL before any remote target.
 
 ### 5. Integration fixtures
@@ -63,7 +63,7 @@ Superseded-by: none
 - [x] Add a workflow for coverage validation and safe smoke execution.
 - [x] Add a manual disposable LOCAL integration workflow with database reset cleanup.
 - [x] Exclude unstable resource IDs, such as export job status, payroll period, and template IDs, from the default smoke tier.
-- [ ] Run it on collection, environment, service contract, and runner changes.
+- [-] Run it on collection, environment, service contract, and runner changes. — *Not done: Integration and smoke are `workflow_dispatch` only, not triggered on changes.*
 - [x] Add loopback-only expected error contract checks for auth, missing resources, and invalid import payloads.
 - [x] Add an explicit HTTPS-only GCP error-contract workflow; remote mutations remain excluded.
 - [x] Keep destructive/provider-refresh workflows manual and target-guarded.
@@ -72,11 +72,11 @@ Superseded-by: none
 
 ### 7. GCP and destructive rollout
 
-- [ ] Obtain explicit approval for each GCP execution tier.
+- [-] Obtain explicit approval for each GCP execution tier. — *Not done: No per-tier GCP approval recorded.*
 - [x] Prove the selected requests are read-only or use isolated synthetic data.
-- [ ] Add workflow inputs requiring an explicit non-production/production target
-  declaration where applicable.
-- [ ] Validate rate limits, cost, timeout, and rollback behavior.
+- [-] Add workflow inputs requiring an explicit non-production/production target
+  declaration where applicable. — *Not done: Smoke has a local/gcp input, but no non-production/production declaration.*
+- [-] Validate rate limits, cost, timeout, and rollback behavior. — *Not done: No rate-limit, cost or rollback validation recorded.*
 - [x] Record release evidence and close the improvement only after reconciliation.
 
 ## Validation gates
@@ -361,9 +361,9 @@ authorizes production mutation by itself.
   `40627503496` passed XLSX binary content-type/body assertions; PDF is an input
   to preview and has no binary download endpoint in `pf-svc-income`, so no output
   PDF contract was invented.
-- [ ] Add controlled GCP error-contract execution after the grant blocker is
+- [-] Add controlled GCP error-contract execution after the grant blocker is
   resolved; keep expected `401/403`, `404`, `409`, and `400/422` cases separate
-  from happy-path smoke.
+  from happy-path smoke. — *Not done: The GCP error-contract workflow was removed as stale.*
 
 ### `pf-sheets` coverage decision
 

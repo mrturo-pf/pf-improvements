@@ -11,14 +11,14 @@ Superseded-by: `neon-credential-and-backup-hardening` (IMP-002)
 ## 1. Gates
 
 - [x] IMP-003 promoted to formal Level L artifacts.
-- [ ] Code-backed table/sequence/view matrix approved.
-- [ ] Migration and backup identity boundaries approved.
-- [ ] Isolated upgrade/downgrade privilege assertions pass.
-- [ ] Service success/denial tests pass.
-- [ ] Production mutation authorized.
-- [ ] Consumer cutover validated.
-- [ ] Legacy grants/ownership cleanup validated.
-- [ ] Closure evidence recorded.
+- [-] Code-backed table/sequence/view matrix approved. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Migration and backup identity boundaries approved. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Isolated upgrade/downgrade privilege assertions pass. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Service success/denial tests pass. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Production mutation authorized. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Consumer cutover validated. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Legacy grants/ownership cleanup validated. — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] Closure evidence recorded. — *Not done: Superseded by IMP-002; not executed in this artifact.*
 
 ## 2. Slices
 
@@ -65,13 +65,13 @@ AGENTS/docs with sanitized evidence, commits, runs, and remaining follow-ups.
 
 ## 4. Validation checklist
 
-- [ ] exact sequence mapping reviewed;
-- [ ] effective grants and default privileges asserted;
-- [ ] denied operations tested;
-- [ ] migration/backup paths tested;
-- [ ] both consumers pass success and rollback checks;
-- [ ] no sensitive values in artifacts;
-- [ ] CI/release evidence recorded.
+- [-] exact sequence mapping reviewed; — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] effective grants and default privileges asserted; — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] denied operations tested; — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] migration/backup paths tested; — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] both consumers pass success and rollback checks; — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] no sensitive values in artifacts; — *Not done: Superseded by IMP-002; not executed in this artifact.*
+- [-] CI/release evidence recorded. — *Not done: Superseded by IMP-002; not executed in this artifact.*
 
 ## 5. Change log
 

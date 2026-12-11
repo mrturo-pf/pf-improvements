@@ -27,8 +27,8 @@ For each candidate secret:
       contracts where applicable. Gateway, Postman, and live Apps Script export validation
       passed.
 - [x] Review IAM bindings and service-account access.
-- [ ] Review Secret Manager data-access logs after confirming audit-log coverage and
-      retention; VPC Service Controls blocked this review from the local environment.
+- [-] Review Secret Manager data-access logs after confirming audit-log coverage and
+      retention; VPC Service Controls blocked this review from the local environment. — *Not done: Blocked by VPC Service Controls; no data-access audit config.*
 - [x] Record a sanitized per-secret disposition: active, compatibility, historical, or
       unreferenced.
 
