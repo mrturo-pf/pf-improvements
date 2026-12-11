@@ -13,7 +13,7 @@ Level: L
 - [x] Decide the open questions in [`investigation.md`](investigation.md): shared-rule
       linking style, drift-check ownership, and the local proxy-helper replacement
       (see Decisions).
-- [ ] Approve the standard in [`recommendation.md`](recommendation.md).
+- [x] Approve the standard in [`recommendation.md`](recommendation.md) (see Decisions).
 
 ## Decisions
 
@@ -24,6 +24,7 @@ Level: L
 - 2026-12-10 — Local proxy helper: replace maintainer-local paths and aliases with a
   generic, self-contained instruction that unsets the HTTP(S) proxy environment
   variables inline.
+- 2026-12-10 — The standard in `recommendation.md` is approved by the owner.
 
 ## Phase 1 — Correct contradictions
 
@@ -46,12 +47,21 @@ Level: L
 
 ## Phase 2 — Remove environment coupling
 
-- [ ] Replace maintainer-local helper paths and aliases with neutral wording in every
-      `AGENTS.md`.
-- [ ] Move employer-internal package mirror configuration out of versioned `.npmrc`
-      files, after confirming CI does not depend on it.
-- [ ] Search all repositories for remaining home-directory paths, aliases, and
-      internal hosts; record the sanitized result here.
+- [x] Replace maintainer-local helper paths and aliases with neutral wording in every
+      `AGENTS.md` ([pf-base#58](https://github.com/mrturo-pf/pf-base/pull/58), [pf-db#47](https://github.com/mrturo-pf/pf-db/pull/47),
+      [pf-sheets#18](https://github.com/mrturo-pf/pf-sheets/pull/18), [pf-svc-common#68](https://github.com/mrturo-pf/pf-svc-common/pull/68),
+      [pf-svc-reference#32](https://github.com/mrturo-pf/pf-svc-reference/pull/32),
+      [pf-svc-income#58](https://github.com/mrturo-pf/pf-svc-income/pull/58),
+      [pf-improvements#56](https://github.com/mrturo-pf/pf-improvements/pull/56)).
+- [x] Move employer-internal package mirror configuration out of versioned `.npmrc`
+      files, after confirming CI does not depend on it ([pf-sheets#18](https://github.com/mrturo-pf/pf-sheets/pull/18),
+      [pf-postman#25](https://github.com/mrturo-pf/pf-postman/pull/25)).
+- [x] Search all repositories for remaining home-directory paths, aliases, and
+      internal hosts; record the sanitized result here. Result: none remain in active
+      files; historical `HIST-007` paths sanitized with authorization
+      ([pf-improvements#58](https://github.com/mrturo-pf/pf-improvements/pull/58)). Real employer data moved to
+      `IMP-033` ([pf-base#59](https://github.com/mrturo-pf/pf-base/issues/59)) and the GCP project id to `IMP-034`
+      ([pf-base#60](https://github.com/mrturo-pf/pf-base/issues/60)).
 
 ## Phase 3 — Single source for shared rules
 
@@ -102,3 +112,10 @@ local text only if the root section was also reverted.
   Postman fixture), absolute paths in historical records, and a real GCP project id
   in deployment configuration and scripts. These require a separate owner decision;
   historical evidence is not rewritten without explicit authorization.
+- 2026-12-10 — Phase 2 merged. `pf-postman` `validate.yml` path filter removed so the
+  required `Postman assets validation` check runs on every pull request
+  ([pf-postman#25](https://github.com/mrturo-pf/pf-postman/pull/25)).
+- 2026-12-10 — Phase 3 started: shared rules completed in the root `AGENTS.md`
+  (request correlation, gateway URL publication, post-push monitoring, network
+  resilience) and local copies replaced by summaries with links. Lost "Language
+  policy" headings restored in `pf-db` and `pf-svc-income`.
