@@ -707,6 +707,43 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/54",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-031-agents-readme-standard/plan.md",
       "next_action": "Open the intake Issue, decide the shared-rule linking style and drift-check ownership, then correct the contradictory AGENTS.md and README.md statements."
+    },
+    {
+      "id": "IMP-033",
+      "slug": "real-employment-data-removal",
+      "level": "L",
+      "type": "privacy",
+      "owner": "pf-db",
+      "affected": [
+        "pf-db",
+        "pf-svc-income",
+        "pf-postman",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/59",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-real-employment-data-removal/plan.md",
+      "next_action": "Confirm the production template exists (read-only), then decide where the private template definition is stored."
+    },
+    {
+      "id": "IMP-034",
+      "slug": "gcp-project-id-externalization",
+      "level": "L",
+      "type": "operations",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-svc-gateway-proxy",
+        "pf-svc-income",
+        "pf-svc-reference",
+        "pf-svc-common",
+        "pf-db",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/60",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-gcp-project-id-externalization/plan.md",
+      "next_action": "Decide organization-level versus repository-level variables, then apply phase 1 (scripts, tests, examples)."
     }
   ]
 }
