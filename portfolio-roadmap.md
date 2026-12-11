@@ -1,6 +1,7 @@
 # PF improvement dependency roadmap
 
-Date: 2026-12-04
+Date: 2026-12-04  
+Execution order revised and approved: 2026-12-11
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
@@ -19,8 +20,9 @@ IMP-022 pf-cloud-infra
                 -> IMP-027 policy-as-code
                     -> IMP-028 disaster-recovery-restore-drills
 
-IMP-026 service-catalog-ownership starts after the IMP-022/024 inventories and feeds all
-subsequent work; it is a parallel metadata track, not a production prerequisite for release.
+IMP-026 service-catalog-ownership consumes the IMP-022 inventory, the IMP-023 repository
+catalog, and the IMP-024 release metadata, and supplies ownership data to IMP-027. It is a
+metadata track, not a production prerequisite for release.
 
 Existing capabilities remain dependencies:
 - IMP-002 database backup/credential hardening -> IMP-028
@@ -29,6 +31,39 @@ Existing capabilities remain dependencies:
 - IMP-020 resource lifecycle audit -> IMP-022 and IMP-028
 - IMP-003/005 identity hardening -> IMP-022/024/026
 ```
+
+## Proposed execution order
+
+The order below applies two rules: finish the simplest work first, and group tasks that
+touch the same service or repositories. The dependency chain above is never reordered.
+`IMP-021` stays first because it is in progress. `IMP-030` is released and is not ranked.
+
+| Order | ID | Task | Open plan items | Why here |
+| --- | --- | --- | --- | --- |
+| 1 | `IMP-021` | multi-user workspaces | 16 | In progress. Finish the outbox Job/Scheduler and the final contract and concurrency evidence. |
+| 2 | `IMP-031` | user correlation and membership authorization | 23 | Level M, one repository (`pf-svc-user`). Same service as `IMP-021`, so do it while that context is fresh. Closes a gap against the shared `X-Request-ID` rule. |
+| 3 | `IMP-032` | real employment data removal | 13 | Small and no cloud cost. Privacy cleanup in `pf-db`, `pf-svc-income`, and `pf-postman`. Needs one manual template load. |
+| 4 | `IMP-033` | GCP project id externalization | 15 | Mechanical, no cloud cost. Batch it with `IMP-032`, which touches the same repositories. Prepares `IMP-022` and `IMP-024` for new environments. |
+| 5 | `IMP-029` | scheduler workload authentication | 25 | Needs `IMP-021`. Cross-repository security fix, larger than 2 to 4, and it needs GCP IAM changes. It also fixes a failing scheduled sync. |
+| 6 | `IMP-022` | pf-cloud-infra | 81 | Largest item. Foundation for the whole platform chain. |
+| 7 | `IMP-023` | github-repository-governance | 51 | Needs the repository catalog before workflows are shared. |
+| 8 | `IMP-025` | cicd-supply-chain-security | 7 | Secures build artifacts before they are trusted for promotion. |
+| 9 | `IMP-024` | release-environment-promotion | 7 | Needs trusted artifacts from `IMP-025`. |
+| 10 | `IMP-026` | service-catalog-ownership | 7 | Needs the `IMP-024` release metadata. A catalog is simpler than a policy engine and feeds it. |
+| 11 | `IMP-027` | policy-as-code | 7 | Turns the proven rules, and the catalog ownership data, into blocking checks. |
+| 12 | `IMP-028` | disaster-recovery-restore-drills | 7 | Last: it exercises the whole infrastructure and release model. |
+
+Notes:
+
+- Open plan item counts come from each `plan.md` on 2026-12-11. The plans for `IMP-024`,
+  `IMP-025`, `IMP-026`, `IMP-027`, and `IMP-028` are short templates, so their real effort
+  is larger than the count suggests.
+- Orders 2 to 4 are independent of each other and of the platform chain. They can run in
+  parallel with `IMP-021` if capacity allows.
+- The `IMP-025` plan lists `IMP-024` as a dependency, while the `IMP-024` plan requires
+  `IMP-025` first. This roadmap follows the `IMP-024` plan. Fix the `IMP-025` plan when
+  that task starts.
+- The GitHub Project `Queue rank` matches this table as of 2026-12-11.
 
 ## Rationale
 
