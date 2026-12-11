@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `44`
+- Items: `45`
 
 ## Improvement references
 
@@ -405,3 +405,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Decide organization-level versus repository-level variables, then apply phase 1 (scripts, tests, examples).
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-033-gcp-project-id-externalization/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/60
+
+### IMP-034 — income-per-user-uniqueness
+
+- Level: `L`; type: `data/schema`
+- Owner: `pf-db`
+- Affected: `pf-db`, `pf-svc-income`, `pf-postman`
+- Next action: Decide the uniqueness and error model (same-user duplicate status code, case-insensitive employer names) and write the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-income-per-user-uniqueness/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/69
