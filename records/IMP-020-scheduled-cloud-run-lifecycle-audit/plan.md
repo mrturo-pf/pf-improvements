@@ -28,11 +28,11 @@ Approved: implementation authorized; formal closure remains gated by the observa
 
 ## 3. Approval workflow
 
-- [ ] Open or update a coordination Issue with the report link.
-- [ ] Require explicit approval listing exact deletion candidates.
-- [ ] Require a maintenance window and rollback owner.
-- [ ] Keep the scheduled audit read-only even when cleanup is approved.
-- [ ] Use a separate manually triggered cleanup workflow for approved revisions only.
+- [-] Open or update a coordination Issue with the report link. — *Not done: No Issue with the report link.*
+- [-] Require explicit approval listing exact deletion candidates. — *Not done: Cleanup approval workflow not implemented.*
+- [-] Require a maintenance window and rollback owner. — *Not done: Cleanup approval workflow not implemented.*
+- [-] Keep the scheduled audit read-only even when cleanup is approved. — *Not done: Cleanup workflow not implemented.*
+- [-] Use a separate manually triggered cleanup workflow for approved revisions only. — *Not done: Cleanup workflow not implemented.*
 
 ## 4. Validation
 
@@ -43,7 +43,7 @@ Approved: implementation authorized; formal closure remains gated by the observa
 - [x] Verify no secrets, headers, credentials, or raw payloads enter reports.
 - [x] Verify Gateway health after any approved cleanup.
 - [x] Verify Artifact Registry native policies remain active.
-- [ ] Measure execution time and cost for one month.
+- [-] Measure execution time and cost for one month. — *Not done: Only one run so far (2026-11-30); one month not elapsed.*
 
 ## 5. Rollback
 

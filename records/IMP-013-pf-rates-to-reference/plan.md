@@ -22,7 +22,7 @@ Superseded-by: none
 - [x] Prepare parallel GCP resources with least privilege and scale-to-zero.
 - [x] Update service, workflow, Postman, root, shared-tooling, and consumer identity references.
 - [x] Validate all affected repositories and generated artifacts.
-- [ ] Execute migration in a bounded maintenance window with drain/abort evidence.
+- [-] Execute migration in a bounded maintenance window with drain/abort evidence. — *Not done: No maintenance-window or drain/abort evidence in the plan.*
 - [x] Deploy immutable `pf-svc-reference` revision and validate readiness.
 - [x] Run read-only and authenticated synthetic smoke tests.
 - [x] Execute Go/No-Go and move consumers/traffic atomically.
