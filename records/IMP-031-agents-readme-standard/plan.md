@@ -95,10 +95,11 @@ Level: L
       anchors and 1 false positive; fixed in [pf-db#49](https://github.com/mrturo-pf/pf-db/pull/49), [pf-svc-reference#34](https://github.com/mrturo-pf/pf-svc-reference/pull/34),
       [pf-base#62](https://github.com/mrturo-pf/pf-base/pull/62), and the checker). Caller workflows added in every repository
       (advisory).
-- [ ] Promote it to a required check after one clean cycle. Clean cycle confirmed on
+- [x] Promote it to a required check after one clean cycle. Clean cycle confirmed on
       2026-12-10: manual runs on `main` report 0 findings in all ten repositories.
-      Strict mode: [pf-svc-common#74](https://github.com/mrturo-pf/pf-svc-common/pull/74). Pending: add `Documentation links` to each
-      repository's required checks (branch protection; explicit owner authorization).
+      Strict mode: [pf-svc-common#74](https://github.com/mrturo-pf/pf-svc-common/pull/74). `Documentation links` added to the required
+      checks of `main` in all ten repositories on 2026-12-11 with owner authorization;
+      every other protection setting unchanged.
 
 ## Validation
 
@@ -167,3 +168,5 @@ local text only if the root section was also reverted.
   Postman path, or local proxy helper in active guidance; `IMP-006` historical evidence
   keeps its original Postman location. Strict mode opened; required-check promotion
   awaits owner authorization.
+- 2026-12-11 — `Documentation links` is a required check in all ten repositories.
+  All phases and validation items are complete; the improvement is ready to close.

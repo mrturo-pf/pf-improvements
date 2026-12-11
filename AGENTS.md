@@ -60,7 +60,8 @@ Keep generated files under `generated/` deterministic and never edit them manual
 Follow the root [contribution workflow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#repository-contribution-workflow),
 [shared rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules), and
 [GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations). Required checks:
-`Documentation language` and `Improvement metadata validation`. Use concise Markdown and
+`Documentation language`, `Improvement metadata validation`, and
+`docs-links / Documentation links`. Use concise Markdown and
 stable links, and preserve the lifecycle gates in [`workflow.md`](workflow.md).
 
 ## References
