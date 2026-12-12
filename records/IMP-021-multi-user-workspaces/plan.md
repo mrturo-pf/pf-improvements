@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout and Postman validation complete; lifecycle, rollback, documentation, and final coordination closeout pending; `pf-db` migrations 0026, 0027, and 0028 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: an ordered end-to-end run, a non-production multi-user environment, one direct fail-closed check on income, and final coordination closeout; `pf-db` migrations 0026 through 0030 applied
 Level: L
 
 ## Scope boundary
@@ -309,24 +309,40 @@ ownership, migration, or rollout gates.
 
 ## 8. Validation and release
 
-- [ ] Run schema migration tests against a disposable database.
+- [x] Run schema migration tests against a disposable database. The `pf-db` CI job
+      `Database migration validation` runs `alembic upgrade head` against a fresh PostgreSQL 16
+      service container on every pull request and every merge to `main` (it passed for
+      migration 0030). `pf-svc-user` tests also replay migrations 0026 and 0030 into a
+      disposable database. `0030` was additionally checked with downgrade/upgrade and a
+      guarded-downgrade case; see `evidence/lifecycle-tests-and-defects-2026-12-11.md`.
 - [x] Test workspace invariants under concurrent invitation/acceptance/exit/admin operations.
 - [x] Test disabling a user who is sole admin across multiple workspaces, locking affected
       workspaces in ascending workspace ID order to avoid deadlocks. Test that self-deactivation
       with other active members fails with `WORKSPACE_ADMIN_TRANSFER_REQUIRED`, while a sole
       member may archive its workspace atomically.
 
-- [ ] Test emergency disablement with a valid workspace-to-successor map, and reject missing,
+- [x] Test emergency disablement with a valid workspace-to-successor map, and reject missing,
       inactive, non-member, ambiguous, and incomplete maps. Test multiple workspaces,
       sole-member archival, transaction rollback, and post-operation member/admin invariants.
+      Completed 2026-12-11 (`pf-svc-user` PRs #30 and #31): eight rejected-map cases each assert
+      the stable error and a full rollback snapshot. "Ambiguous" is not representable (the map
+      is `dict[int, int]`), so it is covered as the successor-membership and status cases. The
+      tests exposed that the disabled target could be named as its own successor, which left a
+      workspace without an administrator; fixed with the stable code `SUCCESSOR_IS_TARGET`.
 - [x] Test registration rejection for unknown/unverified Google emails and acceptance for
       allowlisted verified emails; test legacy-owner first-login provisioning.
 - [x] Test self-deactivation without confirmation or recent `auth_time` is rejected and
       confirmed self-deactivation preserves ownership without a reactivation endpoint.
 - [x] Test database-first disable ordering, durable outbox creation, idempotent retry, and
       eventual Identity Platform disable/revoke after a simulated external failure.
-- [ ] Test zero-workspace users and many-workspace users.
-- [ ] Test a workspace with one member/admin and a workspace with multiple admins.
+- [x] Test zero-workspace users and many-workspace users. Completed 2026-12-11
+      (`pf-svc-user` PR #30): zero workspaces (JIT, empty listing, self-deactivation, empty
+      emergency map) and six workspaces (listing is exactly the caller's and ordered; leave,
+      archive, and demote affect only their own workspace).
+- [x] Test a workspace with one member/admin and a workspace with multiple admins. Completed
+      2026-12-11 (`pf-svc-user` PR #30): the sole member/admin cases assert
+      `WORKSPACE_LAST_MEMBER` and `WORKSPACE_ADMIN_TRANSFER_REQUIRED`; the multi-admin cases
+      cover demotion, leaving, removal, the last-admin guard, and idempotent promotion.
 - [ ] Verify any business request without valid authentication fails closed; verify income
       requests additionally reject missing or mismatched user ownership context. Partial
       (2026-12-11): unauthenticated gateway requests return `401`, the income middleware is
@@ -355,9 +371,17 @@ ownership, migration, or rollout gates.
 - [ ] Run multi-user authorization, invitation, concurrency, and cross-user tests in a
       non-production project with its own Identity Platform configuration and test identities;
       do not expand the production allowlist for test coverage.
-- [ ] Verify invitation expiry, archival revocation, archived-workspace acceptance denial,
+- [x] Verify invitation expiry, archival revocation, archived-workspace acceptance denial,
       disabled-user rejection, and that `INCOME_BLOCKED` rejects both JWT and `LEGACY_NO_USER`
-      traffic.
+      traffic. Completed 2026-12-11 with these scopes. Invitation expiry, archival revocation,
+      and archived-workspace acceptance denial: real-PostgreSQL tests (`pf-svc-user` PRs #30
+      and #31). They found and fixed four defects: expired invitations were never marked
+      `EXPIRED`, archiving did not revoke `PENDING` invitations, the disabled target could be its
+      own emergency successor, and re-inviting an email failed because migration 0026 made the
+      invitation target unique across all statuses (fixed by `pf-db` migration 0030, a partial
+      unique index on `PENDING`). Disabled-user rejection: covered by proxy unit tests; the
+      authenticated deployed integration remains deferred by owner decision (see the proxy
+      test item). `INCOME_BLOCKED`/`LEGACY_NO_USER`: N/A, the legacy income path was retired.
 - [x] Verify rows written by legacy after the initial backfill are assigned by the cutover
       delta backfill, and verify no `INC_` row has null `USER_ID` before applying constraints.
 - [x] Mark the historical `LEGACY_ONLY` JWT-blocking/legacy-income transition checks as N/A after API-Key retirement and final `USER_ONLY`.
