@@ -507,12 +507,14 @@
         "pf-postman",
         "pf-svc-user",
         "pf-svc-income",
-        "pf-svc-reference"
+        "pf-svc-reference",
+        "pf-svc-gateway-proxy",
+        "pf-svc-common"
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/44",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md",
-      "next_action": "Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.",
+      "next_action": "Resolve the acceptance conditions (owner acceptance of the criterion 8 and 9 deviations and of the production test identity, then the deployed disabled-user evidence), then take the product-owner verdict to Released.",
       "metadata_status": "proposed; design authorization pending"
     },
     {

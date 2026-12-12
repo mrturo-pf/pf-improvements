@@ -74,3 +74,12 @@ probes and the deploy smoke test use `/health`, which stays public.
   operation.
 - `INC_EMPLOYER.name` and `INC_PAY_PDF_TEMPLATE.template_id` are globally unique, which is
   tracked as IMP-034.
+
+## Corrections (later on 2026-12-11)
+
+- The operator account **can** invoke the private income service. The earlier failure to obtain a
+  token came from using `--audiences`, an option that is only valid for service-account credentials.
+  The direct verification was then run; see `income-direct-fail-closed-2026-12-11.md`.
+- The gateway had **no** backend deadline (not 30 seconds): every API config created since
+  2026-12-03 omitted it, so API Gateway applied its default of about 15 seconds. It was restored
+  (`pf-svc-common` PR #80); see `ordered-end-to-end-run-2026-12-11.md`.

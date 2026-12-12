@@ -1,7 +1,7 @@
 # Recommendation: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: approved; production service rollout complete; local validation complete; outbox infrastructure and final contract/concurrency evidence pending (`pf-db` migrations merged in PRs #37 and #38)
+Status: approved; implemented and deployed; owner acceptance pending (see `plan.md`, section 11); see the implementation amendment at the end. Original approval metadata was not recorded and is unknown
 Level: L
 
 ## Approved recommendation
@@ -184,3 +184,17 @@ tradeoff. The new service and tables add modest runtime and database cost. The d
 risk of cross-user data exposure by requiring explicit user ownership. Least-privilege
 service identities, trusted user-context propagation, audit events for membership changes,
 and no secret values in improvement artifacts are mandatory.
+
+## Implementation amendment (2026-12-11)
+
+The staged transition mechanism described above (`AUTH_MODE`, the `LEGACY_ONLY`, `USER_ONLY`, and
+`INCOME_BLOCKED` income policies, and a rollback that reopens legacy income before the constraint
+phase) was **never implemented**. What was built and deployed: ownership-aware income that trusts
+the context produced by `pf-svc-gateway-proxy`, the staged `pf-db` ownership migrations through the
+`NOT NULL` phase (0026 to 0028, with 0029 and 0030 later), retirement of the API key, and a
+fail-closed user-context middleware in `pf-svc-income` (PR #66, with no runtime switch). The
+recovery path that actually exists is rolling a service back to its previous Cloud Run revision or a
+forward fix; after the constraints were applied no legacy rollback is possible, as designed. Wherever
+this record names `INCOME_BLOCKED`, `LEGACY_ONLY`, or `AUTH_MODE` as a recovery or transition
+control, read it as the intended design that was not built. The design decision itself
+(individually owned income, Identity Platform JWT, proxy-produced trusted context) did not change.

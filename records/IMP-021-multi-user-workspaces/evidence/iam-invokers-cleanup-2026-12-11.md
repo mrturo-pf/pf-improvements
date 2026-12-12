@@ -58,7 +58,7 @@ runtime identity was not touched, so the authenticated path is not expected to c
 
 ## Remaining
 
-The proxy service still grants invoker to `pf-api-gateway` (and to `pf-svc-api-gateway` and the
-API Gateway service agent) from `LEGACY_BACKEND_AUTH_SERVICE_ACCOUNT` in its deploy workflow.
-Removing that legacy grant is a change to `pf-svc-gateway-proxy` and its deploy workflow, not
-done here.
+Update (2026-12-11): the proxy deploy workflow no longer grants `pf-api-gateway` (`pf-svc-gateway-proxy`
+PR #41), so the variable named in the earlier version of this note no longer exists. The existing
+`roles/run.invoker` binding for `pf-api-gateway` on the proxy service itself remains; revoking it is
+tracked as IMP-035. The `pf-svc-api-gateway` and API Gateway service agent grants are required and stay.

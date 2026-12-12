@@ -9,7 +9,7 @@ Read-only GCP verification for project `coreassistant-474022` reported:
 
 ```text
 billingEnabled=true
-billingAccount=01DF29-3E9E1F-1A3559
+billingAccount=<redacted>
 identitytoolkit.googleapis.com=enabled
 ```
 
@@ -37,6 +37,10 @@ and a generated operation ID otherwise.
 | `identity_action_outbox_processed` | outbox Job | operation ID, outbox ID, action type, attempt, outcome, latency | identity UID, token, database URL, provider response |
 | `identity_action_outbox_failed` | outbox Job | operation ID, outbox ID, action type, attempt, bounded error class, retry state | token, UID, connection string, raw provider response |
 | `income.authorization_denied` | income service | request ID, user-context presence class, outcome, reason code | user email, token, payroll payload, amounts |
+
+Implementation note (2026-12-11): `pf-svc-income` emits the structured event `user_context_rejected`
+with only a reason code (`user_id_invalid`, `user_status_invalid`, or `user_not_active`) in place of
+`income.authorization_denied`; it carries no header values.
 
 ### Retention and handling
 

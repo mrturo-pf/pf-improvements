@@ -1,8 +1,17 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: final coordination closeout (Issue and Project); the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: owner acceptance and final coordination closeout (Issue and Project); the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
 Level: L
+
+Approval history: not recorded in the original artifacts (unknown). The product-owner acceptance review of 2026-12-11 is recorded in section 11.
+
+> **Note (2026-12-11):** the staged transition policies `INCOME_BLOCKED`, `LEGACY_ONLY`, and
+> `USER_ONLY` and the `AUTH_MODE` switch named throughout this plan were a design that was never
+> implemented (see the implementation amendment in `recommendation.md`). Where the text names
+> `INCOME_BLOCKED` as a rollback or recovery step, the recovery that actually exists is rolling the
+> service back to its previous Cloud Run revision or a forward fix; no legacy rollback is possible
+> after the `NOT NULL` constraints.
 
 ## Scope boundary
 
@@ -458,7 +467,7 @@ identity payload, or secret value is stored in this record.
 
 - Legacy owner JIT provisioning succeeded through the public gateway; visible workspaces: `0`.
 - Verified local owner: exactly one `USR_USER`, status `ACTIVE`.
-- Initial income backfill completed for all eleven owned tables.
+- Initial income backfill completed for all owned tables (ten, per the evidence of the cutover; this line originally said eleven).
 - Post-backfill verification: `total_null_user_id=0`.
 - `pf-db` migration `0028_enforce_income_user_ownership` applied successfully after using
   the temporary migration role; the role was then removed.
@@ -522,6 +531,11 @@ Fixes, all merged and deployed on 2026-12-11:
 | Schema reference synchronized with migrations 0026-0029 | `pf-db` PR #53 | Real-database tests can load the final schema |
 | Local runners send the trusted headers | `pf-postman` PR #32 | Local direct calls keep working |
 | Retired API key removed from docs | `pf-svc-reference` PR #40 | Documentation matches the code |
+
+- The cross-user smoke of 2026-12-05 returned the owner's real payroll period identifiers to the
+  secondary identity (recorded in `evidence/production-cutover-2026-12-05.md` and remediated that
+  day), so cross-user **read** exposure existed in production before the fixes below, in addition
+  to the mutation gap described above.
 
 Evidence: `evidence/income-ownership-enforcement-2026-12-11.md`. Follow-ups outside this
 record: IMP-034 (per-user uniqueness of employer names and template ids) and the IAM cleanup of
@@ -598,3 +612,46 @@ The Postman promotion and runtime evidence are now complete. IMP-021 remains ope
 remaining self-deactivation/admin-transfer lifecycle tests, invitation expiry/archival checks,
 rollback/N/A reconciliation, formal probe/audit/billing/API documentation, and final Issue/Project
 coordination closeout.
+
+## 11. Acceptance review (2026-12-11)
+
+The product-owner gate reviewed every artifact and evidence file against the ten acceptance criteria
+of the brief. Verdict: **approved with conditions; the improvement may reach Released, never
+Closed** (`Closed` means ended without a release; this work was released).
+
+| Criterion | Verdict |
+| --- | --- |
+| 1 boundary, contracts, Identity Platform | Met |
+| 2 transactional membership and administrator invariants | Met (migration 0030 was not read back from Neon) |
+| 3 ownership without nulls | Met |
+| 4 user-scoped income | Met with accepted risk, only since 2026-12-11 (PRs #65 and #66) |
+| 5 reference stays global | Met |
+| 6 authentication on every business endpoint | Met |
+| 7 proxy provisioning and fail-closed | Met with accepted risk: the deployed first-login and disabled-user checks are deferred |
+| 8 transition policy and rollback | **Not met as written**: the staged policy and `AUTH_MODE` were never built; the outcome is acceptable because the constraints are applied and no owner is null |
+| 9 tests defined before coding | Met only after the fact |
+| 10 Postman contract | Met with gaps (collection ordering, retired `pf-svc-api-key`) |
+
+Conditions before Released: this plan and the `main` branch carry the latest evidence and the
+deferral decision; the `INCOME_BLOCKED` recovery text is reconciled (done in this change); the
+owner explicitly accepts the deviations of criteria 8 and 9 and the production allowlist entry of the
+test identity, which the brief does not provide for and which has no recorded approval; the stale
+tracking (status lines, index, manifest, roadmap) is corrected (done in this change); and a read-only
+check that migration 0030 and its index exist in Neon is recorded (recommended).
+
+**Owner acceptance has not been recorded.** When asked, the owner did not accept all three items and
+asked that some be resolved first, so IMP-021 stays In Progress. The owner chose to self-deactivate
+the production test identity through the deployed path, which also produces the missing disabled-user
+evidence; that has not been executed yet.
+
+Residual risks, ranked: (1) any identity allowed to invoke a backend can act as any user (tracked as
+IMP-036); (2) per-user uniqueness (IMP-034); (3) disabled-user rejection is unit-tested only, with up
+to 60 seconds of residual access through the status cache (IMP-039); (4) no isolated multi-user
+end-to-end run while production holds a second identity (IMP-039); (5) the claim of no cross-user
+writes between 2026-12-03 and 2026-12-11 rests on the absence of log evidence, not proof; (6) cold
+start of 21 to 28 seconds against the 60-second gateway deadline (IMP-038); (7) the legacy
+`pf-api-gateway` invoker on the proxy service (IMP-035); (8) migration 0030 was not read back from
+Neon. None blocks Released with one real user and closed registration; risks 1 to 4 block widening
+the allowlist (IMP-040).
+
+Follow-up improvements: IMP-034, IMP-035, IMP-036, IMP-037, IMP-038, IMP-039, and IMP-040.
