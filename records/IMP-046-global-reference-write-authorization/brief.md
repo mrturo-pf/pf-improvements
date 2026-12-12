@@ -35,6 +35,7 @@ Make global reference-data writes (the refresh, sync, and export operations) req
 
 - Designed together with `IMP-029` (the same authorization point); implemented after it.
 - Fail closed: a missing or unrecognized principal must be denied.
+- Load note from the bracket sync fix: with `lookback_days` up to 7300 on the user path, many years can be refetched in one `/sync`, and partly stored historical years are now refetched on every deep sync; consider this when designing the write scopes and any limit on the user-path window.
 - Until this item lands, only the proxy and income runtime service accounts may hold `run.invoker` on `pf-svc-reference` (the `IMP-029` option (b) condition); it designs reference-side caller verification once for every global write route.
 - The owner stays the only user for a while, so this is not urgent, but it is a prerequisite of `IMP-040`.
 
