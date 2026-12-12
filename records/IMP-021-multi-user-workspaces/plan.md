@@ -692,7 +692,8 @@ Blocking conditions and their status:
 1. **The proxy failed open by default.** `USER_CONTEXT_REQUIRED` defaulted to `false`, production set it
    to `true`, and for `reference` the proxy is the only control; revisions `00026` and `00027` ran
    without it. Fixed in `pf-svc-gateway-proxy` PR #43 (authentication mandatory in code, with no
-   switch); effective once that pull request is merged and deployed.
+   switch), merged and deployed on 2026-12-12 as revision `00040`; verified through the gateway
+   (`401` without a token, `200` on `/health`) and in `evidence/rollback-safe-revisions-2026-12-12.md`.
 2. **`pf-svc-user` does not implement `X-Request-ID`**, while this plan listed it as delivered. The plan
    statement is corrected (section 3). The gap itself stays open against the ecosystem rule and is
    tracked by IMP-031.
