@@ -242,10 +242,22 @@ ownership, migration, or rollout gates.
       has a staged context gate for trusted `X-PF-User-ID`/`X-PF-User-Status`, nullable
       ownership ORM mappings, write assignments, read predicates, and cross-user integration
       coverage. Production backfill, Neon verification, and `USER_ONLY` activation remain pending.
-- [x] Ensure cross-user identifiers cannot bypass ownership filters.
+      **Correction (2026-12-11):** this check was marked complete before it was true. The
+      `AUTH_MODE=JWT|API_KEY` switch was never implemented, the user-context gate was defined
+      but never installed in the app, and `AUTH_MODE=USER_ONLY` was never present in the Cloud
+      Run environment. It became true with `pf-svc-income` PR #66 (fail-closed middleware, no
+      `AUTH_MODE`). See section 9, "Correction (2026-12-11)".
+- [x] Ensure cross-user identifiers cannot bypass ownership filters. **Correction
+      (2026-12-11):** before `pf-svc-income` PR #65, cross-user update and delete by id were
+      possible and several reads and inserts were unscoped; PR #65 closed them.
 - [x] Explicitly reject workspace-only authorization and workspace sharing in this phase.
-- [x] Add positive same-user and negative cross-user authorization tests.
-- [ ] Update `docs/api.md`, fixtures, and deployment configuration.
+- [x] Add positive same-user and negative cross-user authorization tests. **Correction
+      (2026-12-11):** the cross-user repository test was skipped in CI before PR #65, which
+      added real-PostgreSQL cross-user isolation and ownership-insert tests that run in CI.
+- [x] Update `docs/api.md`, fixtures, and deployment configuration. Completed 2026-12-11:
+      `pf-svc-income` PRs #65 and #66 (authentication and ownership section, fail-closed
+      contract, `AUTH_MODE` removed, trusted-header fixtures), `pf-svc-reference` PR #40
+      (retired API key), and `pf-postman` PR #32 (local trusted headers).
 - [x] Mark the pre-ownership `LEGACY_ONLY` policy rollout as historical/N/A after the final JWT-only `USER_ONLY` cutover and API-Key retirement:
       block JWT contexts from income and allow `LEGACY_NO_USER` only for the dedicated
       `INCOME_ONLY` consumer/key. Configure a closed `REFERENCE_ONLY` consumer/key list for
@@ -255,6 +267,9 @@ ownership, migration, or rollout gates.
       initial backfill; verify no `INC_` row has null ownership before opening `USER_ONLY`.
 - [x] Deploy ownership-aware income, open `USER_ONLY`, and observe with the allowlist frozen
       to the legacy owner; this is the real rollback window while `USER_ID` remains nullable.
+      **Correction (2026-12-11):** `USER_ONLY` had no runtime effect at the time (the gate was
+      not installed and the variable was not set); enforcement went live with
+      `pf-svc-income` PR #66.
 - [x] After observation, apply constraints in `pf-db`: add the FK as `NOT VALID`, validate
       it, add a `USER_ID IS NOT NULL` CHECK as `NOT VALID`, validate the CHECK, apply
       `SET NOT NULL` using the validated CHECK, and drop the CHECK. From this point, legacy
@@ -313,8 +328,16 @@ ownership, migration, or rollout gates.
 - [ ] Test zero-workspace users and many-workspace users.
 - [ ] Test a workspace with one member/admin and a workspace with multiple admins.
 - [ ] Verify any business request without valid authentication fails closed; verify income
-      requests additionally reject missing or mismatched user ownership context.
-- [x] Verify one user cannot read or mutate another user's income data.
+      requests additionally reject missing or mismatched user ownership context. Partial
+      (2026-12-11): unauthenticated gateway requests return `401`, the income middleware is
+      covered by 695 passing tests, and legitimate authenticated traffic passes it in
+      production. Still open: a direct request to the private income service without user
+      headers (expected `401 USER_CONTEXT_REQUIRED`) was not run because the operator account
+      is not an authorized invoker.
+- [x] Verify one user cannot read or mutate another user's income data. **Correction
+      (2026-12-11):** reads were scoped but mutations were not verified and the code allowed
+      cross-user update and delete by id. Verified by real-PostgreSQL tests with
+      `pf-svc-income` PR #65; no production cross-user mutation test was run.
 - [x] Mark pre-constraint income rollback as historical/N/A after the final ownership constraints; recovery is now forward-fix via `INCOME_BLOCKED`/`USER_ONLY`.
       to `AUTH_MODE=API_KEY` with its `INCOME_ONLY` key active, verifies ownership, and
       switches to legacy income. Verify re-cutover repeats delta backfill and restores
@@ -422,6 +445,38 @@ identity payload, or secret value is stored in this record.
 - GCP verification confirms `pf-svc-user-identity-outbox` and
   `pf-svc-user-identity-outbox-minute` are deployed and operational; Scheduler-triggered
   executions return `200` and completed batches emit the sanitized completion event.
+
+### Correction (2026-12-11)
+
+Two statements above were not accurate and are corrected here; the original text is kept for
+history.
+
+- `pf-svc-income`: `AUTH_MODE=USER_ONLY` was never present in the Cloud Run environment (it
+  contains only the database URL, the reference URL, and an HTTP proxy variable) and had no
+  runtime effect: the user-context gate was defined and unit-tested but never installed in
+  the application. Isolation in production rested on `pf-svc-gateway-proxy`
+  (`USER_CONTEXT_REQUIRED=true`) and Cloud Run IAM. The "income/reference requests without JWT
+  returned `401`" results came from the proxy, not from income.
+- Ownership was not enforced in the income data layer: transactional repositories were built
+  without a user id, several deletes and updates selected by id without a user filter, and some
+  inserts omitted the NOT NULL `USER_ID`. Template writes also failed with a 500 on real
+  PostgreSQL. Read-only production logs showed no income writes and no 5xx responses between
+  2026-12-03 and the fix, so no cross-user mutation is known to have occurred; this is the
+  absence of evidence, not proof.
+
+Fixes, all merged and deployed on 2026-12-11:
+
+| Change | Repository | Result |
+| --- | --- | --- |
+| Ownership scoping, strict user-id dependency, ORM NOT NULL | `pf-svc-income` PR #65 | Every owned-table read, lock, update, delete, and insert is scoped; foreign ids return `404` |
+| Fail-closed user-context middleware, `AUTH_MODE` removed | `pf-svc-income` PR #66 | Missing or invalid context returns `401`; non-`ACTIVE` returns `403` |
+| Schema reference synchronized with migrations 0026-0029 | `pf-db` PR #53 | Real-database tests can load the final schema |
+| Local runners send the trusted headers | `pf-postman` PR #32 | Local direct calls keep working |
+| Retired API key removed from docs | `pf-svc-reference` PR #40 | Documentation matches the code |
+
+Evidence: `evidence/income-ownership-enforcement-2026-12-11.md`. Follow-ups outside this
+record: IMP-034 (per-user uniqueness of employer names and template ids) and the IAM cleanup of
+extra invokers on `pf-svc-income` and `pf-svc-reference`.
 
 ### Current blockers and next steps
 
