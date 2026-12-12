@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: an ordered end-to-end run, a non-production multi-user environment, one direct fail-closed check on income, and final coordination closeout; `pf-db` migrations 0026 through 0030 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: an ordered end-to-end run, a non-production multi-user environment, and final coordination closeout; `pf-db` migrations 0026 through 0030 applied
 Level: L
 
 ## Scope boundary
@@ -343,13 +343,17 @@ ownership, migration, or rollout gates.
       2026-12-11 (`pf-svc-user` PR #30): the sole member/admin cases assert
       `WORKSPACE_LAST_MEMBER` and `WORKSPACE_ADMIN_TRANSFER_REQUIRED`; the multi-admin cases
       cover demotion, leaving, removal, the last-admin guard, and idempotent promotion.
-- [ ] Verify any business request without valid authentication fails closed; verify income
-      requests additionally reject missing or mismatched user ownership context. Partial
-      (2026-12-11): unauthenticated gateway requests return `401`, the income middleware is
-      covered by 695 passing tests, and legitimate authenticated traffic passes it in
-      production. Still open: a direct request to the private income service without user
-      headers (expected `401 USER_CONTEXT_REQUIRED`) was not run because the operator account
-      is not an authorized invoker.
+- [x] Verify any business request without valid authentication fails closed; verify income
+      requests additionally reject missing or mismatched user ownership context. Completed
+      2026-12-11: unauthenticated gateway requests return `401`; the income middleware is
+      covered by 695 passing tests; legitimate authenticated traffic passes it in production;
+      and authorized operator diagnostics against the private income service (identity token,
+      no data read) confirmed `401 USER_CONTEXT_REQUIRED` without user headers or with a missing
+      or invalid user id, `403 USER_DISABLED` for a non-active status, `401` for unknown paths
+      and the spreadsheet template, `200` on `/health`, and the request id echoed on every
+      rejection. Evidence: `evidence/income-direct-fail-closed-2026-12-11.md`. An earlier
+      attempt failed because of a wrong `gcloud` option on a user account, not a permission
+      problem.
 - [x] Verify one user cannot read or mutate another user's income data. **Correction
       (2026-12-11):** reads were scoped but mutations were not verified and the code allowed
       cross-user update and delete by id. Verified by real-PostgreSQL tests with
