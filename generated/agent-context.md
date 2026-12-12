@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `51`
+- Items: `55`
 
 ## Improvement references
 
@@ -468,3 +468,39 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Write the gate checklist (prerequisites, evidence required, who approves) and require its completion before any allowlist change.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-040-allowlist-expansion-gate/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/78
+
+### IMP-041 — user-service-hardening
+
+- Level: `M`; type: `security`
+- Owner: `pf-svc-user`
+- Affected: `pf-svc-user`
+- Next action: Re-verify each reported gap in the code, then write the recommendation. The invitation-acceptance binding is the priority: it is a prerequisite for widening the allowlist (IMP-040).
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-041-user-service-hardening/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/80
+
+### IMP-042 — proxy-context-cache-binding
+
+- Level: `S`; type: `security`
+- Owner: `pf-svc-gateway-proxy`
+- Affected: `pf-svc-gateway-proxy`
+- Next action: Re-verify the reported gap in `pf_svc_gateway_proxy/main.py` (the cache-hit path re-checks the status but not the user id), add a failing test, then fix it.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-042-proxy-context-cache-binding/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/81
+
+### IMP-043 — gateway-config-drift-check
+
+- Level: `M`; type: `operations`
+- Owner: `pf-svc-common`
+- Affected: `pf-svc-common`, `pf-svc-gateway-proxy`
+- Next action: Design a read-only comparison of the route map against the active gateway configuration (paths, security, backend, deadline) that can run in CI or a release checklist, and document the apply and rollback procedure.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-043-gateway-config-drift-check/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/82
+
+### IMP-044 — migration-downgrade-safety
+
+- Level: `M`; type: `data/schema`
+- Owner: `pf-db`
+- Affected: `pf-db`
+- Next action: Replace the unguarded downgrades with guarded or refusing ones that follow the model of migration 0030, and reconcile the `AGENTS.md` statements about automatic versus controlled migration.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/83

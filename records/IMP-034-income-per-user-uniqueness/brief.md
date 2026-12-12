@@ -32,6 +32,8 @@ external id. A conflict is reported only within the caller's own data.
 
 See [`investigation.md`](investigation.md).
 
+Added 2026-12-12: Reported by the retrospective technical review of IMP-021 (a read-only agent; see `records/IMP-021-multi-user-workspaces/plan.md` section 12). Income's summary reads (`INC_MV_PAY_SUMMARY`) filter by period id only and are believed safe because the ids come from already-owned periods; that is inferred, not proven by a test.
+
 ## Constraints
 
 - Schema changes belong to `pf-db`; apply the migration and validate it before the
@@ -58,3 +60,4 @@ See [`investigation.md`](investigation.md).
    affected Postman request are updated in the same change set.
 7. The migration is applied before the income release that depends on it, with a
    documented rollback.
+8. A test proves that income summary reads cannot return another user's rows, so the inferred safety of the period-id filter is demonstrated.

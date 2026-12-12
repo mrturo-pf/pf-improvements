@@ -64,6 +64,10 @@ This index intentionally does not duplicate those fields.
 | `IMP-038` | `income-cold-start-latency` | [Issue](https://github.com/mrturo-pf/pf-base/issues/76) | [artifact](records/IMP-038-income-cold-start-latency/brief.md) |
 | `IMP-039` | `deferred-multi-user-validation` | [Issue](https://github.com/mrturo-pf/pf-base/issues/77) | [artifact](records/IMP-039-deferred-multi-user-validation/brief.md) |
 | `IMP-040` | `allowlist-expansion-gate` | [Issue](https://github.com/mrturo-pf/pf-base/issues/78) | [artifact](records/IMP-040-allowlist-expansion-gate/brief.md) |
+| `IMP-041` | `user-service-hardening` | [Issue](https://github.com/mrturo-pf/pf-base/issues/80) | [artifact](records/IMP-041-user-service-hardening/brief.md) |
+| `IMP-042` | `proxy-context-cache-binding` | [Issue](https://github.com/mrturo-pf/pf-base/issues/81) | [artifact](records/IMP-042-proxy-context-cache-binding/brief.md) |
+| `IMP-043` | `gateway-config-drift-check` | [Issue](https://github.com/mrturo-pf/pf-base/issues/82) | [artifact](records/IMP-043-gateway-config-drift-check/brief.md) |
+| `IMP-044` | `migration-downgrade-safety` | [Issue](https://github.com/mrturo-pf/pf-base/issues/83) | [artifact](records/IMP-044-migration-downgrade-safety/brief.md) |
 
 ## Source-of-truth rules
 
