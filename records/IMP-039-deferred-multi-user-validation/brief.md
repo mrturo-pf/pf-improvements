@@ -27,7 +27,7 @@ Provide the multi-user evidence that IMP-021 deferred by owner decision: the aut
 
 - IMP-021 deferred, by explicit owner decision, two validations: the authenticated deployed first-login and disabled-user integration through the gateway (the proxy has 11 unit tests and 2 opt-in deployed tests in `tests/test_deployed_integration.py`, skipped), and multi-user authorization, invitation, concurrency, and cross-user tests in a non-production project.
 - Compensating coverage that exists: real-PostgreSQL cross-user and ownership tests for income, lifecycle and invitation tests for `pf-svc-user`, the proxy unit tests, and a read-only production smoke with one user.
-- Disabled-user rejection at the proxy is unit-tested only; a disabled user keeps access for up to 60 seconds (status cache).
+- Disabled-user rejection at the proxy was verified once in production on 2026-12-12 with the production test identity (self-deactivated: `403` at the proxy on a user route and a business route, no request reaching income; IMP-021 evidence `disabled-user-deployed-verification-2026-12-12.md`) and is otherwise unit-tested. A repeatable check needs disposable identities because self-deactivation is irreversible. A disabled user keeps access for up to 60 seconds (status cache). The first-login check is still not verified against the deployed chain.
 - Production currently holds one real user and one test identity in the allowlist.
 
 Discovered in: `records/IMP-021-multi-user-workspaces/plan.md (deferred checks in sections 4 and 8)`.
