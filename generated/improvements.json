@@ -777,6 +777,102 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/69",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-income-per-user-uniqueness/plan.md",
       "next_action": "Decide the uniqueness and error model (same-user duplicate status code, case-insensitive employer names) and write the recommendation."
+    },
+    {
+      "id": "IMP-035",
+      "slug": "proxy-legacy-invoker-cleanup",
+      "level": "M",
+      "type": "security",
+      "owner": "pf-svc-gateway-proxy",
+      "affected": [
+        "pf-svc-gateway-proxy"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/73",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-035-proxy-legacy-invoker-cleanup/plan.md",
+      "next_action": "Re-verify that nothing uses `pf-api-gateway`, revoke the binding on the proxy service with the rollback command ready, and record sanitized evidence."
+    },
+    {
+      "id": "IMP-036",
+      "slug": "backend-user-context-trust-model",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-svc-gateway-proxy",
+        "pf-svc-income",
+        "pf-svc-user",
+        "pf-svc-reference",
+        "pf-svc-common"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/74",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-036-backend-user-context-trust-model/plan.md",
+      "next_action": "Investigate who can invoke each backend today and compare options (a stricter invoker set, a signed or verified user context, user-token propagation), with cost and operability impact, then write the recommendation."
+    },
+    {
+      "id": "IMP-037",
+      "slug": "postman-collection-hygiene",
+      "level": "M",
+      "type": "tooling",
+      "owner": "pf-postman",
+      "affected": [
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/75",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-037-postman-collection-hygiene/plan.md",
+      "next_action": "Confirm nothing still injects `pf-svc-api-key`, then re-sort the collection in a dedicated change (the existing order puts `pf-svc-reference` before `pf-sheets`) and remove the retired variable and text."
+    },
+    {
+      "id": "IMP-038",
+      "slug": "income-cold-start-latency",
+      "level": "M",
+      "type": "performance",
+      "owner": "pf-svc-income",
+      "affected": [
+        "pf-svc-income",
+        "pf-svc-gateway-proxy",
+        "pf-svc-common"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/76",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-038-income-cold-start-latency/plan.md",
+      "next_action": "Measure per-revision start time and the probe contribution, then compare options (probe period, image start time, connection setup) with their cost impact before changing anything; `min-instances` above zero is a cost decision."
+    },
+    {
+      "id": "IMP-039",
+      "slug": "deferred-multi-user-validation",
+      "level": "L",
+      "type": "testing",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-svc-gateway-proxy",
+        "pf-svc-user",
+        "pf-svc-income",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/77",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-039-deferred-multi-user-validation/plan.md",
+      "next_action": "Decide the lowest-cost way to obtain independent identities (an isolated environment versus controlled deployed checks), estimate its cost, and write the recommendation."
+    },
+    {
+      "id": "IMP-040",
+      "slug": "allowlist-expansion-gate",
+      "level": "M",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-svc-user"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/78",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-040-allowlist-expansion-gate/plan.md",
+      "next_action": "Write the gate checklist (prerequisites, evidence required, who approves) and require its completion before any allowlist change."
     }
   ]
 }

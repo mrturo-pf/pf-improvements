@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `45`
+- Items: `51`
 
 ## Improvement references
 
@@ -414,3 +414,57 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Decide the uniqueness and error model (same-user duplicate status code, case-insensitive employer names) and write the recommendation.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-034-income-per-user-uniqueness/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/69
+
+### IMP-035 — proxy-legacy-invoker-cleanup
+
+- Level: `M`; type: `security`
+- Owner: `pf-svc-gateway-proxy`
+- Affected: `pf-svc-gateway-proxy`
+- Next action: Re-verify that nothing uses `pf-api-gateway`, revoke the binding on the proxy service with the rollback command ready, and record sanitized evidence.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-035-proxy-legacy-invoker-cleanup/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/73
+
+### IMP-036 — backend-user-context-trust-model
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-user`, `pf-svc-reference`, `pf-svc-common`
+- Next action: Investigate who can invoke each backend today and compare options (a stricter invoker set, a signed or verified user context, user-token propagation), with cost and operability impact, then write the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-036-backend-user-context-trust-model/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/74
+
+### IMP-037 — postman-collection-hygiene
+
+- Level: `M`; type: `tooling`
+- Owner: `pf-postman`
+- Affected: `pf-postman`
+- Next action: Confirm nothing still injects `pf-svc-api-key`, then re-sort the collection in a dedicated change (the existing order puts `pf-svc-reference` before `pf-sheets`) and remove the retired variable and text.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-037-postman-collection-hygiene/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/75
+
+### IMP-038 — income-cold-start-latency
+
+- Level: `M`; type: `performance`
+- Owner: `pf-svc-income`
+- Affected: `pf-svc-income`, `pf-svc-gateway-proxy`, `pf-svc-common`
+- Next action: Measure per-revision start time and the probe contribution, then compare options (probe period, image start time, connection setup) with their cost impact before changing anything; `min-instances` above zero is a cost decision.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-038-income-cold-start-latency/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/76
+
+### IMP-039 — deferred-multi-user-validation
+
+- Level: `L`; type: `testing`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-svc-gateway-proxy`, `pf-svc-user`, `pf-svc-income`, `pf-postman`
+- Next action: Decide the lowest-cost way to obtain independent identities (an isolated environment versus controlled deployed checks), estimate its cost, and write the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-039-deferred-multi-user-validation/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/77
+
+### IMP-040 — allowlist-expansion-gate
+
+- Level: `M`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-svc-user`
+- Next action: Write the gate checklist (prerequisites, evidence required, who approves) and require its completion before any allowlist change.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-040-allowlist-expansion-gate/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/78
