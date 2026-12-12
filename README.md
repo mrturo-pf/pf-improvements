@@ -63,16 +63,18 @@ the lifecycle gates stay in [`workflow.md`](workflow.md).
 | Investigation | `pf-reader` | Locate and trace real routes, schemas, consumers, and workflows. Evidence before design. |
 | Brief | `pf-thinker` (draft), you (freeze) | Turn the investigation into objectives, constraints, and observable acceptance criteria. |
 | Recommendation | `pf-thinker` | Compare at most two or three options, recommend one, define the contract and rollout order. |
+| Decision gate (M and L) | `pf-product-owner`, then you | Product verdict on value, scope, priority, cost, and acceptance criteria. You record the approval. |
 | Plan | `pf-thinker` | Ordered steps per repository, each small enough for one `pf-coder` run. |
 | Implementation | `pf-tester` then `pf-coder` | Contract or acceptance test first, then one `pf-coder` per repository, schema first. |
 | Validation and release | `pf-reviewer` | Independent review of each diff against the plan and ecosystem rules. |
+| Acceptance (M and L) | `pf-product-owner`, then you | Confirms the delivered result meets the brief before `released` or `closed`. |
 
 ### By change size
 
 | Level | Agents |
 | --- | --- |
 | S | `pf-coder`, then `pf-reviewer` if the change is not trivial |
-| M | `pf-thinker` for the recommendation, `pf-coder`, `pf-reviewer` |
+| M | `pf-thinker` for the recommendation, `pf-product-owner` at both gates, `pf-coder`, `pf-reviewer` |
 | L | The full table above; `pf-reader` first when there is uncertainty |
 
 ### Boundaries

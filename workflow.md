@@ -479,10 +479,18 @@ decisions that can change the architecture, public contract, schema, retention
 policy, or destructive behavior. The user approves the recommendation or
 explicitly authorizes implementation despite those items.
 
+For Level M and L, the `pf-product-owner` agent must review the brief and the
+recommendation first and return `APPROVED` or `APPROVED WITH CONDITIONS` before the
+status can become `approved`. The agent's verdict is a required input, not the
+approval: it never records `Approved`, and the user remains the only approver. Resolve
+every condition, or record the user's explicit decision to override it, before
+implementation starts. Level S needs no product review.
+
 Record the gate in the artifact metadata, for example:
 
 ```text
 Status: approved
+Product-review: approved with conditions (pf-product-owner, 2026-10-03; conditions resolved)
 Approved: 2026-10-04 by Arturo (conversation | PR #N)
 Superseded-by: none
 ```
@@ -576,6 +584,11 @@ Only after explicit user authorization:
 4. investigate and fix failures rather than rerunning blindly;
 5. approve manual deployment gates only when explicitly requested;
 6. verify deployment smoke tests and record the final URL/run status.
+
+For Level M and L, before an improvement moves to `released` or `closed`, run
+`pf-product-owner` as the acceptance gate: it checks the delivered result against the
+brief's acceptance criteria, the plan's deviations, and the follow-up owners. Record its
+verdict in the plan's change log; the user decides whether to close.
 
 A workflow is not “done” because push succeeded. It is done when the relevant
 checks and deployment outcome are known, or when a clearly documented external
