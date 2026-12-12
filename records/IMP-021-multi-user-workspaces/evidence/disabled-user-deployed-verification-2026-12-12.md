@@ -46,6 +46,36 @@ rejected at the proxy before any backend was reached.
   but its completion event carries no counts, so the Identity Platform disable and refresh-token
   revocation were not individually confirmed.
 - The first-login scenario was not exercised; it remains deferred (IMP-039).
-- The account's `USR_USER` row and its registration-allowlist entry remain; deactivation does not
-  revoke the allowlist entry (by design, revoking it only blocks new registration). Removing the
-  entry is a separate operation that needs explicit authorization.
+- The account's `USR_USER` row remains (status `DISABLED`). Deactivation does not revoke the
+  registration-allowlist entry (by design, revoking it only blocks new registration); the entry was
+  revoked afterwards, see the next section.
+
+## Allowlist revocation (2026-12-12)
+
+The owner asked for the test identity's allowlist entry to be revoked, which the brief requires
+(registration stays closed and the allowlist holds only the legacy owner). The application has no
+revocation endpoint and its runtime role has read-only access to the table, so it was done as an
+authorized operator write to the production database (Neon) through the project connector.
+
+- Read-only checks first, returning counts only: two allowlist entries (both active), two users
+  (one `ACTIVE`, one `DISABLED`), and exactly one allowlist entry belonging to the `DISABLED` user.
+  The table constraint `ck_usr_allowlist_revocation` requires `is_active = false` together with a
+  non-null `revoked_at`.
+- One transaction updated only the entry whose normalized email belongs to a `DISABLED` user
+  (selected by that join, so no email value was sent or recorded), setting `is_active = false` and
+  `revoked_at = now()`. It affected exactly one row.
+- Read-back in the same transaction: allowlist total 2, active 1, revoked 1; users 1 active and 1
+  disabled, unchanged; the active user's entry is still active (the legacy owner).
+
+Effect: the production allowlist now has a single active entry, the legacy owner, as the brief
+requires. The revoked entry blocks only new registration of that email; the disabled `USR_USER` row
+stays for audit and is never deleted. Rollback would set `is_active = true` and `revoked_at = NULL`
+for that entry, but the account is also disabled in PF and its Identity Platform disable was queued,
+so re-enabling it would additionally need a reactivation flow that does not exist.
+
+## Migration 0030 read back from Neon
+
+In the same read-only session the production database reported `alembic_version` `0030`, the partial
+unique index `uq_usr_invitation_pending` present on `"USR_WORKSPACE_INVITATION"`, and the old table-wide
+`uq_usr_invitation_target` absent. This closes the "not read back from Neon" gap recorded in
+`lifecycle-tests-and-defects-2026-12-11.md`.

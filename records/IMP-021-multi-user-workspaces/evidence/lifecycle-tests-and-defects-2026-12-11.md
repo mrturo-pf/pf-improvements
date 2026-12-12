@@ -56,7 +56,9 @@ The implementing agent had run lint, mypy, and vulture but not the full `make ch
 
 ## Not verified
 
-- Migration 0030 was not read back from Neon: the evidence is the successful apply job ordered
-  before the deploy, not a query of `alembic_version` or the index.
+- Migration 0030 was not read back from Neon when this was written (the evidence was the successful
+  apply job ordered before the deploy). **Update (2026-12-12):** it was read back in production:
+  `alembic_version` is `0030`, the partial index exists, and the old constraint is absent (see
+  `disabled-user-deployed-verification-2026-12-12.md`).
 - The new behavior (re-invite, expiry marking, revoke on archive) was not exercised in
   production; it needs user tokens and is covered by the automated tests only.

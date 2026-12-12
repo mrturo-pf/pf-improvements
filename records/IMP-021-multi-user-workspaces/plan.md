@@ -627,7 +627,7 @@ Closed** (`Closed` means ended without a release; this work was released).
 | Criterion | Verdict |
 | --- | --- |
 | 1 boundary, contracts, Identity Platform | Met |
-| 2 transactional membership and administrator invariants | Met (migration 0030 was not read back from Neon) |
+| 2 transactional membership and administrator invariants | Met (migration 0030 read back from Neon on 2026-12-12) |
 | 3 ownership without nulls | Met |
 | 4 user-scoped income | Met with accepted risk, only since 2026-12-11 (PRs #65 and #66) |
 | 5 reference stays global | Met |
@@ -639,18 +639,19 @@ Closed** (`Closed` means ended without a release; this work was released).
 
 Conditions before Released: this plan and the `main` branch carry the latest evidence and the
 deferral decision; the `INCOME_BLOCKED` recovery text is reconciled (done in this change); the
-owner explicitly accepts the deviations of criteria 8 and 9 and the production allowlist entry of the
-test identity, which the brief does not provide for and which has no recorded approval; the stale
+owner explicitly accepts the deviations of criteria 8 and 9 (the production allowlist entry of the
+test identity, which the brief did not provide for, has been revoked and no longer applies); the stale
 tracking (status lines, index, manifest, roadmap) is corrected (done in this change); and a read-only
-check that migration 0030 and its index exist in Neon is recorded (recommended).
+check that migration 0030 and its index exist in Neon is recorded (done on 2026-12-12).
 
 **Owner acceptance has not been recorded.** When asked, the owner did not accept all three items and
 asked that some be resolved first, so IMP-021 stays In Progress. The owner chose to self-deactivate
 the production test identity through the deployed path, which also produces the missing disabled-user
 evidence. That was executed on 2026-12-12: deactivation returned `204` and the same token was then
 rejected with `403` on a user route and on a business route, with no request reaching income
-(`evidence/disabled-user-deployed-verification-2026-12-12.md`). The identity's allowlist entry and
-user row remain; revoking the entry needs a separate authorized operation.
+(`evidence/disabled-user-deployed-verification-2026-12-12.md`). At the owner's request its
+registration-allowlist entry was then revoked in production (one row; the production allowlist now has a
+single active entry, the legacy owner); its disabled user row remains for audit.
 
 Residual risks, ranked: (1) any identity allowed to invoke a backend can act as any user (tracked as
 IMP-036); (2) per-user uniqueness (IMP-034); (3) disabled-user rejection was verified once in production on 2026-12-12 with one account and is
@@ -659,8 +660,8 @@ first-login check is still deferred (IMP-039); (4) no isolated multi-user
 end-to-end run while production holds a second identity (IMP-039); (5) the claim of no cross-user
 writes between 2026-12-03 and 2026-12-11 rests on the absence of log evidence, not proof; (6) cold
 start of 21 to 28 seconds against the 60-second gateway deadline (IMP-038); (7) the legacy
-`pf-api-gateway` invoker on the proxy service (IMP-035); (8) migration 0030 was not read back from
-Neon. None blocks Released with one real user and closed registration; risks 1 to 4 block widening
+`pf-api-gateway` invoker on the proxy service (IMP-035); (8) migration 0030 was originally not read back from Neon (read back on 2026-12-12, so this
+risk is closed). None blocks Released with one real user and closed registration; risks 1 to 4 block widening
 the allowlist (IMP-040).
 
 Follow-up improvements: IMP-034, IMP-035, IMP-036, IMP-037, IMP-038, IMP-039, and IMP-040.

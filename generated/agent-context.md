@@ -294,7 +294,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `architecture`
 - Owner: `pf-base`
 - Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`, `pf-svc-gateway-proxy`, `pf-svc-common`
-- Next action: Owner decision on accepting the criterion 8 and 9 deviations and on revoking the test identity's allowlist entry, then take the product-owner verdict to Released.
+- Next action: Owner decision on accepting the criterion 8 and 9 deviations, then take the product-owner verdict to Released.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/44
 

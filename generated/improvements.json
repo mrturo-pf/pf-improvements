@@ -514,7 +514,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/44",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md",
-      "next_action": "Owner decision on accepting the criterion 8 and 9 deviations and on revoking the test identity's allowlist entry, then take the product-owner verdict to Released.",
+      "next_action": "Owner decision on accepting the criterion 8 and 9 deviations, then take the product-owner verdict to Released.",
       "metadata_status": "proposed; design authorization pending"
     },
     {
