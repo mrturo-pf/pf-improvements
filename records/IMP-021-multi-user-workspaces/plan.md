@@ -223,7 +223,11 @@ ownership, migration, or rollout gates.
       covered by unit tests only, not against the deployed chain; the proxy fails closed and
       caches status for at most 60 seconds. The opt-in tests
       (`tests/test_deployed_integration.py`) and the runbook remain available. Evidence and
-      runbook: `evidence/gateway-proxy-test-and-iam-2026-12-09.md`.
+      runbook: `evidence/gateway-proxy-test-and-iam-2026-12-09.md`. **Update (2026-12-12):** the
+      disabled-user case was then executed against the deployed gateway with the production test
+      identity (deactivation `204`, then `403` on a user route and a business route, no request
+      reaching income): `evidence/disabled-user-deployed-verification-2026-12-12.md`. The
+      first-login case remains deferred.
 - [x] Keep proxy liveness health public and use native Cloud Run startup/liveness probes
       for private backends; backend health must not require an end-user JWT and must not be
       publicly invokable. Deployed on 2026-12-11: native HTTP startup/liveness probes on
@@ -414,8 +418,9 @@ ownership, migration, or rollout gates.
       own emergency successor, and re-inviting an email failed because migration 0026 made the
       invitation target unique across all statuses (fixed by `pf-db` migration 0030, a partial
       unique index on `PENDING`). Disabled-user rejection: covered by proxy unit tests; the
-      authenticated deployed integration remains deferred by owner decision (see the proxy
-      test item). `INCOME_BLOCKED`/`LEGACY_NO_USER`: N/A, the legacy income path was retired.
+      authenticated deployed integration was executed on 2026-12-12 for the disabled-user case with
+      the production test identity (`evidence/disabled-user-deployed-verification-2026-12-12.md`); the
+      first-login case remains deferred (see the proxy test item). `INCOME_BLOCKED`/`LEGACY_NO_USER`: N/A, the legacy income path was retired.
 - [x] Verify rows written by legacy after the initial backfill are assigned by the cutover
       delta backfill, and verify no `INC_` row has null `USER_ID` before applying constraints.
 - [x] Mark the historical `LEGACY_ONLY` JWT-blocking/legacy-income transition checks as N/A after API-Key retirement and final `USER_ONLY`.
@@ -642,11 +647,15 @@ check that migration 0030 and its index exist in Neon is recorded (recommended).
 **Owner acceptance has not been recorded.** When asked, the owner did not accept all three items and
 asked that some be resolved first, so IMP-021 stays In Progress. The owner chose to self-deactivate
 the production test identity through the deployed path, which also produces the missing disabled-user
-evidence; that has not been executed yet.
+evidence. That was executed on 2026-12-12: deactivation returned `204` and the same token was then
+rejected with `403` on a user route and on a business route, with no request reaching income
+(`evidence/disabled-user-deployed-verification-2026-12-12.md`). The identity's allowlist entry and
+user row remain; revoking the entry needs a separate authorized operation.
 
 Residual risks, ranked: (1) any identity allowed to invoke a backend can act as any user (tracked as
-IMP-036); (2) per-user uniqueness (IMP-034); (3) disabled-user rejection is unit-tested only, with up
-to 60 seconds of residual access through the status cache (IMP-039); (4) no isolated multi-user
+IMP-036); (2) per-user uniqueness (IMP-034); (3) disabled-user rejection was verified once in production on 2026-12-12 with one account and is
+otherwise unit-tested, with up to 60 seconds of residual access through the status cache, and the
+first-login check is still deferred (IMP-039); (4) no isolated multi-user
 end-to-end run while production holds a second identity (IMP-039); (5) the claim of no cross-user
 writes between 2026-12-03 and 2026-12-11 rests on the absence of log evidence, not proof; (6) cold
 start of 21 to 28 seconds against the 60-second gateway deadline (IMP-038); (7) the legacy
