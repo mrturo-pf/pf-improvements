@@ -10,7 +10,9 @@ This repository owns the PF ecosystem's improvement investigations, design recor
 implementation plans, validation evidence, and generated agent context.
 
 - GitHub Project `PF Ecosystem Improvements` owns current status, categorical
-  priority, numeric queue rank, blockers, and operational views.
+  priority, numeric queue rank, owners, affected repositories, blockers, and
+  operational views. The manifest mirrors owner and affected repositories as stable
+  metadata.
 - GitHub Issues own intake, coordination, dependencies, next actions, resolutions,
   and links to technical evidence.
 - This repository owns durable investigations, briefs, recommendations, plans,
@@ -19,6 +21,8 @@ implementation plans, validation evidence, and generated agent context.
   runtime documentation.
 
 Do not add current task status, priority, or queue rank to repository metadata.
+`portfolio-roadmap.md` may state a proposed execution order with its reasons, but the
+Project is authoritative; update both together and let the Project win on a difference.
 
 ## Architecture
 
@@ -32,15 +36,23 @@ records/<ID>-<slug>/
 └── plan.md
 ```
 
-Only create applicable artifacts. A Level L change requires a plan. Historical
-missing metadata must be marked as unknown, not inferred.
+Only create applicable artifacts. A Level L change requires a plan; a Level M change may
+carry a short checklist in its recommendation instead (see [`workflow.md`](workflow.md)).
+Historical missing metadata must be marked as unknown, not inferred.
+
+The repository also holds `improvements.json` (the manifest validated in CI, with
+stable identification metadata only), `index.md`, `generated/`, `portfolio-roadmap.md`,
+`scripts/`, and `automation/`. The README describes each one and how to register a new
+improvement or change its level.
 
 ## Invariants
 
 - Never commit credentials, tokens, connection strings, personal data, health data,
   salaries, payslips, raw production payloads, or unsanitized logs.
 - Security, privacy, data-loss, production-safety, and credential findings require
-  immediate escalation; an Issue never replaces incident response.
+  immediate escalation: report them to the owner at once in the session or channel in
+  use, and treat containment as urgent. An Issue never replaces incident response, and
+  the Issue must not carry the sensitive detail.
 - Preserve stable IDs and artifact history. Do not delete or rewrite historical
   evidence without explicit authorization.
 
@@ -54,6 +66,8 @@ python3 scripts/validate-improvements.py
 ```
 
 Keep generated files under `generated/` deterministic and never edit them manually.
+Regenerate them locally and commit the result: CI regenerates them and fails on any
+difference.
 
 ## Workflow
 
