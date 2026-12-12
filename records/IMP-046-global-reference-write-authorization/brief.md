@@ -18,7 +18,7 @@ Make global reference-data writes (the refresh, sync, and export operations) req
 
 - No change to read access to reference data.
 - No per-user or per-workspace ownership of reference data.
-- The principal model and scopes are defined by `IMP-029`; this item enforces them on the write routes.
+- The principal model and scopes are defined by `IMP-029`; this item enforces them on the write routes. The contract section lives in the `IMP-029` brief (A1) and plan. `IMP-029` leaves user access to `/sync` unchanged, so this item removes user write access, and takes over reference enforcement if `IMP-029` chose option (b).
 
 ## Affected repositories
 

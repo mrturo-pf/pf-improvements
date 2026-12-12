@@ -52,7 +52,7 @@ Rejected. It violates non-repudiation and user ownership semantics, couples oper
 
 ### B. Add a permanent API key to the runner
 
-Rejected as the primary strategy. It provides no workload identity and expands secret distribution. A temporary compatibility key may remain only behind an explicit, time-bounded migration control if required by the gateway contract.
+Rejected as the primary strategy. It provides no workload identity and expands secret distribution. A temporary compatibility key may remain only behind an explicit, time-bounded migration control if required by the gateway contract. *(Superseded 2026-12-12: `X-API-Key` is retired and the recommendation allows no compatibility key.)*
 
 ### C. Bypass the gateway and invoke the reference service directly
 
