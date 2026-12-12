@@ -479,18 +479,23 @@ decisions that can change the architecture, public contract, schema, retention
 policy, or destructive behavior. The user approves the recommendation or
 explicitly authorizes implementation despite those items.
 
-For Level M and L, the `pf-product-owner` agent must review the brief and the
-recommendation first and return `APPROVED` or `APPROVED WITH CONDITIONS` before the
-status can become `approved`. The agent's verdict is a required input, not the
-approval: it never records `Approved`, and the user remains the only approver. Resolve
-every condition, or record the user's explicit decision to override it, before
-implementation starts. Level S needs no product review.
+For Level M and L, two agents must review the brief and the recommendation before the
+status can become `approved`: `pf-product-owner` first (is the work worth doing, at this
+scope and cost?) and `pf-tech-lead` second (is the design technically sound and safe to
+ship?). Each must return `APPROVED` or `APPROVED WITH CONDITIONS`. Their verdicts are
+required inputs, not the approval: they never record `Approved`, and the user remains
+the only approver. Resolve every blocking condition, or record the user's explicit
+decision to override it, before implementation starts; a follow-up condition needs an
+owner but does not gate the next step. When the two agents disagree, the user decides:
+the product owner owns value, scope, and priority; the tech lead owns technical
+soundness and safety. Level S needs neither review.
 
 Record the gate in the artifact metadata, for example:
 
 ```text
 Status: approved
 Product-review: approved with conditions (pf-product-owner, 2026-10-03; conditions resolved)
+Tech-review: approved with conditions (pf-tech-lead, 2026-10-03; conditions resolved)
 Approved: 2026-10-04 by Arturo (conversation | PR #N)
 Superseded-by: none
 ```
@@ -585,10 +590,14 @@ Only after explicit user authorization:
 5. approve manual deployment gates only when explicitly requested;
 6. verify deployment smoke tests and record the final URL/run status.
 
-For Level M and L, before an improvement moves to `released` or `closed`, run
-`pf-product-owner` as the acceptance gate: it checks the delivered result against the
-brief's acceptance criteria, the plan's deviations, and the follow-up owners. Record its
-verdict in the plan's change log; the user decides whether to close.
+For Level M and L, before an improvement moves to `released` or `closed`, run two
+acceptance gates in this order. First `pf-tech-lead`: it checks that each acceptance
+criterion is technically met and proven by the validation and release evidence (including
+the `pf-reviewer` summaries), that rollout and rollback were verified, and that technical
+debt and follow-ups have owners. Then `pf-product-owner`, which relies on that evidence: it
+checks the delivered result against the brief's acceptance criteria, the plan's deviations,
+and the follow-up owners. Record both verdicts in the plan's change log; the user decides
+whether to release or close.
 
 A workflow is not “done” because push succeeded. It is done when the relevant
 checks and deployment outcome are known, or when a clearly documented external
