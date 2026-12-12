@@ -68,6 +68,8 @@ This index intentionally does not duplicate those fields.
 | `IMP-042` | `proxy-context-cache-binding` | [Issue](https://github.com/mrturo-pf/pf-base/issues/81) | [artifact](records/IMP-042-proxy-context-cache-binding/brief.md) |
 | `IMP-043` | `gateway-config-drift-check` | [Issue](https://github.com/mrturo-pf/pf-base/issues/82) | [artifact](records/IMP-043-gateway-config-drift-check/brief.md) |
 | `IMP-044` | `migration-downgrade-safety` | [Issue](https://github.com/mrturo-pf/pf-base/issues/83) | [artifact](records/IMP-044-migration-downgrade-safety/brief.md) |
+| `IMP-045` | `pf-sheets-workload-authentication` | [Issue](https://github.com/mrturo-pf/pf-base/issues/85) | [artifact](records/IMP-045-pf-sheets-workload-authentication/brief.md) |
+| `IMP-046` | `global-reference-write-authorization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/86) | [artifact](records/IMP-046-global-reference-write-authorization/brief.md) |
 
 ## Source-of-truth rules
 

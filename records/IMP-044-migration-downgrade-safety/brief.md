@@ -4,7 +4,7 @@ Date: 2026-12-12
 
 Status: proposed; authorization pending
 
-Level: M
+Level: L
 
 Type: data/schema
 
