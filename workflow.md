@@ -106,8 +106,9 @@ Git remains authoritative for technical records:
   remain in the owning repository;
 - `improvements.json` is the validated transition manifest and must
   not contradict the Project; generated outputs are not manually edited;
-- GitHub Actions validates the manifest and generates `generated/agent-context.md`,
-  `generated/improvements.json`, and the static dashboard;
+- contributors generate `generated/agent-context.md`, `generated/improvements.json`,
+  and the static dashboard with `scripts/validate-improvements.py --write-generated`
+  and commit them; GitHub Actions regenerates them and fails if they differ;
 - agents use the generated context and read-only GitHub/repository access to answer
   tracking questions; they do not receive implicit mutation authority;
 - incomplete historical metadata is marked as unclassified rather than inferred;
@@ -488,7 +489,8 @@ the only approver. Resolve every blocking condition, or record the user's explic
 decision to override it, before implementation starts; a follow-up condition needs an
 owner but does not gate the next step. When the two agents disagree, the user decides:
 the product owner owns value, scope, and priority; the tech lead owns technical
-soundness and safety. Level S needs neither review.
+soundness and safety. Level S needs neither gate review; it receives the light product
+and technical checks defined in the root `AGENTS.md`.
 
 Record the gate in the artifact metadata, for example:
 

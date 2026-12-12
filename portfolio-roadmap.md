@@ -5,7 +5,9 @@ Execution order revised 2026-12-12 (previous order approved 2026-12-11)
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
-live blockers. This roadmap does not replace Issues or Project fields.
+live blockers. This roadmap does not replace Issues or Project fields: its execution order is a
+proposal with reasons, and when it differs from the Project `Queue rank`, the Project wins and
+both are updated together.
 
 ## Required order
 

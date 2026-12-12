@@ -29,6 +29,17 @@ records/<ID>-<slug>/
 └── plan.md
 ```
 
+Besides `records/`, the repository holds:
+
+- `improvements.json`: the validated manifest with each improvement's stable
+  identification metadata (ID, slug, level, type, owner, affected repositories, links).
+  It never holds status, priority, or rank.
+- `index.md`: the navigation catalog of artifacts.
+- `generated/`: derived agent context and dashboard.
+- `portfolio-roadmap.md`: dependency rationale and proposed execution order.
+- `scripts/` and `automation/`: validation and operational tooling.
+- `MIGRATION.md`: the record of the tracking migration (historical).
+
 Some historical improvements legitimately contain only the artifacts that existed
 in their source repository. Missing historical metadata is marked explicitly rather
 than inferred.
@@ -40,15 +51,18 @@ python3 scripts/validate-improvements.py --write-generated
 python3 scripts/validate-improvements.py
 ```
 
-Generated outputs live under `generated/` and are produced by GitHub Actions. Do
-not edit them manually.
+Generated outputs live under `generated/`. The contributor regenerates them with the
+command above and commits the result; the `Improvement metadata validation` check
+regenerates them in CI and fails if the committed files differ. Do not edit them
+manually.
 
 ## Dependency roadmap
 
 Technical sequencing and rationale for related improvements are documented in
-[`portfolio-roadmap.md`](portfolio-roadmap.md). The GitHub Project remains the
-source of truth for live status, priority, queue rank, owners, and blockers; the
-roadmap does not replace Issues or Project fields.
+[`portfolio-roadmap.md`](portfolio-roadmap.md). Its execution order is a proposal with
+its reasons. The GitHub Project is the source of truth for live status, priority,
+queue rank, owners, and blockers; when the roadmap and the Project differ, the Project
+wins, and the roadmap is updated in the same change that updates the Project rank.
 
 ## Using agents in the workflow
 
@@ -69,13 +83,14 @@ the lifecycle gates stay in [`workflow.md`](workflow.md).
 | Validation and release | `pf-reviewer` | Independent review of each diff against the plan and ecosystem rules. |
 | Acceptance (M and L) | `pf-tech-lead`, then `pf-product-owner`, then you | Technical acceptance (evidence, quality gates, rollout, rollback), then confirmation that the delivered result meets the brief, before `released` or `closed`. |
 
-### By change size
+### Flow by change size
 
-| Level | Agents |
-| --- | --- |
-| S | `pf-coder`, then `pf-reviewer` if the change is not trivial |
-| M | `pf-thinker` for the recommendation, `pf-product-owner` and `pf-tech-lead` at both gates, `pf-coder`, `pf-reviewer` |
-| L | The full table above; `pf-reader` first when there is uncertainty |
+The sequence of agents for each level (S, M, L), the light product and technical checks
+for lower levels, and the loops through `pf-thinker` and `pf-reader` are defined once in
+the root [Standard flow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#standard-flow-by-change-type)
+and are not repeated here. Level M and L improvements follow the table above, with
+`pf-tester` before `pf-coder`. Optional brief and plan reviews by `pf-product-owner` and
+`pf-tech-lead` are described in their agent definitions.
 
 ### Boundaries
 
@@ -86,7 +101,7 @@ the lifecycle gates stay in [`workflow.md`](workflow.md).
 - Agents never commit, push, or create issues without an explicit command, and they
   do not assume results from GCP or Neon: use the scripts described in `workflow.md`.
 - This repository is public: briefs for agents and anything they write here must be
-  sanitized (no credentials, personal data, payslips, or raw production payloads).
+  sanitized; see the invariants in [`AGENTS.md`](AGENTS.md#invariants).
 
 ## Intake
 
@@ -94,6 +109,28 @@ Create a GitHub Issue using the `Ecosystem improvement` template, add it to the
 `PF Ecosystem Improvements` Project, and create the applicable artifacts here after
 authorization. Do not create a second Markdown intake register.
 
-All content in this public repository must be sanitized. Never commit credentials,
-tokens, connection strings, raw production payloads, personal data, health data,
-salaries, payslips, or unsanitized operational evidence.
+### Registering a new improvement
+
+1. Take the next free ID (`IMP-<n+1>` after the highest in `index.md`) and a stable slug.
+2. Create the Issue from the template and add it to the Project; fill the Project fields
+   `Improvement ID`, `Slug`, `Owner`, `Affected repositories`, `Canonical plan`,
+   `Last verified`, `Status`, `Priority`, `Size`, `Work type`, `Blocking scope`, and
+   `Queue rank`.
+3. Create the applicable artifacts under `records/<ID>-<slug>/` (a brief and a plan, at
+   least, for Level L).
+4. Add the entry to `improvements.json` and `index.md`, run both validation commands,
+   and commit the regenerated `generated/` files.
+
+### Changing the level
+
+When a change turns out to be a higher level (for example a Level S change that crosses
+a contract or a destructive operation), update the `Level` line of its artifacts (a
+frozen brief gets a dated amendment), the manifest, the Issue's `Level` line, and the
+Project `Size`, then regenerate. Record the reason in the plan's change log.
+
+### Who holds which field
+
+Stable identification (ID, slug, level, type, owner, affected repositories) lives in the
+manifest and is mirrored into the Issue and the Project fields; a change to one is made
+in all three in the same change. Live state (status, priority, queue rank, blockers)
+lives only in the Project and the Issue, never in the repository.
