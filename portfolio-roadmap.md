@@ -1,7 +1,7 @@
 # PF improvement dependency roadmap
 
 Date: 2026-12-04  
-Execution order revised and approved: 2026-12-11
+Execution order revised 2026-12-12 (previous order approved 2026-12-11)
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
@@ -34,36 +34,56 @@ Existing capabilities remain dependencies:
 
 ## Proposed execution order
 
-The order below applies two rules: finish the simplest work first, and group tasks that
-touch the same service or repositories. The dependency chain above is never reordered.
-`IMP-021` stays first because it is in progress. `IMP-030` is released and is not ranked.
+Revised 2026-12-12 after a portfolio review by `pf-product-owner` and `pf-tech-lead`. The
+rules are: urgent first (production failing, privacy, data loss), then the simplest work,
+grouping tasks that touch the same repository. The dependency chain above is never
+reordered. `IMP-021` is released and `IMP-030` is released; neither is ranked. [OP] marks a
+step that needs a manual operator action or live GCP evidence that the review could not
+verify from the repositories.
 
-| Order | ID | Task | Open plan items | Why here |
+| Order | ID | Repositories | Effort | Why here |
 | --- | --- | --- | --- | --- |
-| 1 | `IMP-021` | multi-user workspaces | 0 | Released on 2026-12-12. Every plan check is complete or explicitly deferred and the owner accepted it. Widening the allowlist waits for IMP-040. |
-| 2 | `IMP-031` | user correlation and membership authorization | 23 | Level M, one repository (`pf-svc-user`). Same service as `IMP-021`, so do it while that context is fresh. Closes a gap against the shared `X-Request-ID` rule. |
-| 3 | `IMP-032` | real employment data removal | 13 | Small and no cloud cost. Privacy cleanup in `pf-db`, `pf-svc-income`, and `pf-postman`. Needs one manual template load. |
-| 4 | `IMP-033` | GCP project id externalization | 15 | Mechanical, no cloud cost. Batch it with `IMP-032`, which touches the same repositories. Prepares `IMP-022` and `IMP-024` for new environments. |
-| 5 | `IMP-029` | scheduler workload authentication | 25 | Needs `IMP-021`. Cross-repository security fix, larger than 2 to 4, and it needs GCP IAM changes. It also fixes a failing scheduled sync. |
-| 6 | `IMP-022` | pf-cloud-infra | 81 | Largest item. Foundation for the whole platform chain. |
-| 7 | `IMP-023` | github-repository-governance | 51 | Needs the repository catalog before workflows are shared. |
-| 8 | `IMP-025` | cicd-supply-chain-security | 7 | Secures build artifacts before they are trusted for promotion. |
-| 9 | `IMP-024` | release-environment-promotion | 7 | Needs trusted artifacts from `IMP-025`. |
-| 10 | `IMP-026` | service-catalog-ownership | 7 | Needs the `IMP-024` release metadata. A catalog is simpler than a policy engine and feeds it. |
-| 11 | `IMP-027` | policy-as-code | 7 | Turns the proven rules, and the catalog ownership data, into blocking checks. |
-| 12 | `IMP-028` | disaster-recovery-restore-drills | 7 | Last: it exercises the whole infrastructure and release model. |
+| 0 | Verification [OP] | none (read-only) | 1 h | Confirm the last successful reference sync, whether the 2026-12 tax brackets and recent economic indices exist, the `pf-sheets` Apps Script logs, and the value of `PF_SVC_REFERENCE_BASE_URL`. |
+| 1 | Interim manual sync [OP] | none | 1 h per run | The owner calls `POST /reference/sync` through the gateway with a bounded `lookback_days`, then the async export. Repeat monthly until `IMP-029` ships. Needs owner approval. |
+| 2 | `IMP-042` | proxy | 2-4 h | Binds the proxy context cache to identity. Before `IMP-029`: both touch `_user_context`. Level L by rule (authentication control). |
+| 3 | `IMP-044` | pf-db | 0.5-1 d | Guards on the 0026 and 0027 downgrades; reconcile `AGENTS.md` with the workflow. Latent data loss, cheap. Level L by rule (destructive operation). |
+| 4 | `IMP-035` [OP] | IAM only | 1 h | Remove the legacy invoker from the proxy. |
+| 5 | `IMP-031` part 1 | pf-svc-user | 1 d | Correlation middleware only; test the introspection path explicitly. Leave and 403 move to order 16. |
+| 6 | `IMP-040` checklist | improvements | 2 h | Add the global reference-write gap, `IMP-042`, and `IMP-031` part 2 to the allowlist prerequisites. |
+| 7 | `IMP-032` [OP] | pf-db, pf-svc-income, pf-postman | 1 d | Privacy. Export the real template to the ignored `secrets/` directory first. Queue behind `IMP-044` in pf-db. |
+| 8 | `IMP-029` design | proxy, reference, runner, pf-sheets, common, postman | 1-2 d | One contract of principals and scopes for scheduler auth, `pf-sheets` auth, and the global reference-write gap. The current plan assumes a non-production environment that does not exist. |
+| 9 | `IMP-029` implementation [OP] | proxy, then reference, then runner | 3-5 d | Proxy deny-by-default, then enforcement in reference, then the runner; enable in production with a rollback. Needs IAM changes. |
+| 10 | `pf-sheets` authentication (new) | pf-sheets, pf-postman | 1-2 d | The macro sends only the retired `X-API-Key`. Shape depends on the order 8 decision (user path is valid only while the macro is manual). Update `docs/api.md`. |
+| 11 | `IMP-036` first cut [OP] | pf-svc-user, proxy, IAM | 2-3 d | Application-level protection of `/me/deactivate` plus per-resource deployer roles. Narrowing invokers alone does not work: deployers hold project-level `run.admin` and need invoke for smoke tests. |
+| 12 | `IMP-043` [OP] | pf-svc-common | 1-2 d | Apply and rollback procedure before any gateway configuration change. |
+| 13 | `IMP-038` measurement [OP] | none | 0.5 d | Measure cold start only; change nothing, and never raise `min-instances` without a cost decision. |
+| 14 | `IMP-037` and retired `X-API-Key` leftovers | pf-postman, pf-svc-common | 0.5-1 d | Hygiene. The route-map part waits for the `IMP-043` procedure. |
+| 15 | Tracking closures | improvements | 0.5 d | `IMP-015`, `IMP-017`, `IMP-019`, `IMP-008` (CI evidence missing); `IMP-020` after 2026-12-30. |
+| 16 | Pre-allowlist package | pf-svc-user, pf-db, pf-svc-income, proxy, reference | weeks | Only when the owner decides to invite someone: global reference-write gap (if not closed in order 9), `IMP-041`, `IMP-031` part 2, `IMP-034` (expand and contract), full `IMP-036`, `IMP-039`, then run the `IMP-040` gate. |
+| 17 | Platform chain `IMP-022` to `IMP-028` | several | large | Deferred and re-scoped; costs and cheaper alternatives must be shown before any gate. Two cheap slices may move earlier: pin Actions by SHA with minimal permissions (`IMP-025`) and a database-only restore drill on a disposable Neon branch (`IMP-028`). |
 
 Notes:
 
-- Open plan item counts come from each `plan.md` on 2026-12-11. The plans for `IMP-024`,
-  `IMP-025`, `IMP-026`, `IMP-027`, and `IMP-028` are short templates, so their real effort
-  is larger than the count suggests.
-- Orders 2 to 4 are independent of each other and of the platform chain. They can run in
-  parallel with `IMP-021` if capacity allows.
-- The `IMP-025` plan lists `IMP-024` as a dependency, while the `IMP-024` plan requires
-  `IMP-025` first. This roadmap follows the `IMP-024` plan. Fix the `IMP-025` plan when
-  that task starts.
-- The GitHub Project `Queue rank` matches this table as of 2026-12-11.
+- Same repository, never in parallel. Proxy: `IMP-042`, `IMP-029`, `IMP-036`. pf-svc-user:
+  `IMP-031` part 1, `IMP-036`, `IMP-041`, `IMP-031` part 2. pf-db: `IMP-044`, `IMP-032`,
+  `IMP-034`. pf-postman: `IMP-032`, then `IMP-037`.
+- Orders 2 to 5 touch different repositories and can run in parallel.
+- `IMP-033` is deferred until a second environment is approved. It is a hidden prerequisite
+  of any non-production environment (`IMP-029` staging, `IMP-039`, `IMP-022`).
+- `IMP-026` may be merged into the `IMP-022` inventory or dropped; it is not a production
+  prerequisite.
+- The plan templates of `IMP-024`, `IMP-025`, `IMP-026`, `IMP-027`, and `IMP-028` have
+  circular dependencies (`IMP-025` and `IMP-024` each require the other) and generic,
+  non-observable acceptance criteria. Fix them when each task starts; they cannot pass a
+  recommendation gate as written.
+- The global reference-write gap: any `ACTIVE` user can call `POST /reference/*/refresh`
+  with manual values. It does not matter with one user and blocks widening the allowlist.
+- Open owner decisions: approve the interim sync and who runs it; the principal type for
+  `pf-sheets`; whether the new items become separate improvements or merge into `IMP-029`;
+  whether `IMP-042` and `IMP-044` are Level L; editing already applied downgrades; where
+  the private template lives; the cheap `IMP-025` and `IMP-028` slices; when the first
+  extra user is invited.
+- The GitHub Project `Queue rank` must be updated by the owner to match this table.
 
 ## Rationale
 
