@@ -657,7 +657,8 @@ Residual risks, ranked: (1) any identity allowed to invoke a backend can act as 
 IMP-036); (2) per-user uniqueness (IMP-034); (3) disabled-user rejection was verified once in production on 2026-12-12 with one account and is
 otherwise unit-tested, with up to 60 seconds of residual access through the status cache, and the
 first-login check is still deferred (IMP-039); (4) no isolated multi-user
-end-to-end run while production holds a second identity (IMP-039); (5) the claim of no cross-user
+end-to-end run (production's second identity was disabled and its allowlist entry revoked on
+2026-12-12, so the production allowlist now holds only the legacy owner) (IMP-039); (5) the claim of no cross-user
 writes between 2026-12-03 and 2026-12-11 rests on the absence of log evidence, not proof; (6) cold
 start of 21 to 28 seconds against the 60-second gateway deadline (IMP-038); (7) the legacy
 `pf-api-gateway` invoker on the proxy service (IMP-035); (8) migration 0030 was originally not read back from Neon (read back on 2026-12-12, so this
