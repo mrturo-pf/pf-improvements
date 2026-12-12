@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: recommendation approved by the owner on 2026-12-12; S2 and S3 done on branch `fix/imp-042-context-cache-binding` in `pf-svc-gateway-proxy` (not committed); S4 gates, B3, B4 and B5 pending
+Status: accepted; merged and deployed on 2026-12-12 (proxy PR #44, revision `00041-llv`); both acceptance gates approved with conditions, which are resolved below; close and release recorded by the owner's approval of the follow-up placement
 
 Level: L
 
@@ -14,8 +14,8 @@ Repository: `pf-svc-gateway-proxy` only. No migration and no route, header, or s
 - [x] S1. Prerequisite (tech conditions B3 and B4; evidence recorded 2026-12-12 in the change log, read-only commands run by the main session at the owner's request): confirm the deployed `pf-svc-user` returns `identity_uid` (commit that added it, and the live revision). Blocks the merge, not the tests.
 - [x] S2. `pf-tester`: failing tests in `tests/test_proxy.py`.
 - [x] S3. `pf-coder`: the fix in `src/pf_svc_gateway_proxy/main.py` and the `AGENTS.md` contract line.
-- [ ] S4. Validation, `pf-reviewer`, technical and product acceptance gates.
-- [ ] S5. Merge (deploys), sanitized post-deploy evidence, coordination Issue update.
+- [x] S4. Validation, `pf-reviewer`, technical and product acceptance gates (both approved with conditions).
+- [x] S5. Merge, deploy and B5 smoke recorded; the coordination Issue update and the IMP-029 notice follow the close.
 
 ## S2. Tests first (`pf-tester`; file: `tests/test_proxy.py` only)
 
@@ -66,7 +66,7 @@ CI required checks: `Validation / Test & lint`, `Validation / Build & security s
 
 ## Docs and Postman checklist
 
-- [ ] `pf-svc-gateway-proxy/AGENTS.md` (S3).
+- [x] `pf-svc-gateway-proxy/AGENTS.md` (S3, merged with PR #44).
 - N/A: proxy README, `docs/operations.md`, Postman, gateway route map.
 
 ## Definition of done
@@ -86,4 +86,10 @@ CI required checks: `Validation / Test & lint`, `Validation / Build & security s
   - **B4, proxy:** traffic is 100% on the latest revision (`latestRevision: true`, not pinned); the latest ready revision is `pf-svc-gateway-proxy-00040-lcm` (deployed 2026-12-12 03:41 UTC), which meets the `00040` or later rule and is the rollback target. The previous revision is `00039-65l`; revisions `00028` to `00039` are safe only with `USER_CONTEXT_REQUIRED=true`, so `00040` is the target.
   - **B3, `pf-svc-user`:** 100% of traffic is on revision `pf-svc-user-00016-8vm` (deployed 2026-12-12 01:04 UTC). Its image digest is tagged in Artifact Registry with commit `9fa5ee03fc21b935de9a06112c06dde90a25006d`, the head of `pf-svc-user` `main` (PR #31). That commit's `api_types.py` declares `identity_uid: str` in the introspection response (line 30), and the commit that added the field (`9904fdd`, 2026-12-02) is an ancestor of it (`git merge-base --is-ancestor`). Conclusion: the serving `pf-svc-user` revision returns `identity_uid`, so the proxy fix will not cause `502` for valid users on this ground. The exact field value is equal to the requested subject by construction (reader evidence), and B5 (the post-deploy authenticated smoke) is still the decisive live check.
   - **Note, not blocking:** the `pf-svc-user` traffic entry names revision `00016-8vm` without `latestRevision: true` (the proxy's has it), so it is pinned to that revision. It is also the latest ready one, so it is current, but a later `pf-svc-user` deploy might not take traffic until it is restored with `update-traffic --to-latest`; the same pinned-traffic trap as in the `IMP-029` contract section 9. Worth a follow-up check before any `pf-svc-user` deploy.
+- 2026-12-12 merge, deploy and B5: PR #44 in `pf-svc-gateway-proxy` was merged (merge commit `899bed6`); the `CI / Validation` and `CI / Deploy to Cloud Run` runs succeeded. Revision `pf-svc-gateway-proxy-00041-llv` (deployed 2026-12-12 16:56 UTC) serves 100% of traffic (`latestRevision: true`, not pinned); the rollback target stays `00040-lcm`. B5 smoke through the gateway, status codes only: `GET /health` `200`; `GET /income/payroll` without a token `401`; `GET /reference/monetary-units` without a token `401`; `GET /income/payroll` with the owner's user token (Postman) `200`, which proves the deployed `pf-svc-user` returned an `identity_uid` equal to the token subject and the fix does not reject a valid user. The authenticated call took about 15 s (cold start, within the 60 s gateway deadline); no response payload or token is recorded here.
+- 2026-12-12 technical acceptance: pf-tech-lead APPROVED WITH CONDITIONS. B1-B5 met (B3 met in substance: pf-svc-user traffic pinned to the verified current revision 00016-8vm, proven live by B5); AC1-AC5 met by tests/test_proxy.py:311-675 (AC3 "missing" by construction, main.py:224); no test weakened; rollback target 00040-lcm sufficient. Blocking before close: owners for the section 11 out-of-scope items (F1), plan checklist/brief status/IMP-029 C3 notice updated (checklist and brief done; the C3 notice follows the product acceptance gate). Follow-ups: restore pf-svc-user traffic to latest and record its identity_uid rollback floor (>= 9904fdd); confirm the 899bed6 tree equals cabc360 (checked below); optional absent/false user_id test cases.
+- 2026-12-12 merge tree check (technical follow-up F-c): `git diff cabc360 899bed6` in `pf-svc-gateway-proxy` is empty, so the merged tree equals the reviewed commit.
+- 2026-12-12 product acceptance: pf-product-owner APPROVED WITH CONDITIONS. AC1-AC5 met (tests 1-7; B5 authenticated gateway smoke 200 on 00041-llv at 100%); D2 recent-auth on /me/deactivate and D1/D3 closed; no user-visible regression; zero cost. Blocking before close: section 11 follow-ups registered with owners (proposed: proxy eviction and 500 items -> IMP-036 full scope, not its first cut; pf-svc-user docs/api.md `identity_uid` -> IMP-031 part 1; pending the owner's confirmation), merge tree check recorded (done), S4/S5 ticked (done), IMP-029 C3 closed with the new proxy rollback floor 00041-llv (done in the IMP-029 plan). Follow-up: restore pf-svc-user traffic to latest and record its identity_uid rollback floor (>= 9904fdd) before its next deploy (IMP-031 part 1).
+- 2026-12-12 follow-up placement (owner agreed with the product owner's proposal): the proxy eviction and the two `500` items are registered as deferred notes in the `IMP-036` plan (full scope, not the first cut); the `pf-svc-user` `docs/api.md` `identity_uid` entry and the precondition about the pinned `pf-svc-user` traffic and the rollback floor (`9904fdd` or later) are registered in the `IMP-031` plan, slice 1. The owner restores the `pf-svc-user` traffic with `update-traffic --to-latest` (a production write, run by the owner); until then the `IMP-031` precondition covers it. Optional absent or `false` `user_id` test cases stay optional. With this, the blocking conditions of both acceptance gates are resolved.
+- 2026-12-12 `pf-svc-user` traffic restored: on the owner's explicit order the main session ran `gcloud run services update-traffic pf-svc-user --to-latest`; `spec.traffic` now shows `latestRevision: true` at 100% (current revision `00016-8vm`), so the traffic is no longer pinned. Post-change gateway checks, status codes only: `/health` `200`, `/income/payroll` without a token `401`. The `IMP-031` rollback-floor precondition (`9904fdd` or later) remains.
 
