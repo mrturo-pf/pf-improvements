@@ -19,7 +19,7 @@ Let the `pf-sheets` macro call the reference export through the gateway as a fir
 - No return of `X-API-Key` or `PF_SVC_API_KEY`.
 - No impersonation of a user and no assignment of reference data to a user or workspace.
 - No new product-facing command.
-- The principal model and scopes are defined by `IMP-029`; this item consumes them.
+- The principal model and scopes are defined by `IMP-029`; this item consumes them. The contract section lives in the `IMP-029` brief (A1) and plan; this item enables and enforces `reference.export` and does not define a principal or scope of its own.
 
 ## Affected repositories
 
