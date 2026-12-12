@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: owner acceptance and final coordination closeout (Issue and Project); the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: merge of the closeout pull requests and the coordination closeout (Issue and Project), after owner acceptance on 2026-12-12; the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
 Level: L
 
 Approval history: not recorded in the original artifacts (unknown). The product-owner acceptance review of 2026-12-11 is recorded in section 11.
@@ -638,14 +638,23 @@ Closed** (`Closed` means ended without a release; this work was released).
 | 10 Postman contract | Met with gaps (collection ordering, retired `pf-svc-api-key`) |
 
 Conditions before Released: this plan and the `main` branch carry the latest evidence and the
-deferral decision; the `INCOME_BLOCKED` recovery text is reconciled (done in this change); the
-owner explicitly accepts the deviations of criteria 8 and 9 (the production allowlist entry of the
-test identity, which the brief did not provide for, has been revoked and no longer applies); the stale
-tracking (status lines, index, manifest, roadmap) is corrected (done in this change); and a read-only
-check that migration 0030 and its index exist in Neon is recorded (done on 2026-12-12).
+deferral decision (pending the merge of the closeout pull requests); the `INCOME_BLOCKED` recovery
+text is reconciled (done in this change); the owner explicitly accepts the deviations of criteria 8
+and 9 (done on 2026-12-12, below; the production allowlist entry of the test identity, which the brief
+did not provide for, was revoked and no longer applies); the stale tracking (status lines, index,
+manifest, roadmap) is corrected (done in this change); and a read-only check that migration 0030 and
+its index exist in Neon is recorded (done on 2026-12-12).
 
-**Owner acceptance has not been recorded.** When asked, the owner did not accept all three items and
-asked that some be resolved first, so IMP-021 stays In Progress. The owner chose to self-deactivate
+**Owner acceptance (2026-12-12).** The owner was first asked to accept three items together (the
+criterion 8 deviation, the criterion 9 deviation, and the production allowlist entry of the test
+identity) and answered that some had to be resolved first, so nothing was recorded then. The owner
+chose to resolve the allowlist entry by self-deactivating the test identity and revoking its entry (both
+done, below). Once that was done, the owner explicitly accepted the two remaining deviations:
+**criterion 8** (the staged transition policy and `AUTH_MODE` were never built; recovery is a rollback
+to the previous Cloud Run revision or a forward fix, as described in the implementation amendment of
+`recommendation.md`) and **criterion 9** (the tests were defined and run after the fact, with the
+related defects found and fixed). The owner did not accept anything beyond those two items; the
+residual risks below remain accepted only as stated and are tracked as follow-ups. The owner chose to self-deactivate
 the production test identity through the deployed path, which also produces the missing disabled-user
 evidence. That was executed on 2026-12-12: deactivation returned `204` and the same token was then
 rejected with `403` on a user route and on a business route, with no request reaching income

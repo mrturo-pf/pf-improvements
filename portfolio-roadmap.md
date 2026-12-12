@@ -40,7 +40,7 @@ touch the same service or repositories. The dependency chain above is never reor
 
 | Order | ID | Task | Open plan items | Why here |
 | --- | --- | --- | --- | --- |
-| 1 | `IMP-021` | multi-user workspaces | 0 | In progress. Every plan check is complete or explicitly deferred; remaining: owner acceptance and the coordination closeout. Widening the allowlist waits for IMP-040. |
+| 1 | `IMP-021` | multi-user workspaces | 0 | In progress. Every plan check is complete or explicitly deferred and the owner accepted it on 2026-12-12; remaining: the closeout merge and the coordination closeout. Widening the allowlist waits for IMP-040. |
 | 2 | `IMP-031` | user correlation and membership authorization | 23 | Level M, one repository (`pf-svc-user`). Same service as `IMP-021`, so do it while that context is fresh. Closes a gap against the shared `X-Request-ID` rule. |
 | 3 | `IMP-032` | real employment data removal | 13 | Small and no cloud cost. Privacy cleanup in `pf-db`, `pf-svc-income`, and `pf-postman`. Needs one manual template load. |
 | 4 | `IMP-033` | GCP project id externalization | 15 | Mechanical, no cloud cost. Batch it with `IMP-032`, which touches the same repositories. Prepares `IMP-022` and `IMP-024` for new environments. |

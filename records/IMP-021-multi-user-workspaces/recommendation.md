@@ -1,7 +1,7 @@
 # Recommendation: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: approved; implemented and deployed; owner acceptance pending (see `plan.md`, section 11); see the implementation amendment at the end. Original approval metadata was not recorded and is unknown
+Status: approved; implemented and deployed; owner acceptance recorded on 2026-12-12 (see `plan.md`, section 11); release pending the closeout merge; see the implementation amendment at the end. Original approval metadata was not recorded and is unknown
 Level: L
 
 ## Approved recommendation
