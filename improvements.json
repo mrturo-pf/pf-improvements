@@ -514,7 +514,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/44",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md",
-      "next_action": "Merge the closeout pull requests (#77, #78, #80, #79), then set the Project Status to Released and close the coordination Issue with the resolution released.",
+      "next_action": "Released on 2026-12-12. Registration stays closed and the allowlist must not be widened until the IMP-040 gate passes; follow-ups are tracked as IMP-034 to IMP-040.",
       "metadata_status": "proposed; design authorization pending"
     },
     {
