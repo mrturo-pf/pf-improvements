@@ -53,25 +53,30 @@ verify from the repositories.
 | 5 | `IMP-046` global reference-write authorization | proxy, reference | 1-2 d | Any `ACTIVE` user can call `POST /reference/*/refresh` with manual values. Designed with `IMP-029` (same authorization point), implemented after it. Blocks widening the allowlist. |
 | 6 | `IMP-044` | pf-db | 0.5-1 d | Guards on the 0026 and 0027 downgrades (editing the applied downgrades is accepted); reconcile `AGENTS.md` with the workflow. Level L with a minimal plan. |
 | 7 | `IMP-035` [OP] | IAM only | 1 h | Remove the legacy invoker from the proxy. |
-| 8 | `IMP-031` part 1 | pf-svc-user | 1 d | Correlation middleware only; test the introspection path explicitly. Leave and 403 move to order 18. |
+| 8 | `IMP-031` part 1 | pf-svc-user | 1 d | Correlation middleware only; test the introspection path explicitly. Leave and 403 move to order 22. |
 | 9 | `IMP-040` checklist | improvements | 2 h | Add the global reference-write gap, `IMP-042`, and `IMP-031` part 2 to the allowlist prerequisites. |
 | 10 | `IMP-032` [OP] | pf-db, pf-svc-income, pf-postman | 1 d | Privacy. Store the real template in the ignored `secrets/` directory; do not rewrite history unless it contains personal data. Queue behind `IMP-044` in pf-db. |
 | 11 | `IMP-036` first cut [OP] | pf-svc-user, proxy, IAM | 2-3 d | Application-level protection of `/me/deactivate` plus per-resource deployer roles. Narrowing invokers alone does not work: deployers hold project-level `run.admin` and need invoke for smoke tests. |
 | 12 | `IMP-043` [OP] | pf-svc-common | 1-2 d | Apply and rollback procedure before any gateway configuration change. |
-| 13 | `IMP-025` first slice | pf-svc-common, service repositories | 1-2 d | Owner decision: moved up. Pin GitHub Actions by commit SHA and set minimal workflow `permissions`. Cheap, and it reduces the attack vector behind `IMP-036`. The rest of `IMP-025` stays deferred. |
+| 13 | `IMP-025` first slice | pf-svc-common, service repositories | 1-2 d | Owner decision: moved up. Pin GitHub Actions by commit SHA, set minimal workflow `permissions`, and pin the `pf-svc-common` checkout inside `deploy-reusable.yml` to the caller's SHA (owner decision 2026-12-12; `IMP-047` depends on it). Cheap, and it reduces the attack vector behind `IMP-036`. The rest of `IMP-025` stays deferred. |
 | 14 | `IMP-028` first slice [OP] | none (Neon) | 0.5-1 d | Owner decision: moved up. Restore a Neon backup into a disposable branch and verify the data; database only. Depends only on `IMP-002`. The rest of `IMP-028` stays deferred. |
-| 15 | `IMP-038` measurement [OP] | none | 0.5 d | Measure cold start only; change nothing, and never raise `min-instances` without a cost decision. |
-| 16 | `IMP-037` and retired `X-API-Key` leftovers | pf-postman, pf-svc-common | 0.5-1 d | Hygiene. The route-map part waits for the `IMP-043` procedure. |
-| 17 | Tracking closures | improvements | 0.5 d | `IMP-015`, `IMP-017`, `IMP-019`, `IMP-008` (CI evidence missing); `IMP-020` after 2026-12-30. |
-| 18 | Pre-allowlist package (deferred) | pf-svc-user, pf-db, pf-svc-income, proxy, reference | weeks | The owner stays the only user for a while, so this waits: `IMP-041`, `IMP-031` part 2, `IMP-034` (expand and contract), full `IMP-036`, `IMP-039`, then run the `IMP-040` gate. |
-| 19 | Platform chain `IMP-022` to `IMP-028` | several | large | Deferred and re-scoped; costs and cheaper alternatives must be shown before any gate. The two cheap slices (`IMP-025` and `IMP-028`) were moved up to orders 13 and 14. |
+| 15 | `IMP-048` proxy scanned-image deploy [OP] | pf-svc-gateway-proxy | 1-2 d | Security: the proxy deploys an image nobody scanned, and a manual dispatch has no branch guard. Build and scan in GitHub, push to a proxy Artifact Registry, deploy by digest; about $0 if it fits the free tier (not verified). Needs the `IMP-036` first cut and the `IMP-025` first slice first. |
+| 16 | `IMP-049` migration and deploy ordering | pf-db, pf-svc-common | not estimated | Correctness: a migration must be applied before a service that needs it receives traffic; decide a protected environment for `migrate`. Needs its own recommendation. In the pf-db queue after `IMP-044` and `IMP-032`. |
+| 17 | `IMP-038` measurement [OP] | none | 0.5 d | Measure cold start only; change nothing, and never raise `min-instances` without a cost decision. |
+| 18 | `IMP-037` and retired `X-API-Key` leftovers | pf-postman, pf-svc-common | 0.5-1 d | Hygiene. The route-map part waits for the `IMP-043` procedure. |
+| 19 | `IMP-047` CI pipeline stage separation | pf-svc-common, services, pf-db, pf-sheets, pf-postman, pf-improvements | 3-4.5 d | Owner request: PR checks validate, post-merge pipelines only deploy, migrate, or publish and verify. Keeps the `build` job on push; removes repeated validation without losing a gate. Needs the `IMP-025` first slice, `IMP-044`, `IMP-032`, and `IMP-043` first, and `IMP-037` before the `pf-postman` slice. |
+| 20 | `IMP-050` image reproducibility | pf-svc-common and the four service repositories | not estimated | Production images install without the lockfile on Python 3.12 while tests run on 3.14. Align them, one service at a time. After `IMP-047` and `IMP-048` (same repositories). |
+| 21 | Tracking closures | improvements | 0.5 d | `IMP-015`, `IMP-017`, `IMP-019`, `IMP-008` (CI evidence missing); `IMP-020` after 2026-12-30. |
+| 22 | Pre-allowlist package (deferred) | pf-svc-user, pf-db, pf-svc-income, proxy, reference | weeks | The owner stays the only user for a while, so this waits: `IMP-041`, `IMP-031` part 2, `IMP-034` (expand and contract), full `IMP-036`, `IMP-039`, then run the `IMP-040` gate. |
+| 23 | Platform chain `IMP-022` to `IMP-028` | several | large | Deferred and re-scoped; costs and cheaper alternatives must be shown before any gate. The two cheap slices (`IMP-025` and `IMP-028`) were moved up to orders 13 and 14. |
 
 Notes:
 
 - Same repository, never in parallel. Proxy: `IMP-029` design (no code) with `IMP-042`, then
-  the `IMP-029` implementation, then `IMP-036`. pf-svc-user:
-  `IMP-031` part 1, `IMP-036`, `IMP-041`, `IMP-031` part 2. pf-db: `IMP-044`, `IMP-032`,
-  `IMP-034`. pf-postman: `IMP-032`, then `IMP-037`.
+  the `IMP-029` implementation, then `IMP-036`, then `IMP-048`. pf-svc-user: `IMP-031`
+  part 1, `IMP-036`, `IMP-041`, `IMP-031` part 2. pf-db: `IMP-044`, `IMP-032`, `IMP-049`,
+  `IMP-047`, `IMP-034`. pf-svc-common: `IMP-043`, `IMP-025` first slice, `IMP-047`,
+  `IMP-050`. pf-postman: `IMP-032`, `IMP-037`, then `IMP-047`.
 - Orders 6 to 9 touch different repositories and can run in parallel.
 - `IMP-033` is deferred until a second environment is approved. It is a hidden prerequisite
   of any non-production environment (`IMP-029` staging, `IMP-039`, `IMP-022`).

@@ -961,6 +961,74 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/86",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-046-global-reference-write-authorization/plan.md",
       "next_action": "Re-verify the unprotected write routes, then apply the IMP-029 principal and write scope in the proxy and in pf-svc-reference."
+    },
+    {
+      "id": "IMP-047",
+      "slug": "ci-pipeline-stage-separation",
+      "level": "L",
+      "type": "tooling",
+      "owner": "pf-svc-common",
+      "affected": [
+        "pf-svc-common",
+        "pf-svc-user",
+        "pf-svc-income",
+        "pf-svc-reference",
+        "pf-db",
+        "pf-sheets",
+        "pf-postman",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/88",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-047-ci-pipeline-stage-separation/plan.md",
+      "next_action": "Refresh the workflow investigation matrix after IMP-025, IMP-036, and IMP-044, then start with pf-svc-common (uv.lock install, actionlint, remove test on push)."
+    },
+    {
+      "id": "IMP-048",
+      "slug": "proxy-scanned-image-deploy",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-svc-gateway-proxy",
+      "affected": [
+        "pf-svc-gateway-proxy"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/89",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-048-proxy-scanned-image-deploy/plan.md",
+      "next_action": "Verify the live deployer roles, registry, and environment rules, then add the main branch guard."
+    },
+    {
+      "id": "IMP-049",
+      "slug": "migration-deploy-ordering",
+      "level": "L",
+      "type": "reliability",
+      "owner": "pf-db",
+      "affected": [
+        "pf-db",
+        "pf-svc-common"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/90",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-049-migration-deploy-ordering/plan.md",
+      "next_action": "Re-verify how migrations and service deploys trigger on one merge, then write the recommendation."
+    },
+    {
+      "id": "IMP-050",
+      "slug": "image-reproducibility",
+      "level": "L",
+      "type": "reliability",
+      "owner": "pf-svc-common",
+      "affected": [
+        "pf-svc-common",
+        "pf-svc-gateway-proxy",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-svc-user"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/91",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-050-image-reproducibility/plan.md",
+      "next_action": "Verify how each service Dockerfile installs dependencies and which Python it uses."
     }
   ]
 }
