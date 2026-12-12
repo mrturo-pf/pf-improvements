@@ -58,6 +58,12 @@ This index intentionally does not duplicate those fields.
 | `IMP-032` | `real-employment-data-removal` | [Issue](https://github.com/mrturo-pf/pf-base/issues/59) | [artifact](records/IMP-032-real-employment-data-removal/recommendation.md) |
 | `IMP-033` | `gcp-project-id-externalization` | [Issue](https://github.com/mrturo-pf/pf-base/issues/60) | [artifact](records/IMP-033-gcp-project-id-externalization/recommendation.md) |
 | `IMP-034` | `income-per-user-uniqueness` | [Issue](https://github.com/mrturo-pf/pf-base/issues/69) | [artifact](records/IMP-034-income-per-user-uniqueness/brief.md) |
+| `IMP-035` | `proxy-legacy-invoker-cleanup` | [Issue](https://github.com/mrturo-pf/pf-base/issues/73) | [artifact](records/IMP-035-proxy-legacy-invoker-cleanup/brief.md) |
+| `IMP-036` | `backend-user-context-trust-model` | [Issue](https://github.com/mrturo-pf/pf-base/issues/74) | [artifact](records/IMP-036-backend-user-context-trust-model/brief.md) |
+| `IMP-037` | `postman-collection-hygiene` | [Issue](https://github.com/mrturo-pf/pf-base/issues/75) | [artifact](records/IMP-037-postman-collection-hygiene/brief.md) |
+| `IMP-038` | `income-cold-start-latency` | [Issue](https://github.com/mrturo-pf/pf-base/issues/76) | [artifact](records/IMP-038-income-cold-start-latency/brief.md) |
+| `IMP-039` | `deferred-multi-user-validation` | [Issue](https://github.com/mrturo-pf/pf-base/issues/77) | [artifact](records/IMP-039-deferred-multi-user-validation/brief.md) |
+| `IMP-040` | `allowlist-expansion-gate` | [Issue](https://github.com/mrturo-pf/pf-base/issues/78) | [artifact](records/IMP-040-allowlist-expansion-gate/brief.md) |
 
 ## Source-of-truth rules
 
