@@ -10,6 +10,7 @@ Level: L
 - [ ] Implement and test a non-production dry run, controlled change, failure path, and rollback.
 - [ ] Add drift detection, audit evidence, and explicit production approval.
 - [ ] Integrate with affected repositories without moving their owned code or runtime behavior.
+- [ ] First slice (owner decision 2026-12-12): also pin the `pf-svc-common` checkout inside `deploy-reusable.yml` to the caller's SHA (a `common_ref` input if GitHub exposes no context for it), so changes to `.github/actions/*` no longer reach the services without a consumer PR. `IMP-047` depends on this.
 - [ ] Publish sanitized evidence and update the coordination Issue.
 
 ## Dependencies

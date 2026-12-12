@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `57`
+- Items: `61`
 
 ## Improvement references
 
@@ -522,3 +522,39 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Re-verify the unprotected write routes, then apply the IMP-029 principal and write scope in the proxy and in pf-svc-reference.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-046-global-reference-write-authorization/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/86
+
+### IMP-047 — ci-pipeline-stage-separation
+
+- Level: `L`; type: `tooling`
+- Owner: `pf-svc-common`
+- Affected: `pf-svc-common`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`, `pf-db`, `pf-sheets`, `pf-postman`, `pf-improvements`
+- Next action: Refresh the workflow investigation matrix after IMP-025, IMP-036, and IMP-044, then start with pf-svc-common (uv.lock install, actionlint, remove test on push).
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-047-ci-pipeline-stage-separation/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/88
+
+### IMP-048 — proxy-scanned-image-deploy
+
+- Level: `L`; type: `security`
+- Owner: `pf-svc-gateway-proxy`
+- Affected: `pf-svc-gateway-proxy`
+- Next action: Verify the live deployer roles, registry, and environment rules, then add the main branch guard.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-048-proxy-scanned-image-deploy/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/89
+
+### IMP-049 — migration-deploy-ordering
+
+- Level: `L`; type: `reliability`
+- Owner: `pf-db`
+- Affected: `pf-db`, `pf-svc-common`
+- Next action: Re-verify how migrations and service deploys trigger on one merge, then write the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-049-migration-deploy-ordering/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/90
+
+### IMP-050 — image-reproducibility
+
+- Level: `L`; type: `reliability`
+- Owner: `pf-svc-common`
+- Affected: `pf-svc-common`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-svc-income`, `pf-svc-user`
+- Next action: Verify how each service Dockerfile installs dependencies and which Python it uses.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-050-image-reproducibility/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/91
