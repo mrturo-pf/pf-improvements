@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: draft from `pf-thinker`; owner decisions O1-O6 recorded on 2026-12-12 (section 11); light product check passed with conditions; O7 (policy transport) pending owner confirmation. `IMP-045` and `IMP-046` consume it; neither defines its own principal or scope.
+Status: draft from `pf-thinker`; owner decisions O1-O6 recorded on 2026-12-12 (section 11); light product check passed with conditions; O7 (policy transport) confirmed by the owner on 2026-12-12. `IMP-045` and `IMP-046` consume it; neither defines its own principal or scope.
 
 Decisions marked **[OWNER]** belong to the owner. Facts marked **[OP]** must be collected from GCP by the owner and recorded in sanitized form (this repository is public: no real emails, unique IDs, project numbers, or tokens). Facts marked *(inferred)* were not verified.
 
@@ -67,7 +67,7 @@ Inside `forward`, after the existing request-ID, unknown-service, and `/user/int
 
 ## 4. Policy
 
-**Transport [OWNER confirms, O7]:** grants and the route catalog live in a reviewed module in the proxy repository (`workload_policy.py`, a Python literal so packaging cannot omit it). Identities and the audience come from comma-free environment variables (`WORKLOAD_AUDIENCE`, one email and one subject variable per principal) set by `deploy.yml` from the GitHub `GCP` environment variables; the proxy and gateway service accounts for the denylist come from the existing workflow values. A JSON policy in `--set-env-vars` is rejected because that flag splits on commas; the alternatives move grants out of review, so reverting a PR would no longer be a rollback. Secret Manager is rejected: nothing here is secret and it adds cost.
+**Transport (owner-confirmed, O7):** grants and the route catalog live in a reviewed module in the proxy repository (`workload_policy.py`, a Python literal so packaging cannot omit it). Identities and the audience come from comma-free environment variables (`WORKLOAD_AUDIENCE`, one email and one subject variable per principal) set by `deploy.yml` from the GitHub `GCP` environment variables; the proxy and gateway service accounts for the denylist come from the existing workflow values. A JSON policy in `--set-env-vars` is rejected because that flag splits on commas; the alternatives move grants out of review, so reverting a PR would no longer be a rollback. Secret Manager is rejected: nothing here is secret and it adds cost.
 
 Schema: `version`, `scopes` (routes with service, method, path, query and body constraints), `principals` (role name, email variable, subject variable, granted scopes; empty at the first deploy), and a code constant `ENABLED_SCOPES = {reference.sync}` that `IMP-045` and `IMP-046` extend with tests.
 
@@ -157,9 +157,9 @@ Decided:
 - **O5.** A permanent post-deploy traffic check in the proxy `deploy.yml` is a follow-up, not part of `IMP-029` (the proxy takes one change at a time); design it with `pf-thinker` next to `IMP-048`, which touches the same file.
 - **O6.** `IMP-045` should decide a separate scope (for example `reference.export.stop`) for `POST /reference/exports/jobs/stop`; it is the most destructive export route and the macro does not need it. Noted in the `IMP-045` brief; this contract keeps one `reference.export` scope until that decision.
 
-- **O7 (pending owner confirmation).** Policy transport: grants and the route catalog in a reviewed module in the proxy repository, identities and the audience in comma-free environment variables from the `GCP` variables (section 4). It is what makes reverting the enabling PR the primary rollback, so it must be confirmed before Phase B.
+- **O7 (confirmed by the owner, 2026-12-12).** Policy transport: grants and the route catalog in a reviewed module in the proxy repository, identities and the audience in comma-free environment variables from the `GCP` variables (section 4). It is what makes reverting the enabling PR the primary rollback, so it must be confirmed before Phase B.
 
-Open: the **[OP]** list below and O7.
+Open: the **[OP]** list below.
 
 - **O1.** Option (a) or (b) for reference (recommended: (b)).
 - **O2.** The `WORKLOAD_AUDIENCE` value.
