@@ -44,7 +44,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-018` | `pf-common-and-gateway-service-renaming` | Issue pending intake | [artifact](records/IMP-018-pf-common-and-gateway-service-renaming/recommendation.md) |
 | `IMP-019` | `gcp-deprecated-artifact-residue-cleanup` | Issue pending intake | [artifact](records/IMP-019-gcp-deprecated-artifact-residue-cleanup/recommendation.md) |
 | `IMP-020` | `scheduled-cloud-run-lifecycle-audit` | Issue pending intake | [artifact](records/IMP-020-scheduled-cloud-run-lifecycle-audit/recommendation.md) |
-| `IMP-021` | `multi-user-workspaces` | Issue pending intake | [artifact](records/IMP-021-multi-user-workspaces/recommendation.md) |
+| `IMP-021` | `multi-user-workspaces` | [Issue](https://github.com/mrturo-pf/pf-base/issues/44) | [artifact](records/IMP-021-multi-user-workspaces/recommendation.md) |
 | `IMP-022` | `pf-cloud-infra` | Issue pending intake | [artifact](records/IMP-022-pf-cloud-infra/recommendation.md) |
 | `IMP-023` | `github-repository-governance` | Issue pending intake | [artifact](records/IMP-023-github-repository-governance/recommendation.md) |
 | `IMP-024` | `release-environment-promotion` | [Issue](https://github.com/mrturo-pf/pf-base/issues/47) | [artifact](records/IMP-024-release-environment-promotion/recommendation.md) |

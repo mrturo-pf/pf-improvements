@@ -293,8 +293,8 @@ Query the Project before making planning decisions; this generated file stores n
 
 - Level: `L`; type: `architecture`
 - Owner: `pf-base`
-- Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`
-- Next action: Implement the approved Identity Platform authentication, endpoint exposure policy, workspace invariants, legacy income ownership, and trusted user-context propagation.
+- Affected: `pf-db`, `pf-postman`, `pf-svc-user`, `pf-svc-income`, `pf-svc-reference`, `pf-svc-gateway-proxy`, `pf-svc-common`
+- Next action: Merge the closeout pull requests (#77, #78, #80, #79), then set the Project Status to Released and close the coordination Issue with the resolution released.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-021-multi-user-workspaces/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/44
 
