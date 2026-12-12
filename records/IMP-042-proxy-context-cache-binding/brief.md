@@ -4,7 +4,7 @@ Date: 2026-12-12
 
 Revised: 2026-12-12 (code re-verification and product gate)
 
-Status: proposed; authorization pending
+Status: approved by the owner on 2026-12-12; merged and deployed (proxy PR #44); acceptance gates in progress
 
 Level: L
 

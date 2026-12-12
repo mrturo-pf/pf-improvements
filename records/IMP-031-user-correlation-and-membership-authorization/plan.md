@@ -29,6 +29,8 @@ Repository: `pf-svc-user`. Does not depend on the open decisions.
 - [ ] Bind `request_id` in structured logs; test request start and completion share it.
 - [ ] Propagate the ID unchanged on outbound calls and retries, with a stub test.
 - [ ] Update `docs/api.md` (header, `400` response) and OpenAPI.
+- [ ] Document `identity_uid` in the `IntrospectionResponse` of `docs/api.md` (the proxy now rejects an introspection result whose `identity_uid` is missing or differs from the token subject, `IMP-042`); a few lines, added here because this is the next `pf-svc-user` change.
+- [ ] Precondition of the deploy of this slice: `pf-svc-user` traffic is pinned to a named revision (`spec.traffic` has no `latestRevision: true`), so restore it with `update-traffic --to-latest` and check it first, or the new revision will not take traffic. Record the rollback floor in the rollout notes: any rollback target must be built from commit `9904fdd` (2026-12-02) or later, because the proxy depends on `identity_uid`; an older revision makes the proxy return `502` for every user.
 
 ## Slice 2 — Membership authorization
 
