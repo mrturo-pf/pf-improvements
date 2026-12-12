@@ -891,7 +891,7 @@
     {
       "id": "IMP-042",
       "slug": "proxy-context-cache-binding",
-      "level": "S",
+      "level": "L",
       "type": "security",
       "owner": "pf-svc-gateway-proxy",
       "affected": [
@@ -920,7 +920,7 @@
     {
       "id": "IMP-044",
       "slug": "migration-downgrade-safety",
-      "level": "M",
+      "level": "L",
       "type": "data/schema",
       "owner": "pf-db",
       "affected": [
@@ -930,6 +930,37 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/83",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md",
       "next_action": "Replace the unguarded downgrades with guarded or refusing ones that follow the model of migration 0030, and reconcile the `AGENTS.md` statements about automatic versus controlled migration."
+    },
+    {
+      "id": "IMP-045",
+      "slug": "pf-sheets-workload-authentication",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-sheets",
+      "affected": [
+        "pf-sheets",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/85",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-045-pf-sheets-workload-authentication/plan.md",
+      "next_action": "Wait for the IMP-029 design, then adopt its principal and scope for the export operation and implement the workload credential flow in pf-sheets."
+    },
+    {
+      "id": "IMP-046",
+      "slug": "global-reference-write-authorization",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-svc-reference",
+      "affected": [
+        "pf-svc-gateway-proxy",
+        "pf-svc-reference",
+        "pf-postman"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/86",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-046-global-reference-write-authorization/plan.md",
+      "next_action": "Re-verify the unprotected write routes, then apply the IMP-029 principal and write scope in the proxy and in pf-svc-reference."
     }
   ]
 }

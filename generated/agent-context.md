@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `55`
+- Items: `57`
 
 ## Improvement references
 
@@ -480,7 +480,7 @@ Query the Project before making planning decisions; this generated file stores n
 
 ### IMP-042 — proxy-context-cache-binding
 
-- Level: `S`; type: `security`
+- Level: `L`; type: `security`
 - Owner: `pf-svc-gateway-proxy`
 - Affected: `pf-svc-gateway-proxy`
 - Next action: Re-verify the reported gap in `pf_svc_gateway_proxy/main.py` (the cache-hit path re-checks the status but not the user id), add a failing test, then fix it.
@@ -498,9 +498,27 @@ Query the Project before making planning decisions; this generated file stores n
 
 ### IMP-044 — migration-downgrade-safety
 
-- Level: `M`; type: `data/schema`
+- Level: `L`; type: `data/schema`
 - Owner: `pf-db`
 - Affected: `pf-db`
 - Next action: Replace the unguarded downgrades with guarded or refusing ones that follow the model of migration 0030, and reconcile the `AGENTS.md` statements about automatic versus controlled migration.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/83
+
+### IMP-045 — pf-sheets-workload-authentication
+
+- Level: `L`; type: `security`
+- Owner: `pf-sheets`
+- Affected: `pf-sheets`, `pf-postman`
+- Next action: Wait for the IMP-029 design, then adopt its principal and scope for the export operation and implement the workload credential flow in pf-sheets.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-045-pf-sheets-workload-authentication/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/85
+
+### IMP-046 — global-reference-write-authorization
+
+- Level: `L`; type: `security`
+- Owner: `pf-svc-reference`
+- Affected: `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-postman`
+- Next action: Re-verify the unprotected write routes, then apply the IMP-029 principal and write scope in the proxy and in pf-svc-reference.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-046-global-reference-write-authorization/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/86
