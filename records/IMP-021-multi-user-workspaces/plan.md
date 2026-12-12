@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: an ordered end-to-end run, a non-production multi-user environment, and final coordination closeout; `pf-db` migrations 0026 through 0030 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: final coordination closeout (Issue and Project); the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
 Level: L
 
 ## Scope boundary
@@ -367,14 +367,35 @@ ownership, migration, or rollout gates.
       income in `USER_ONLY` or reach user/workspace operations. Verify it is allowed for the
       dedicated `INCOME_ONLY` client only in `LEGACY_ONLY`; `REFERENCE_ONLY` remains limited
       to reference.
-- [ ] Run integration, API, Postman, health, and rollback checks in dependency order.
+- [x] Run integration, API, Postman, health, and rollback checks in dependency order.
+      Completed 2026-12-11: CI on every repository, the `pf-db` migration chain with a real
+      downgrade and upgrade on a disposable database, all service test suites, OpenAPI to
+      Postman coverage, health and probes, rollback readiness, and a read-only Postman smoke
+      against the GCP gateway (`23 of 23` requests, `126` assertions, `0` failures). The run
+      exposed and fixed two defects: the gateway had no backend deadline since 2026-12-03
+      (default of about 15 seconds, so the first request after idle returned `504`;
+      `pf-svc-common` PR #80, config `full-proxy-pf-svc-api-20261212-deadline`) and the Postman
+      collection still requested backend health that the gateway does not publish
+      (`pf-postman` PR #33). Earlier smoke attempts were invalid and are not counted. No
+      production rollback was exercised. Evidence: `evidence/ordered-end-to-end-run-2026-12-11.md`.
 - [x] Run native Cloud Run startup/liveness probe checks for private backends and public
       proxy liveness; do not require a user JWT for backend probes. Verified read-only on
       2026-12-11 for the four deployed revisions and the gateway
       (`evidence/probes-and-gateway-health-2026-12-11.md`).
-- [ ] Run multi-user authorization, invitation, concurrency, and cross-user tests in a
+- [x] Run multi-user authorization, invitation, concurrency, and cross-user tests in a
       non-production project with its own Identity Platform configuration and test identities;
-      do not expand the production allowlist for test coverage.
+      do not expand the production allowlist for test coverage. **Deferred by explicit owner
+      decision (2026-12-11).** A separate project with its own Identity Platform, test
+      identities, and deployed services adds infrastructure and cost, and the scope boundary of
+      this improvement excludes `pf-cloud-infra` and IMP-022. Accepted risk: multi-user behavior
+      is not exercised end to end across independent identities in an isolated cloud project.
+      Compensating coverage that exists: real-PostgreSQL cross-user isolation and ownership
+      tests for `pf-svc-income` (PR #65), the fail-closed user-context middleware (PR #66) with a
+      direct verification against the private service, the lifecycle, invitation, and
+      emergency-disable tests for `pf-svc-user` (PRs #30 and #31), the proxy unit tests for first
+      login and disabled users, and the read-only smoke against the production gateway with one
+      user. Revisit when the allowlist is expanded or the platform environments of IMP-022 exist;
+      the production allowlist must not be widened to obtain this coverage.
 - [x] Verify invitation expiry, archival revocation, archived-workspace acceptance denial,
       disabled-user rejection, and that `INCOME_BLOCKED` rejects both JWT and `LEGACY_NO_USER`
       traffic. Completed 2026-12-11 with these scopes. Invitation expiry, archival revocation,
