@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: merge of the closeout pull requests and the coordination closeout (Issue and Project), after owner acceptance on 2026-12-12; the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; released on 2026-12-12 after owner acceptance (Project Status `Released`, coordination Issue closed as completed); follow-ups are tracked as IMP-034 to IMP-040; the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
 Level: L
 
 Approval history: not recorded in the original artifacts (unknown). The product-owner acceptance review of 2026-12-11 is recorded in section 11.
@@ -166,8 +166,11 @@ ownership, migration, or rollout gates.
       ecosystem contracts. Keep proxy liveness public and backend health reachable only by
       native Cloud Run probes, not publicly invokable. Do not implement reactivation in the
       initial release. The complete contract is merged in `pf-svc-user` PR #14, including the
-      endpoint reference, stable error matrix, `X-Request-ID` propagation, and liveness/probe
-      separation.
+      endpoint reference, stable error matrix, and liveness/probe separation. **Correction
+      (2026-12-12):** this item originally also listed `X-Request-ID` propagation. `pf-svc-user`
+      does not implement it in its own source (the proxy enforces the contract and forwards the
+      id) and its `docs/api.md` records the gap. This is a gap against the ecosystem-wide backend
+      correlation contract and stays open, tracked by IMP-031.
 - [x] Add the complete unit, repository, API, concurrency, and contract test matrix, including
       self-deactivation, administrator transfer, and workspace lifecycle coverage. The matrix
       and explicit unit/contract suites are merged in `pf-svc-user` PR #15; validation reports
@@ -632,7 +635,7 @@ Closed** (`Closed` means ended without a release; this work was released).
 | 4 user-scoped income | Met with accepted risk, only since 2026-12-11 (PRs #65 and #66) |
 | 5 reference stays global | Met |
 | 6 authentication on every business endpoint | Met |
-| 7 proxy provisioning and fail-closed | Met with accepted risk: the deployed first-login and disabled-user checks are deferred |
+| 7 proxy provisioning and fail-closed | Met with accepted risk: the deployed first-login check is deferred (the disabled-user case was verified in production on 2026-12-12) |
 | 8 transition policy and rollback | **Not met as written**: the staged policy and `AUTH_MODE` were never built; the outcome is acceptable because the constraints are applied and no owner is null |
 | 9 tests defined before coding | Met only after the fact |
 | 10 Postman contract | Met with gaps (collection ordering, retired `pf-svc-api-key`) |
@@ -675,3 +678,48 @@ risk is closed). None blocks Released with one real user and closed registration
 the allowlist (IMP-040).
 
 Follow-up improvements: IMP-034, IMP-035, IMP-036, IMP-037, IMP-038, IMP-039, and IMP-040.
+
+## 12. Technical acceptance review (2026-12-12)
+
+The technical-lead gate did not exist when IMP-021 was released. It was applied afterwards, as a
+retrospective review, by a read-only agent that adopted the `pf-tech-lead` definition (the agent was
+not yet registered in the session). Verdict: **approved with conditions**, in disagreement with the
+product-owner review, which found nothing blocking: three conditions were blocking. Four of its
+findings were verified in the code before they were recorded.
+
+Blocking conditions and their status:
+
+1. **The proxy failed open by default.** `USER_CONTEXT_REQUIRED` defaulted to `false`, production set it
+   to `true`, and for `reference` the proxy is the only control; revisions `00026` and `00027` ran
+   without it. Fixed in `pf-svc-gateway-proxy` PR #43 (authentication mandatory in code, with no
+   switch); effective once that pull request is merged and deployed.
+2. **`pf-svc-user` does not implement `X-Request-ID`**, while this plan listed it as delivered. The plan
+   statement is corrected (section 3). The gap itself stays open against the ecosystem rule and is
+   tracked by IMP-031.
+3. **The recovery "previous Cloud Run revision" is unsafe for income** below revision `00078` (data
+   scoping) and below `00080` (fail-closed middleware). Recorded, with the minimum for each component,
+   in `evidence/rollback-safe-revisions-2026-12-12.md`.
+
+Follow-ups found by the review that have no owner or priority yet (decision reserved for the owner):
+
+- Add to IMP-036: any identity with invoker rights can forge the authentication-time header and
+  irreversibly deactivate the legacy owner through `pf-svc-user`, which does not check the status
+  header; project-level operator roles can invoke the backends too.
+- `pf-svc-user`: invitation acceptance reads `email` and `email_verified` from the request body and
+  binds to the email stored at first login, not to the email of the verified JWT as the brief states;
+  acceptance does not lock the workspace and can race with archiving; leaving a workspace and
+  emergency archival do not revoke pending invitations; accepting again after leaving is a silent
+  no-op.
+- Proxy: the status cache hit re-checks the status but not the user id.
+- `pf-db`: the `downgrade` of migrations 0026 and 0027 drops tables and columns without a guard,
+  contrary to the recommendation that no rollback may delete users or financial records; the
+  `AGENTS.md` of `pf-db` describes the migration process inconsistently (automatic apply on merge
+  versus a separate controlled operation) and omits `pf-svc-user` from its consumers.
+- Gateway configurations are applied by hand from the route map and have already drifted once (the
+  lost deadline); a drift check has no owner.
+- `INC_MV_PAY_SUMMARY` is read by period id only; safe by inference because the ids come from owned
+  periods, not proven.
+- The outbox completion event carries no counts, so the Identity Platform disable and revoke of the
+  deactivated test identity was not individually confirmed.
+- Whether the owner's production period identifiers should be scrubbed from the cutover evidence
+  (integers of a private database; no credentials).

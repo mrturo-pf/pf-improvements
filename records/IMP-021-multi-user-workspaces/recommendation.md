@@ -1,7 +1,7 @@
 # Recommendation: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: approved; implemented and deployed; owner acceptance recorded on 2026-12-12 (see `plan.md`, section 11); release pending the closeout merge; see the implementation amendment at the end. Original approval metadata was not recorded and is unknown
+Status: approved; implemented and deployed; released on 2026-12-12 after owner acceptance (see `plan.md`, section 11); see the implementation amendment at the end. Original approval metadata was not recorded and is unknown
 Level: L
 
 ## Approved recommendation
@@ -198,3 +198,9 @@ forward fix; after the constraints were applied no legacy rollback is possible, 
 this record names `INCOME_BLOCKED`, `LEGACY_ONLY`, or `AUTH_MODE` as a recovery or transition
 control, read it as the intended design that was not built. The design decision itself
 (individually owned income, Identity Platform JWT, proxy-produced trusted context) did not change.
+
+Rollback note (2026-12-12): the `downgrade` of migrations 0026 and 0027 drops the `USR_` tables and the
+`USER_ID` columns without any guard, which contradicts the guardrail above that no rollback may delete
+users or financial records. They must never be run against production; the guarded `downgrade` of 0030
+is the model to follow. The safe revisions to roll back to are in
+`evidence/rollback-safe-revisions-2026-12-12.md`.
