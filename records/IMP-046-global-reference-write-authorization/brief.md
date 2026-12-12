@@ -18,7 +18,7 @@ Make global reference-data writes (the refresh, sync, and export operations) req
 
 - No change to read access to reference data.
 - No per-user or per-workspace ownership of reference data.
-- The principal model and scopes are defined by `IMP-029`; this item enforces them on the write routes. The contract section lives in the `IMP-029` brief (A1) and plan. `IMP-029` leaves user access to `/sync` unchanged, so this item removes user write access, and takes over reference enforcement if `IMP-029` chose option (b).
+- The principal model and scopes are defined by `IMP-029`; this item enforces them on the write routes. The contract is `records/IMP-029-scheduler-workload-authentication/contract.md`. `IMP-029` leaves user access to `/sync` unchanged, so this item removes user write access, and takes over reference enforcement: `IMP-029` chose option (b), so reference enforces nothing until this item.
 
 ## Affected repositories
 
@@ -35,6 +35,7 @@ Make global reference-data writes (the refresh, sync, and export operations) req
 
 - Designed together with `IMP-029` (the same authorization point); implemented after it.
 - Fail closed: a missing or unrecognized principal must be denied.
+- Until this item lands, only the proxy and income runtime service accounts may hold `run.invoker` on `pf-svc-reference` (the `IMP-029` option (b) condition); it designs reference-side caller verification once for every global write route.
 - The owner stays the only user for a while, so this is not urgent, but it is a prerequisite of `IMP-040`.
 
 ## Acceptance criteria

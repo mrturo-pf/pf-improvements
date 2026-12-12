@@ -24,7 +24,7 @@ Implement a separate workload-authentication strategy for scheduled system opera
 6. Scope catalog: `reference.sync` (enabled by this item), `reference.export` (every `/reference/exports/*` route; enabled by `IMP-045`), `reference.write` (the refresh routes; `IMP-046`). Only `reference.sync` is allowlisted in this item.
 7. Users are unchanged: `/sync` accepts an ACTIVE user as today or a workload with `reference.sync`. No route is workload-only in this item; `IMP-046` removes user write access.
 8. New principal and scope headers toward backends stay out of the proxy's forwarded-header list, with a test.
-9. Reference, decided in the contract: **(a)** reference verifies the inbound Google token comes from the proxy runtime service account before honoring the workload context (preferred if small), or **(b)** reference enforces nothing, the IAM-only boundary is recorded as residual risk, and the enforcement moves to `IMP-046`. Presence of a header alone never counts.
+9. Reference, decided in the contract (2026-12-12): **option (b)**. Reference enforces nothing in this item, the IAM-only boundary is recorded as residual risk, and the enforcement moves to `IMP-046`. Option (a) (reference verifying the proxy service account) was rejected as not small. Presence of a header alone never counts.
 10. API Gateway and Cloud Run IAM stay enforced. No route-map change: verification lives in the proxy because the gateway forwards the caller's `Authorization` in `X-Forwarded-Authorization` on these unsecured routes (documented ESPv2 behavior, not live-verified).
 
 ## Authorization model

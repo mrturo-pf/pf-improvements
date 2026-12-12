@@ -4,7 +4,7 @@ Date: 2026-12-05
 
 Revalidated: 2026-12-12 (against the code and the roadmap; see the change log)
 
-Status: implementation pending; intake review done 2026-12-12 (approved with conditions by `pf-product-owner` and `pf-tech-lead`); Phase A is roadmap order 1, Phase B order 3; owner approval of the recommendation is pending
+Status: implementation pending; the brief and the recommendation were approved by the owner on 2026-12-12 (with the product and technical conditions); Phase A (contract) is in review, Phase B is blocked until its conditions are met
 
 Level: L
 
@@ -27,7 +27,7 @@ Verified in the code and the artifacts on this date:
 - [ ] [OP] Confirm from GCP inventory the dedicated scheduler runtime service account, the audience the runner will request, and the owners. Not verifiable from the repositories.
 - [ ] [OP] Roadmap order 0: last successful reference sync and the `pf-sheets` Apps Script logs, before anything is enabled.
 - [ ] Optional: record sanitized evidence of the current failing call. The proxy now answers `401 "User authentication required."` when no token is present and `"Invalid user authentication."` for a malformed or non-user token, so the 2026-12-05 message does not identify the case by itself.
-- [x] Owner decisions recorded in the brief (2026-12-12): reference option (a) if small, else (b); the runner is an external dependency listed in the root repository map with minimal rules; the runner JSON deploy key is a follow-up (`IMP-025`); the owner operates the rollback in a low-use window; no route-map change.
+- [x] Owner decisions recorded in the brief (2026-12-12): reference option (b) (decided after the contract design); the runner is an external dependency listed in the root repository map with minimal rules; the runner JSON deploy key is a follow-up (`IMP-025`); the owner operates the rollback in a low-use window; no route-map change.
 - [ ] [OP] Before enabling: record, sanitized, the runner runtime service account and its unique ID, the holders of `run.invoker` on reference and on the proxy, and the reference Cloud Run timeout.
 - [ ] Before any runner change: confirm the runner repository's branch protection and required checks.
 
@@ -35,7 +35,7 @@ Verified in the code and the artifacts on this date:
 
 - [ ] Add the contract section to this record (brief A1-A5). Define the principal model: principal types (user, workload), the workload identity (service-account email), the audience, and a scope per operation (at least `reference.sync`, `reference.export`, `reference.write`). `IMP-045` and `IMP-046` consume it; they must not choose their own.
 - [ ] Define how the proxy verifies a workload token (Google issuer, audience, expiry, `email_verified`, service-account email against an explicit allowlist) and where it reads it (`X-Forwarded-Authorization`, then `Authorization`, as today). The classification happens in `forward` before `_user_context`, and the two paths are mutually exclusive.
-- [ ] Define the trusted proxy-to-reference system-principal header/context; the proxy never forwards caller-supplied equivalents. Choose reference option (a) (reference verifies the caller is the proxy runtime service account) or (b) (IAM-only boundary recorded as residual risk, enforcement moved to `IMP-046`); a header-presence check is not allowed.
+- [ ] Define the trusted proxy-to-reference system-principal header/context; the proxy never forwards caller-supplied equivalents. Reference option (b) is decided: the IAM-only boundary is recorded as residual risk and enforcement moves to `IMP-046`; a header-presence check is never allowed.
 - [ ] State that `IMP-029` is additive for users: `/sync` stays reachable by an ACTIVE user until `IMP-046`.
 - [ ] Fix the verification rules: classification by issuer, `verify_oauth2_token` with a dedicated audience distinct from every Cloud Run URL, `email_verified`, allowlist by email and unique ID, gateway service account excluded, exact method/path matching, `401` versus `403` shapes.
 - [ ] Set the runner `/sync` timeout from a measured or estimated worst case, at or below the 300 s gateway deadline.
@@ -48,10 +48,10 @@ Verified in the code and the artifacts on this date:
 Proxy first, then reference, then the runner, as in the roadmap.
 
 - [ ] Proxy (B1): workload-principal classification and fail-closed authorization before `_user_context`, with an empty policy; the user path, introspection, cache, trusted user headers, and cross-user denial stay unchanged. New principal headers stay out of the forwarded-header list, with a test. Deploy and run the B1 checks.
-- [ ] Reference (only with option (a)): verify the caller is the proxy runtime service account before honoring the workload context on `/sync`, with no user or workspace ownership. Fix `docs/api.md` on `lookback_days` in the same change.
+- [ ] Reference (option (b), documentation only): state the workload path and the residual risk in `docs/api.md` and fix it on `lookback_days`; no enforcement code.
 - [ ] Runner: short-lived OIDC token acquisition per request for the dedicated audience, only for configured PF endpoints; never persisted, never in logs, results, or email; remove the retired `X-API-Key` setting on the sync endpoint; update the runner README (B9).
 - [ ] Proxy (enabling step, after the runner is deployed): a separate PR that enables the `reference.sync` allowlist.
-- [ ] No new IAM grant for the runner account (it mints its own token); only the allowlist entry and, if inventory proves it, a documented exception. No database-owner or shared identities.
+- [ ] The runner account gets no IAM grant (it mints its own token); its deployer gets one narrow `actAs` on that account (owner decision). No database-owner or shared identities.
 - [ ] Add a test seam: a local fake token verifier so the negative matrix runs without a non-production environment.
 
 ## Validation matrix
@@ -66,7 +66,7 @@ Proxy first, then reference, then the runner, as in the roadmap.
 - [ ] Proxy: a valid workload calling an income or user route is denied (B4).
 - [ ] Workload requests leave the `USR_` record count unchanged before and after the run (B5).
 - [ ] Proxy: workload requests never emit `X-PF-User-ID`, `X-PF-User-Status`, or call user introspection; a caller-supplied equivalent is dropped.
-- [ ] Reference (option (a) only): on `/sync`, a context from the proxy (workload or user) succeeds and a request from any other caller is rejected; income's direct reads from reference keep working (regression row).
+- [ ] Reference (option (b)): income's direct reads from reference keep working and reference ignores the `X-PF-Principal*` headers.
 - [ ] Rollback proof (B8): reverting the enabling PR or shifting to the named revision denies the next workload call, and re-enabling restores it.
 - [ ] A missing or malformed `WORKLOAD_AUDIENCE` or policy (including a policy mangled by comma splitting in `--set-env-vars`) denies workloads, does not fail at startup, and leaves the user path working.
 - [ ] Both Google issuer forms are accepted, an unknown issuer is `401`, and an unknown principal and an allowlisted principal without the scope get the same response.
@@ -81,7 +81,7 @@ Proxy first, then reference, then the runner, as in the roadmap.
 1. [OP] Roadmap order 0 verification and the GCP identity inventory.
 2. Approve the contract (intake review, then the Level L gates). Run alongside `IMP-042` (proxy, separate change).
 3. Proxy B1 after `IMP-042` merges: empty policy (deny by default); production behavior does not change; run the B1 checks.
-4. Reference enforcement before any workload traffic, only with option (a); then the runner (the PF endpoint gets `403` until enabled).
+4. Reference documentation (no enforcement code under option (b)); then the runner (the PF endpoint gets `403` until enabled).
 5. There is no non-production environment: pass the local negative matrix first.
 6. Enable the allowlist in its own proxy PR; the owner operates it in a low-use window. Then one manual runner execution in production for that single principal, then one scheduled run, then observe retries and duplicates and run the B3 data check. Rollback is reverting that PR or shifting traffic to a named previous Cloud Run revision (record the revision and the exact command, and what the next merge does to pinned traffic: not yet verified, because the proxy deploys with `--set-env-vars`).
 7. Attach sanitized evidence to the Issue. `IMP-045` and `IMP-046` start from the approved contract.
@@ -113,3 +113,19 @@ Revert the allowlist-enabling PR (or shift to the named previous revision) and s
   - C6 (follow-up): B8 row (done above); the proxy does not use the shared reusable deploy workflow, so rollback reasoning follows its own `deploy.yml`; owner may ask `pf-thinker` for a permanent `--to-latest` guard in that file.
   - C7 (follow-up, at B2): record that the real runner token carries `email`, `email_verified`, and `sub`.
   - Follow-ups from the product owner: `IMP-045` and `IMP-046` cite the real contract heading once it exists (A2); explicit `USR_` count and denied-income/user rows (done above).
+- 2026-12-12 Phase A draft: `contract.md` written by `pf-thinker` (principals, scope catalog, verification rules, policy and its transport, `401`/`403` shapes, trusted context, reference options, runner outbound contract, `/sync` limits, rollback facts, doc changes). Status: draft until the owner decides O1-O6 (see `contract.md` section 11) and `pf-product-owner` gives the light product check (C1). Findings that change the plan: the runner has no named runtime service account today (probably the default compute account, which must never be allowlisted; a dedicated one needs one narrow `actAs` grant, O3); the runner assumes an 1800 s retry budget although Cloud Scheduler allows 300 s per attempt and it retries `401`/`403`; `pf-thinker` recommends reference option (b) because option (a) changes the shared deploy workflow and rests on an unverified Cloud Run behavior.
+
+## Phase B steps (ordered; each is one `pf-coder` run unless noted)
+
+Preconditions: C1 (contract approved), C2 (revision and rollback commands recorded), C3 (`IMP-042` merged), and the [OP] items in `contract.md` section 11.
+
+1. `pf-tester` in `pf-svc-gateway-proxy`: the local negative matrix with a fake verifier seam (every `401`/`403` row, both issuer forms, a Google token only in `Authorization`, `HEAD`/`OPTIONS`, trailing slash, `//`, percent-encoded paths, caller-supplied `X-PF-*` dropped, workload on income and user routes, zero introspection calls, cache untouched, invalid or comma-mangled policy and audience, empty policy gives `403`, user path unchanged).
+2. `pf-coder` in `pf-svc-gateway-proxy` (B1): classification, verifier, policy module with empty grants, headers, logs, `deploy.yml` variables, proxy docs. The owner then deploys and runs the B1 checks. Rollback: revert the PR; emergency revision shift, then `--to-latest`.
+3. `pf-svc-reference`: documentation-only PR under option (b) (in parallel with step 4 and 5); under option (a), a `pf-svc-common` step first, then reference code and tests.
+4. `gcp-scheduler-runner` (after branch protection is confirmed and the dedicated service account exists): `pf-tester` for config rejection, mint failure, no retry on `401`/`403`, `X-Request-ID` reuse, no token on non-PF endpoints, no redirects (the runner requires 100% coverage); then `pf-coder` for the typed `auth` block, `max_attempts`, the 300 s budget, `deploy.yml`, README. The first manual run must return `403`.
+5. `pf-postman`: negative cases (in parallel with step 4).
+6. `pf-base`: the root trusted-context rule.
+7. `pf-svc-gateway-proxy` enabling PR (C5 satisfied): grants become `reference.sync`; the owner merges it in a low-use window; then B2 (manual run, scheduled run), B3 data counts, B6, and B8, with C7 claims taken from the logs.
+- 2026-12-12 owner decisions on the contract (O1-O6): reference option (b); audience is a non-routed gateway path from a `GCP` variable; dedicated runner service account with one narrow `actAs` grant; Cloud Scheduler lowered to one retry after confirming the live value; the permanent proxy traffic check is a follow-up with `IMP-048`; `IMP-045` decides a separate stop scope. Phase B step 3 is documentation only in reference.
+- 2026-12-12 Phase A light product check: pf-product-owner APPROVED WITH CONDITIONS — contract covers A1-A5 and the C1 items; option (b) residual risk, the runner service-account actAs exception, and one scheduler retry accepted for a one-owner system; blocking before Phase B: (1) contract section 11 cleaned (done), (2) owner records the policy-transport decision (O7, pending); follow-ups: brief and plan wording aligned with O1/O3 (done), IMP-046 brief states option (b) and carries the run.invoker condition (done).
+- 2026-12-12 O7 confirmed by the owner: the policy transport (reviewed module in the proxy repository, comma-free environment variables from the `GCP` variables) is final, so the product condition 2 is closed. Phase B now waits only on C2, C3 (`IMP-042`), and the [OP] inventory.

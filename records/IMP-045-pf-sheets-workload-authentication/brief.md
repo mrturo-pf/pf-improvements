@@ -19,7 +19,7 @@ Let the `pf-sheets` macro call the reference export through the gateway as a fir
 - No return of `X-API-Key` or `PF_SVC_API_KEY`.
 - No impersonation of a user and no assignment of reference data to a user or workspace.
 - No new product-facing command.
-- The principal model and scopes are defined by `IMP-029`; this item consumes them. The contract section lives in the `IMP-029` brief (A1) and plan; this item enables and enforces `reference.export` and does not define a principal or scope of its own.
+- The principal model and scopes are defined by `IMP-029`; this item consumes them. The contract is `records/IMP-029-scheduler-workload-authentication/contract.md`; this item enables and enforces `reference.export` and does not define a principal or scope of its own.
 
 ## Affected repositories
 
@@ -34,6 +34,7 @@ Let the `pf-sheets` macro call the reference export through the gateway as a fir
 
 ## Constraints
 
+- Decide whether the stop-all route `POST /reference/exports/jobs/stop` gets its own scope (for example `reference.export.stop`); the macro does not need it (`IMP-029` contract, O6).
 - Depends on the `IMP-029` design: do not choose a principal type or scope independently.
 - Owner decision (2026-12-12): the macro authenticates as a workload, not as a user.
 - Calls must go through the API Gateway, never a direct Cloud Run URL.
