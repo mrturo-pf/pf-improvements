@@ -74,6 +74,7 @@ the lifecycle gates stay in [`workflow.md`](workflow.md).
 
 | Workflow step | Agent | Role |
 | --- | --- | --- |
+| Intake (every new improvement) | `pf-product-owner`, then `pf-tech-lead`, then you | Define the task together: scope, level, acceptance criteria, dependencies, and its Queue rank and roadmap position. You approve before the Issue is created. |
 | Investigation | `pf-reader` | Locate and trace real routes, schemas, consumers, and workflows. Evidence before design. |
 | Brief | `pf-thinker` (draft), you (freeze) | Turn the investigation into objectives, constraints, and observable acceptance criteria. |
 | Recommendation | `pf-thinker` | Compare at most two or three options, recommend one, define the contract and rollout order. |
@@ -83,7 +84,7 @@ the lifecycle gates stay in [`workflow.md`](workflow.md).
 | Validation and release | `pf-reviewer` | Independent review of each diff against the plan and ecosystem rules. |
 | Acceptance (M and L) | `pf-tech-lead`, then `pf-product-owner`, then you | Technical acceptance (evidence, quality gates, rollout, rollback), then confirmation that the delivered result meets the brief, before `released` or `closed`. |
 
-### Flow by change size
+### Flow by change level
 
 The sequence of agents for each level (S, M, L), the light product and technical checks
 for lower levels, and the loops through `pf-thinker` and `pf-reader` are defined once in
@@ -105,21 +106,28 @@ and are not repeated here. Level M and L improvements follow the table above, wi
 
 ## Intake
 
-Create a GitHub Issue using the `Ecosystem improvement` template, add it to the
-`PF Ecosystem Improvements` Project, and create the applicable artifacts here after
-authorization. Do not create a second Markdown intake register.
+Every improvement registered here, at any level, goes through an intake review before its
+Issue is created. Work done as routine, without registering an improvement, does not.
+Do not create a second Markdown intake register.
 
 ### Registering a new improvement
 
-1. Take the next free ID (`IMP-<n+1>` after the highest in `index.md`) and a stable slug.
-2. Create the Issue from the template and add it to the Project; fill the Project fields
-   `Improvement ID`, `Slug`, `Owner`, `Affected repositories`, `Canonical plan`,
-   `Last verified`, `Status`, `Priority`, `Size`, `Work type`, `Blocking scope`, and
-   `Queue rank`.
-3. Create the applicable artifacts under `records/<ID>-<slug>/` (a brief and a plan, at
-   least, for Level L).
-4. Add the entry to `improvements.json` and `index.md`, run both validation commands,
-   and commit the regenerated `generated/` files.
+1. Run the **intake review**: `pf-product-owner` and `pf-tech-lead` define the task
+   together, one after the other and never in parallel, asking `pf-thinker` and
+   `pf-reader` for design depth or code exploration when they need it. They always
+   propose its Queue rank and its position in `portfolio-roadmap.md`, with the reason and
+   what it displaces. You approve the proposal; that is the authorization to continue.
+2. Take the next free ID (`IMP-<n+1>` after the highest in `index.md`) and a stable slug.
+3. Create the Issue from the `Ecosystem improvement` template and add it to the
+   `PF Ecosystem Improvements` Project; fill the Project fields `Improvement ID`, `Slug`,
+   `Owner`, `Affected repositories`, `Canonical plan`, `Last verified`, `Status`,
+   `Priority`, `Size`, `Work type`, `Blocking scope`, and `Queue rank`.
+4. Create the artifacts that apply at this stage under `records/<ID>-<slug>/`, normally a
+   brief and a plan; the others (investigation, recommendation) are added as the
+   lifecycle in [`workflow.md`](workflow.md) advances.
+5. Add the entry to `improvements.json` and `index.md`, run both validation commands,
+   and commit the regenerated `generated/` files. Set the approved `Queue rank` in the
+   Project and the approved position in `portfolio-roadmap.md` in the same change.
 
 ### Changing the level
 
