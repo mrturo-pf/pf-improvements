@@ -44,6 +44,23 @@ particular, Git/CLI/network, code style, language, financial precision, cloud
 cost, and security policies must be read from the owning repository's current
 instructions.
 
+## Intake review of a new improvement
+
+Every new improvement registered in this repository, at any level, is defined at intake
+before its Issue and artifacts are created. Work done as routine, without registering an
+improvement, is not covered. The sequence of agents, the two-round limit, and how
+`pf-thinker` and `pf-reader` are brought in are defined once in the root
+[Standard flow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#standard-flow-by-change-type)
+and [Rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#rules).
+
+The lifecycle requires that the result be an **Intake proposal** with the proposed level
+(using the sizing below), objective, non-objectives, scope, acceptance criteria,
+dependencies, and always the proposed `Queue rank` and the position in
+`portfolio-roadmap.md`, with the reason and what it displaces. The agents never record the
+approval: the user approves, then sets the rank in the Project and updates the roadmap in
+the same change. At the recommendation gate, the reviewers confirm that the rank and
+position still hold if the scope or level changed.
+
 ## Change sizing
 
 Not every change deserves the full ceremony. Classify the change before creating
@@ -62,8 +79,9 @@ choose the larger level and document why.
 
 ## Artifact lifecycle
 
-Every Level M or L change gets a stable slug, for example
-`pdf-template-management` or `payroll-update-delete`.
+Every registered improvement gets a stable ID and slug, for example
+`pdf-template-management` or `payroll-update-delete`. Level S work that is not registered
+has no slug.
 
 Register the slug in `index.md` when the investigation,
 brief, or recommendation is created, and update its status at every lifecycle
@@ -93,7 +111,7 @@ Git remains authoritative for technical records:
 
 - the organization Project `PF Ecosystem Improvements` is authoritative for current
   operational status, categorical priority, numeric queue rank, owner, affected
-  repositories, dependencies, and views;
+  repositories, blockers, and views; the Issue holds the dependency details;
 - its `Status` field uses the detailed lifecycle: `Planned`, `Investigating`,
   `Designed`, `Approved`, `In Progress`, `Blocked`, `Validated`, `Released`,
   `Superseded`, and `Closed`;
@@ -111,7 +129,7 @@ Git remains authoritative for technical records:
   and commit them; GitHub Actions regenerates them and fails if they differ;
 - agents use the generated context and read-only GitHub/repository access to answer
   tracking questions; they do not receive implicit mutation authority;
-- incomplete historical metadata is marked as unclassified rather than inferred;
+- incomplete historical metadata is marked as unknown rather than inferred;
 - Project synchronization changes require explicit authorization, idempotent
   behavior, and reconciliation evidence.
 
@@ -123,7 +141,8 @@ migrations, repository ownership, or the decision/release evidence in Git.
 During investigation or implementation, a valid improvement that is unrelated to the
 primary task must be opened as a GitHub Issue using the `Ecosystem improvement`
 template and added to the `PF Ecosystem Improvements` Project. Do not expand the
-active brief, recommendation, or plan with unrelated work.
+active brief, recommendation, or plan with unrelated work. The new improvement then goes
+through the intake review described above.
 
 Every intake Issue must contain:
 
@@ -158,6 +177,350 @@ The existing documents demonstrate why this separation matters: implementation
 plans contain corrections and validation evidence, while recommendations and briefs
 are frozen design records. The GitHub Issue is the intake and coordination layer;
 those technical artifacts remain in Git.
+
+## Step 0 — Investigation
+
+For credential, shared-database, backup, or production-data work, also apply the
+[Operational reference](#operational-reference) at the end of this document.
+
+Start with an investigation when the request involves unknown consumers,
+production behavior, a suspected defect, an API/schema change, deletion,
+security, legal retention, or cross-repository behavior.
+
+The investigation must include:
+
+- date, scope, repositories inspected, and status;
+- current source-of-truth files and exact route/table/workflow locations;
+- observed consumers, traffic, logs, or production evidence, with timestamps;
+- current behavior and the behavior that is actually desired;
+- dependency/FK/schema ownership audit;
+- compatibility and migration risks;
+- open questions requiring a user decision;
+- a conclusion: proceed, redesign, defer, or close as non-actionable.
+
+Separate facts, inferences, and assumptions. Never promote historical traffic
+or a superseded recommendation into the current contract without rechecking
+OpenAPI and source code. The payroll operation-endpoint investigation is the
+model here: it explicitly distinguishes historical requests from the current
+surface and verifies OpenAPI, API docs, and Postman together.
+
+**Exit criteria:** the unknowns that affect scope are resolved or listed as
+explicit user decisions. If the investigation finds no change is needed, close
+it with that conclusion instead of manufacturing implementation work.
+
+## Step 1 — Brief
+
+The brief is the implementation-independent instruction that asks for a design
+recommendation. It must be precise enough that another agent can produce the
+same recommendation without rediscovering the system.
+
+Include:
+
+- objective and non-objectives;
+- affected repositories and architectural boundaries;
+- current behavior, with evidence from the investigation when present;
+- constraints and non-negotiable invariants;
+- compatibility and acceptance criteria stated as observable outcomes;
+- required documentation and synchronization work at a high level;
+- testing expectations at a high level;
+- cost and operational questions;
+- questions that must be answered before design or implementation;
+- requested recommendation format.
+
+The brief defines acceptance as observable outcomes. The recommendation
+converts those outcomes into verifiable criteria: tests, commands, expected
+responses, schema assertions, or release checks.
+
+The brief should not decide the exact route shape, DTO fields, migration
+algorithm, locking strategy, or error status unless an existing contract or an
+explicit user decision already fixes it. Those design decisions belong in the
+recommendation. This keeps the brief a problem/constraint/acceptance document
+instead of making the recommendation a confirmation exercise.
+
+**Exit criteria:** the brief is internally consistent, has no hidden scope, and
+all required user decisions are either confirmed or clearly marked as blockers.
+The brief is then frozen. Corrections become an amendment or a new superseding
+brief, not silent historical rewriting.
+
+## Step 2 — Recommendation
+
+The recommendation answers the brief against the real codebase. It is not an
+implementation log and must not claim that code exists unless it already
+existed before this work.
+
+A recommendation may reject part of the original request. It must say so
+plainly, as the batch lookup recommendation did for `pf-sheets` and as the
+spreadsheet recommendation did for computed-only columns.
+
+It must contain:
+
+1. executive recommendation and rejected alternatives;
+2. current-code evidence and affected call paths;
+3. domain/application/interface/infrastructure placement;
+4. exact API, DTO, port, persistence, and migration contracts;
+5. transaction, locking, idempotency, rollback, and error matrix;
+6. cross-repository sequencing and ownership;
+7. test strategy, including important negative and integration cases;
+8. docs/OpenAPI/Postman/workflow synchronization;
+9. rollout, compatibility, observability, and rollback strategy;
+10. cost impact, measured across applicable categories, and cheaper alternatives considered;
+11. explicit final decision and remaining user approvals.
+
+For Level M, mark non-applicable sections `N/A — <one-line reason>` rather
+than inventing architecture, migration, rollout, or cost detail that does not
+apply. Level L requires every applicable section and a reason for every N/A.
+Level S does not require a recommendation.
+
+The recommendation is a design-time decision record. During implementation,
+contract details may be corrected in the plan when the actual code or existing
+compatibility requires it. Once released, the source of truth for a public
+contract is the code, generated OpenAPI (or the Apps Script webapp interface),
+`docs/api.md`, and the synchronized Postman collection. The recommendation then
+becomes historical context; it must not be used to contradict the released
+contract. Record the correction and its reason in the plan's change log.
+
+Cost impact must identify the applicable category and measurement:
+
+- **Infrastructure:** services, instances, storage, network, database, and
+  scanning changes; estimate recurring and one-time cost.
+- **API/provider usage:** request volume, paid calls, quotas, cache effects,
+  and expected latency/cost changes.
+- **Data operations:** migration size, retention, backup, and query/storage
+  impact.
+- **Engineering/operations:** recurring maintenance, support, rollout, and
+  rollback complexity when infrastructure cost is zero.
+
+State the cheapest viable alternative considered and why it was rejected or
+selected. “No new infrastructure” is a valid conclusion, but it still needs to
+say what operational or engineering cost remains.
+
+### Decision gate and approval record
+
+Implementation does not begin while a recommendation still has unresolved
+decisions that can change the architecture, public contract, schema, retention
+policy, or destructive behavior. The user approves the recommendation or
+explicitly authorizes implementation despite those items.
+
+For Level M and L, `pf-product-owner` and `pf-tech-lead` must review the brief and the
+recommendation, in the order defined in the root
+[Standard flow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#standard-flow-by-change-type),
+before the status can become `approved`. Each must return `APPROVED` or
+`APPROVED WITH CONDITIONS`. Their verdicts are required inputs, not the approval: they
+never record `Approved`, and the user remains the only approver.
+
+Resolve every blocking condition, or record the user's explicit decision to override it,
+before implementation starts; a follow-up condition needs an owner but does not gate the
+next step. When the two agents disagree, the user decides: the product owner owns value,
+scope, and priority; the tech lead owns technical soundness and safety. Level S needs
+neither gate review; it receives the light product and technical checks defined in the
+root `AGENTS.md`.
+
+Record the gate in the artifact metadata, for example:
+
+```text
+Status: approved
+Product-review: approved with conditions (pf-product-owner, 2026-10-03; conditions resolved)
+Tech-review: approved with conditions (pf-tech-lead, 2026-10-03; conditions resolved)
+Approved: 2026-10-04 by Arturo (conversation | PR #N)
+Superseded-by: none
+```
+
+For a superseded artifact, preserve the old record and set:
+
+```text
+Status: superseded
+Superseded-by: <new-slug-or-artifact>
+```
+
+Do not infer approval from a conversational hint, a local test run, a commit, or
+an earlier unrelated approval.
+
+## Step 3 — Plan
+
+Before implementation, derive a living plan from the approved recommendation.
+The plan should contain:
+
+- status (use the controlled list in **Naming and status conventions**);
+- implementation slices in dependency order;
+- files/repositories expected to change;
+- migration and rollout order;
+- per-slice tests and exit criteria;
+- decisions made during implementation;
+- deviations and corrections, each with date and reason;
+- validation commands and results;
+- live-environment checks, if performed;
+- docs/Postman synchronization checklist;
+- change log and final release notes.
+
+Typical order:
+
+1. `pf-db` migration and seed changes, if required;
+2. domain/application ports and DTOs;
+3. infrastructure adapters and repositories;
+4. interface routes and dependency wiring;
+5. tests and fixtures;
+6. API docs, OpenAPI checks, Postman, and operational docs;
+7. local quality gates;
+8. commit/push and CI monitoring;
+9. deployment approval and smoke validation.
+
+A migration must land before code that depends on it reaches traffic. If no
+migration is needed, record the dependency audit and why.
+
+## Step 4 — Implementation
+
+Implement only the approved scope, preserving the architecture and existing
+behavior outside that scope.
+
+Scripts that touch GCP or Neon follow the [Operational reference](#operational-reference).
+
+During implementation:
+
+- update the living plan after each meaningful slice;
+- record discoveries and corrections with dates;
+- update the recommendation only if a design decision changes, and link to the
+  plan entry explaining why;
+- reuse existing pipelines rather than duplicating domain calculations;
+- add tests before declaring a new branch complete;
+- use synthetic fixtures and stub external services.
+
+For public APIs, verify the generated OpenAPI against `docs/api.md` and the
+Postman collection before committing. For schema work, verify migration
+upgrade/downgrade and update `pf-db` table/migration documentation.
+
+## Step 5 — Validation and release
+
+Run the narrowest relevant tests during development, then the repository's
+complete quality gate before push. For Python services this normally includes
+lint, formatting, dead-code, mypy, duplicate-code, full tests, coverage, and
+security scanning. For `pf-sheets`, use its Node/Apps Script lint and test
+workflow instead.
+
+Record in the plan:
+
+- commands and exact results;
+- known environmental blockers, such as unavailable Docker;
+- any tests intentionally not run and why;
+- generated OpenAPI/API/Postman comparison results;
+- deployment run IDs and final conclusions.
+
+Follow the owning repository's `AGENTS.md` for the mandatory pre-push active-run
+cleanup, explicit push authorization, manual approval rules, and post-push
+monitoring sequence.
+
+Only after explicit user authorization:
+
+1. create a conventional commit in each affected repository;
+2. push each repository independently;
+3. monitor the relevant workflow by commit SHA;
+4. investigate and fix failures rather than rerunning blindly;
+5. approve manual deployment gates only when explicitly requested;
+6. verify deployment smoke tests and record the final URL/run status.
+
+For Level M and L, before an improvement moves to `released` or `closed`, two acceptance
+gates are required, in the order defined in the root Standard flow. `pf-tech-lead` checks
+that each acceptance criterion is technically met and proven by the validation and
+release evidence (including the `pf-reviewer` summaries), that rollout and rollback were
+verified, and that technical debt and follow-ups have owners. `pf-product-owner` relies on
+that evidence and checks the delivered result against the brief's acceptance criteria, the
+plan's deviations, and the follow-up owners. Record both verdicts in the plan's change
+log; the user decides whether to release or close.
+
+A workflow is not “done” because push succeeded. It is done when the relevant
+checks and deployment outcome are known, or when a clearly documented external
+blocker remains.
+
+## Step 6 — Close and improve the process
+
+After validation or release, the plan must end with a short final summary:
+what shipped, what did not, which artifacts are authoritative, and which
+follow-ups remain. Update the single central index
+`index.md` with the final status, commit/run references, and
+authoritative contract locations. Keep unrelated follow-ups in their GitHub Issues and the GitHub Project. Do not
+create a second Markdown register. Ask explicitly: **did this work reveal a change
+needed in this workflow?** If yes, update this workflow through a normal documented
+change; do not let process changes exist only in memory.
+
+## Definition of done
+
+An improvement is complete when all applicable items are true:
+
+- **S:** relevant tests/quality gates pass and the commit description records
+  the change and verification;
+- **M:** the recommendation checklist is complete, tests/quality gates pass,
+  and any changed docs/contracts are synchronized;
+- **L:** investigation is closed or explicitly skipped with rationale, brief is
+  frozen, recommendation is approved, plan records implementation progress and
+  deviations, cross-repository sequencing is complete, and release/CI status is
+  recorded.
+
+For M and L, additionally, where applicable:
+
+- code follows the owning repository's architecture and language rules;
+- schema ownership and migration order are correct;
+- tests cover success, failure, rollback, compatibility, and concurrency;
+- required quality gates pass;
+- API docs, OpenAPI, Postman, and operational docs agree;
+- cost impact is recorded;
+- all affected repositories are committed and pushed only with authorization;
+- CI/deployment is monitored through its final state.
+
+For every level:
+
+- unresolved follow-ups have owners and are not disguised as completed work.
+
+## Naming and status conventions
+
+Use one `<ID>-<slug>` directory for every artifact of an improvement:
+
+```text
+records/<ID>-<slug>/
+├── investigation.md
+├── brief.md
+├── recommendation.md
+└── plan.md
+```
+
+For Level S, no proposal metadata is required. For Level M and L, begin each
+artifact with `Date`, `Status`, `Level`, `Scope`, `Related artifacts`,
+`Approved`, and `Superseded-by`.
+
+Use one controlled status list for every artifact and for the central index:
+
+```text
+planned | investigating | designed | approved | in progress | blocked |
+validated | released | superseded | closed
+```
+
+Meanings:
+
+- `planned`: work is identified but investigation/design has not started;
+- `investigating`: evidence collection is active;
+- `designed`: recommendation exists but its decision gate is not approved;
+- `approved`: the recommendation is explicitly approved for implementation;
+- `in progress`: implementation or validation is active;
+- `blocked`: progress cannot continue until an external dependency or user
+  decision is resolved;
+- `validated`: implementation and quality checks pass, but release/deployment
+  evidence is not complete or does not apply;
+- `released`: the approved change is deployed or otherwise made available in
+  its target environment, with the release evidence recorded;
+- `superseded`: replaced by another artifact or decision;
+- `closed`: investigated or designed work intentionally ended without a release,
+  including non-actionable findings.
+
+`Status` is lifecycle state only. Notes such as `metadata stale` or `release
+to verify` belong in a separate `Notes` field in the index or a change log.
+
+When a later session changes reality, preserve the prior conclusion in the
+change log and state which artifact is now authoritative. Do not leave two
+files that both claim to be the current source of truth.
+
+## Operational reference
+
+The sections below are reference material for credential, database, and cloud
+investigations. They are not lifecycle steps; Step 0 and Step 4 point here when a Level L
+change touches credentials, shared databases, or cloud resources.
 
 ## GCP access via Cloud Shell scripts
 When an agent needs to obtain information from or execute an action in GCP and
@@ -361,332 +724,3 @@ read-only inventory → access/consumer mapping → owner decision
 Skipping a gate requires a written risk decision and explicit owner approval; it
 must not be hidden as an implementation detail or replaced by a green provider
 command alone.
-
-Start with an investigation when the request involves unknown consumers,
-production behavior, a suspected defect, an API/schema change, deletion,
-security, legal retention, or cross-repository behavior.
-
-The investigation must include:
-
-- date, scope, repositories inspected, and status;
-- current source-of-truth files and exact route/table/workflow locations;
-- observed consumers, traffic, logs, or production evidence, with timestamps;
-- current behavior and the behavior that is actually desired;
-- dependency/FK/schema ownership audit;
-- compatibility and migration risks;
-- open questions requiring a user decision;
-- a conclusion: proceed, redesign, defer, or close as non-actionable.
-
-Separate facts, inferences, and assumptions. Never promote historical traffic
-or a superseded recommendation into the current contract without rechecking
-OpenAPI and source code. The payroll operation-endpoint investigation is the
-model here: it explicitly distinguishes historical requests from the current
-surface and verifies OpenAPI, API docs, and Postman together.
-
-**Exit criteria:** the unknowns that affect scope are resolved or listed as
-explicit user decisions. If the investigation finds no change is needed, close
-it with that conclusion instead of manufacturing implementation work.
-
-## Step 1 — Brief
-
-The brief is the implementation-independent instruction that asks for a design
-recommendation. It must be precise enough that another agent can produce the
-same recommendation without rediscovering the system.
-
-Include:
-
-- objective and non-objectives;
-- affected repositories and architectural boundaries;
-- current behavior, with evidence from the investigation when present;
-- constraints and non-negotiable invariants;
-- compatibility and acceptance criteria stated as observable outcomes;
-- required documentation and synchronization work at a high level;
-- testing expectations at a high level;
-- cost and operational questions;
-- questions that must be answered before design or implementation;
-- requested recommendation format.
-
-The brief defines acceptance as observable outcomes. The recommendation
-converts those outcomes into verifiable criteria: tests, commands, expected
-responses, schema assertions, or release checks.
-
-The brief should not decide the exact route shape, DTO fields, migration
-algorithm, locking strategy, or error status unless an existing contract or an
-explicit user decision already fixes it. Those design decisions belong in the
-recommendation. This keeps the brief a problem/constraint/acceptance document
-instead of making the recommendation a confirmation exercise.
-
-**Exit criteria:** the brief is internally consistent, has no hidden scope, and
-all required user decisions are either confirmed or clearly marked as blockers.
-The brief is then frozen. Corrections become an amendment or a new superseding
-brief, not silent historical rewriting.
-
-## Step 2 — Recommendation
-
-The recommendation answers the brief against the real codebase. It is not an
-implementation log and must not claim that code exists unless it already
-existed before this work.
-
-A recommendation may reject part of the original request. It must say so
-plainly, as the batch lookup recommendation did for `pf-sheets` and as the
-spreadsheet recommendation did for computed-only columns.
-
-It must contain:
-
-1. executive recommendation and rejected alternatives;
-2. current-code evidence and affected call paths;
-3. domain/application/interface/infrastructure placement;
-4. exact API, DTO, port, persistence, and migration contracts;
-5. transaction, locking, idempotency, rollback, and error matrix;
-6. cross-repository sequencing and ownership;
-7. test strategy, including important negative and integration cases;
-8. docs/OpenAPI/Postman/workflow synchronization;
-9. rollout, compatibility, observability, and rollback strategy;
-10. cost impact, measured across applicable categories, and cheaper alternatives considered;
-11. explicit final decision and remaining user approvals.
-
-For Level M, mark non-applicable sections `N/A — <one-line reason>` rather
-than inventing architecture, migration, rollout, or cost detail that does not
-apply. Level L requires every applicable section and a reason for every N/A.
-Level S does not require a recommendation.
-
-The recommendation is a design-time decision record. During implementation,
-contract details may be corrected in the plan when the actual code or existing
-compatibility requires it. Once released, the source of truth for a public
-contract is the code, generated OpenAPI (or the Apps Script webapp interface),
-`docs/api.md`, and the synchronized Postman collection. The recommendation then
-becomes historical context; it must not be used to contradict the released
-contract. Record the correction and its reason in the plan's change log.
-
-Cost impact must identify the applicable category and measurement:
-
-- **Infrastructure:** services, instances, storage, network, database, and
-  scanning changes; estimate recurring and one-time cost.
-- **API/provider usage:** request volume, paid calls, quotas, cache effects,
-  and expected latency/cost changes.
-- **Data operations:** migration size, retention, backup, and query/storage
-  impact.
-- **Engineering/operations:** recurring maintenance, support, rollout, and
-  rollback complexity when infrastructure cost is zero.
-
-State the cheapest viable alternative considered and why it was rejected or
-selected. “No new infrastructure” is a valid conclusion, but it still needs to
-say what operational or engineering cost remains.
-
-### Decision gate and approval record
-
-Implementation does not begin while a recommendation still has unresolved
-decisions that can change the architecture, public contract, schema, retention
-policy, or destructive behavior. The user approves the recommendation or
-explicitly authorizes implementation despite those items.
-
-For Level M and L, two agents must review the brief and the recommendation before the
-status can become `approved`: `pf-product-owner` first (is the work worth doing, at this
-scope and cost?) and `pf-tech-lead` second (is the design technically sound and safe to
-ship?). Each must return `APPROVED` or `APPROVED WITH CONDITIONS`. Their verdicts are
-required inputs, not the approval: they never record `Approved`, and the user remains
-the only approver. Resolve every blocking condition, or record the user's explicit
-decision to override it, before implementation starts; a follow-up condition needs an
-owner but does not gate the next step. When the two agents disagree, the user decides:
-the product owner owns value, scope, and priority; the tech lead owns technical
-soundness and safety. Level S needs neither gate review; it receives the light product
-and technical checks defined in the root `AGENTS.md`.
-
-Record the gate in the artifact metadata, for example:
-
-```text
-Status: approved
-Product-review: approved with conditions (pf-product-owner, 2026-10-03; conditions resolved)
-Tech-review: approved with conditions (pf-tech-lead, 2026-10-03; conditions resolved)
-Approved: 2026-10-04 by Arturo (conversation | PR #N)
-Superseded-by: none
-```
-
-For a superseded artifact, preserve the old record and set:
-
-```text
-Status: superseded
-Superseded-by: <new-slug-or-artifact>
-```
-
-Do not infer approval from a conversational hint, a local test run, a commit, or
-an earlier unrelated approval.
-
-## Step 3 — Plan
-
-Before implementation, derive a living plan from the approved recommendation.
-The plan should contain:
-
-- status (use the controlled list in **Naming and status conventions**);
-- implementation slices in dependency order;
-- files/repositories expected to change;
-- migration and rollout order;
-- per-slice tests and exit criteria;
-- decisions made during implementation;
-- deviations and corrections, each with date and reason;
-- validation commands and results;
-- live-environment checks, if performed;
-- docs/Postman synchronization checklist;
-- change log and final release notes.
-
-Typical order:
-
-1. `pf-db` migration and seed changes, if required;
-2. domain/application ports and DTOs;
-3. infrastructure adapters and repositories;
-4. interface routes and dependency wiring;
-5. tests and fixtures;
-6. API docs, OpenAPI checks, Postman, and operational docs;
-7. local quality gates;
-8. commit/push and CI monitoring;
-9. deployment approval and smoke validation.
-
-A migration must land before code that depends on it reaches traffic. If no
-migration is needed, record the dependency audit and why.
-
-## Step 4 — Implementation
-
-Implement only the approved scope, preserving the architecture and existing
-behavior outside that scope.
-
-During implementation:
-
-- update the living plan after each meaningful slice;
-- record discoveries and corrections with dates;
-- update the recommendation only if a design decision changes, and link to the
-  plan entry explaining why;
-- reuse existing pipelines rather than duplicating domain calculations;
-- add tests before declaring a new branch complete;
-- use synthetic fixtures and stub external services.
-
-For public APIs, verify the generated OpenAPI against `docs/api.md` and the
-Postman collection before committing. For schema work, verify migration
-upgrade/downgrade and update `pf-db` table/migration documentation.
-
-## Step 5 — Validation and release
-
-Run the narrowest relevant tests during development, then the repository's
-complete quality gate before push. For Python services this normally includes
-lint, formatting, dead-code, mypy, duplicate-code, full tests, coverage, and
-security scanning. For `pf-sheets`, use its Node/Apps Script lint and test
-workflow instead.
-
-Record in the plan:
-
-- commands and exact results;
-- known environmental blockers, such as unavailable Docker;
-- any tests intentionally not run and why;
-- generated OpenAPI/API/Postman comparison results;
-- deployment run IDs and final conclusions.
-
-Follow the owning repository's `AGENTS.md` for the mandatory pre-push active-run
-cleanup, explicit push authorization, manual approval rules, and post-push
-monitoring sequence.
-
-Only after explicit user authorization:
-
-1. create a conventional commit in each affected repository;
-2. push each repository independently;
-3. monitor the relevant workflow by commit SHA;
-4. investigate and fix failures rather than rerunning blindly;
-5. approve manual deployment gates only when explicitly requested;
-6. verify deployment smoke tests and record the final URL/run status.
-
-For Level M and L, before an improvement moves to `released` or `closed`, run two
-acceptance gates in this order. First `pf-tech-lead`: it checks that each acceptance
-criterion is technically met and proven by the validation and release evidence (including
-the `pf-reviewer` summaries), that rollout and rollback were verified, and that technical
-debt and follow-ups have owners. Then `pf-product-owner`, which relies on that evidence: it
-checks the delivered result against the brief's acceptance criteria, the plan's deviations,
-and the follow-up owners. Record both verdicts in the plan's change log; the user decides
-whether to release or close.
-
-A workflow is not “done” because push succeeded. It is done when the relevant
-checks and deployment outcome are known, or when a clearly documented external
-blocker remains.
-
-## Step 6 — Close and improve the process
-
-After validation or release, the plan must end with a short final summary:
-what shipped, what did not, which artifacts are authoritative, and which
-follow-ups remain. Update the single central index
-`index.md` with the final status, commit/run references, and
-authoritative contract locations. Keep unrelated follow-ups in their GitHub Issues and the GitHub Project. Do not
-create a second Markdown register. Ask explicitly: **did this work reveal a change
-needed in this workflow?** If yes, update this workflow through a normal documented
-change; do not let process changes exist only in memory.
-
-## Definition of done
-
-An improvement is complete when all applicable items are true:
-
-- **S:** relevant tests/quality gates pass and the commit description records
-  the change and verification;
-- **M:** the recommendation checklist is complete, tests/quality gates pass,
-  and any changed docs/contracts are synchronized;
-- **L:** investigation is closed or explicitly skipped with rationale, brief is
-  frozen, recommendation is approved, plan records implementation progress and
-  deviations, cross-repository sequencing is complete, and release/CI status is
-  recorded.
-
-For M and L, additionally, where applicable:
-
-- code follows the owning repository's architecture and language rules;
-- schema ownership and migration order are correct;
-- tests cover success, failure, rollback, compatibility, and concurrency;
-- required quality gates pass;
-- API docs, OpenAPI, Postman, and operational docs agree;
-- cost impact is recorded;
-- all affected repositories are committed and pushed only with authorization;
-- CI/deployment is monitored through its final state.
-
-For every level:
-
-- unresolved follow-ups have owners and are not disguised as completed work.
-
-## Naming and status conventions
-
-Use one `<ID>-<slug>` directory for every artifact of an improvement:
-
-```text
-records/<ID>-<slug>/
-├── investigation.md
-├── brief.md
-├── recommendation.md
-└── plan.md
-```
-
-For Level S, no proposal metadata is required. For Level M and L, begin each
-artifact with `Date`, `Status`, `Level`, `Scope`, `Related artifacts`,
-`Approved`, and `Superseded-by`.
-
-Use one controlled status list for every artifact and for the central index:
-
-```text
-planned | investigating | designed | approved | in progress | blocked |
-validated | released | superseded | closed
-```
-
-Meanings:
-
-- `planned`: work is identified but investigation/design has not started;
-- `investigating`: evidence collection is active;
-- `designed`: recommendation exists but its decision gate is not approved;
-- `approved`: the recommendation is explicitly approved for implementation;
-- `in progress`: implementation or validation is active;
-- `blocked`: progress cannot continue until an external dependency or user
-  decision is resolved;
-- `validated`: implementation and quality checks pass, but release/deployment
-  evidence is not complete or does not apply;
-- `released`: the approved change is deployed or otherwise made available in
-  its target environment, with the release evidence recorded;
-- `superseded`: replaced by another artifact or decision;
-- `closed`: investigated or designed work intentionally ended without a release,
-  including non-actionable findings.
-
-`Status` is lifecycle state only. Notes such as `metadata stale` or `release
-to verify` belong in a separate `Notes` field in the index or a change log.
-
-When a later session changes reality, preserve the prior conclusion in the
-change log and state which artifact is now authoritative. Do not leave two
-files that both claim to be the current source of truth.
