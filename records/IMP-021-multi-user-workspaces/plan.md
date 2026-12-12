@@ -1,7 +1,7 @@
 # Plan: multi-user identity and workspaces
 
 Date: 2026-12-01  
-Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; remaining: merge of the closeout pull requests and the coordination closeout (Issue and Project), after owner acceptance on 2026-12-12; the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
+Status: runtime rollout, Postman validation, income ownership enforcement, and lifecycle tests complete; released on 2026-12-12 after owner acceptance (Project Status `Released`, coordination Issue closed as completed); follow-ups are tracked as IMP-034 to IMP-040; the non-production multi-user environment is deferred by owner decision; `pf-db` migrations 0026 through 0030 applied
 Level: L
 
 Approval history: not recorded in the original artifacts (unknown). The product-owner acceptance review of 2026-12-11 is recorded in section 11.
