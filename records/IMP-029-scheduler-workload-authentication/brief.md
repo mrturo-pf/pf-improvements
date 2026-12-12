@@ -33,7 +33,7 @@ Provide a first-class workload identity for scheduled operations. A scheduler-tr
 ## Phases
 
 - **Phase A, contract (roadmap order 1, no code):** principal types, workload identities by role name, scope catalog with exact routes, deny-by-default policy schema, explicit denial of income/user/workspace routes, trusted proxy-to-reference context, runner outbound token configuration.
-- **Phase B, implementation (roadmap order 3):** proxy workload branch with an empty policy, reference enforcement on `/sync` (only if the contract picks option (a), see the recommendation), runner token minting, a separate proxy PR that enables the allowlist, Postman negative cases and docs.
+- **Phase B, implementation (roadmap order 3):** proxy workload branch with an empty policy, reference enforcement on `/sync` (documentation only, option (b) decided), runner token minting, a separate proxy PR that enables the allowlist, Postman negative cases and docs.
 
 ## Non-objectives
 
@@ -45,17 +45,17 @@ Provide a first-class workload identity for scheduled operations. A scheduler-tr
 ## Affected repositories
 
 - `pf-svc-gateway-proxy` (verification and policy)
-- `pf-svc-reference` (route checks and docs; enforcement is conditional)
+- `pf-svc-reference` (documentation only; option (b) decided)
 - `gcp-scheduler-runner` (external dependency, outside `modules/`; see governance below)
 - `pf-postman` (negative cases)
 - `pf-base` root `AGENTS.md` (short trusted-context rule and the runner entry)
 
-No `pf-svc-common`, `pf-db`, or `pf-sheets` change. IAM: an allowlist entry plus the confirmed runner runtime service account; no new grant.
+No `pf-svc-common`, `pf-db`, or `pf-sheets` change. IAM: an allowlist entry and a dedicated runner runtime service account; the runner account gets no grant and its deployer gets one narrow `actAs` on that account (owner decision 2).
 
 ## Owner decisions (2026-12-12)
 
-1. Reference: option (a), reference verifies the caller is the proxy runtime service account, if it stays small; otherwise option (b), document the IAM-only boundary as residual risk owned by `IMP-046`. A header-presence check alone is not acceptable.
-2. Runner: documented as an external dependency in the root repository map with minimal rules (token only for configured PF endpoints, named runtime service account, no retries on 401/403); no `AGENTS.md` or move into `modules/` in this item. Branch protection and required checks are confirmed before the runner changes.
+1. Reference: option (b), decided 2026-12-12 after `pf-thinker` showed option (a) is not small (it changes the shared deploy workflow and rests on an unverified Cloud Run behavior). Reference enforces nothing in this item; the IAM-only boundary is documented as residual risk owned by `IMP-046`, on the condition that only the proxy and income runtime service accounts hold `run.invoker` on reference. A header-presence check alone is never acceptable.
+2. Runner: a dedicated runtime service account is created with one narrow `actAs` grant for its deployer (an exception to "no new grant"); it is documented as an external dependency in the root repository map with minimal rules (token only for configured PF endpoints, named runtime service account, no retries on 401/403); no `AGENTS.md` or move into `modules/` in this item. Branch protection and required checks are confirmed before the runner changes.
 3. The runner's long-lived deploy JSON key is a follow-up (`IMP-025`), not a blocker; it must be closed before the user allowlist widens.
 4. Rollback operator is the owner, in a low-use window; the plan names the previous Cloud Run revision and the exact command.
 5. Project queue rank: Phase A at order 1, Phase B at order 3 (the Project is updated by the owner's command; it is not done yet).
