@@ -26,7 +26,7 @@ Define and record the validation gate that must pass before any identity is adde
 ## Current behavior
 
 - IMP-021 keeps registration closed: the production allowlist holds a single active entry, the legacy owner (the test identity's entry was revoked on 2026-12-12), and the brief and recommendation say it must stay closed until a final validation gate passes. The gate itself is not defined as a checklist.
-- Known prerequisites are tracked separately: IMP-034 (per-user uniqueness, which currently reveals whether a name or id exists in another user's data), IMP-036 (backend user-context trust model), and IMP-039 (deferred multi-user validation).
+- Known prerequisites are tracked separately: IMP-034 (per-user uniqueness, which currently reveals whether a name or id exists in another user's data), IMP-036 (backend user-context trust model), IMP-039 (deferred multi-user validation), and IMP-041 (user service hardening, in particular binding invitation acceptance to the verified identity).
 
 Discovered in: `records/IMP-021-multi-user-workspaces/brief.md (registration stays closed until the final validation gate)`.
 
@@ -39,4 +39,4 @@ Discovered in: `records/IMP-021-multi-user-workspaces/brief.md (registration sta
 
 1. A recorded gate checklist lists the prerequisites, the evidence required for each, and who approves.
 2. Adding an allowlist entry or opening registration requires the gate to be completed and referenced.
-3. The prerequisites IMP-034, IMP-036, and IMP-039 are completed or explicitly accepted with their risk.
+3. The prerequisites IMP-034, IMP-036, IMP-039, and IMP-041 are completed or explicitly accepted with their risk.

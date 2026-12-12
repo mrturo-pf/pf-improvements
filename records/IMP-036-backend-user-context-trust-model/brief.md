@@ -29,6 +29,7 @@ Close the gap that any identity allowed to invoke a backend Cloud Run service (d
 - Today's invokers: `pf-svc-income` accepts the proxy identity and its own deployer service account; `pf-svc-user` accepts the proxy identity and its own deployer; `pf-svc-reference` accepts the proxy identity and the `pf-svc-income` identity (the documented transitional call).
 - By design, `pf-svc-income` accepts any request that reaches it carrying one valid `X-PF-User-ID` and `X-PF-User-Status: ACTIVE`. The IMP-021 verification confirmed, with an operator identity against the private service, that missing, malformed, or non-active contexts are rejected; it deliberately never sent a valid active context, so acting as an arbitrary user is inferred from the code, not demonstrated.
 - Any identity allowed to invoke a backend (a deployer service account, or an operator with a project-level role) can therefore act as any user.
+- Reported by the retrospective technical review of IMP-021 (a read-only agent; code references are in `records/IMP-021-multi-user-workspaces/plan.md` section 12). Re-verify each point in the code as the first step of the plan. `pf-svc-user` trusts the `X-PF-Auth-Time` header and does not check the user status header, so any identity allowed to invoke it can forge a recent authentication time and call self-deactivation for any user id. Self-deactivation is irreversible (there is no reactivation endpoint), so this includes the legacy owner. Project-level operator roles can also invoke the backends: an operator invoked income directly during the IMP-021 verification.
 
 Discovered in: `records/IMP-021-multi-user-workspaces/evidence/income-direct-fail-closed-2026-12-11.md (an operator identity can call income directly)`.
 
@@ -44,3 +45,4 @@ Discovered in: `records/IMP-021-multi-user-workspaces/evidence/income-direct-fai
 2. A decision (recommendation) compares at least: a stricter invoker set, a signed or verifiable user context, and propagating the user token to the backends, with cost and operability.
 3. The chosen control, or an explicitly accepted risk, is implemented or recorded, with tests showing that a non-proxy caller cannot act as an arbitrary user.
 4. Postman, API documentation, and the proxy and service contracts are updated in the same change set.
+5. The irreversible self-deactivation cannot be triggered by a caller other than the proxy acting for the authenticated user, with a test, and the model states what project-level invokers can do.

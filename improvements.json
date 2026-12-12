@@ -873,6 +873,63 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/78",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-040-allowlist-expansion-gate/plan.md",
       "next_action": "Write the gate checklist (prerequisites, evidence required, who approves) and require its completion before any allowlist change."
+    },
+    {
+      "id": "IMP-041",
+      "slug": "user-service-hardening",
+      "level": "M",
+      "type": "security",
+      "owner": "pf-svc-user",
+      "affected": [
+        "pf-svc-user"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/80",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-041-user-service-hardening/plan.md",
+      "next_action": "Re-verify each reported gap in the code, then write the recommendation. The invitation-acceptance binding is the priority: it is a prerequisite for widening the allowlist (IMP-040)."
+    },
+    {
+      "id": "IMP-042",
+      "slug": "proxy-context-cache-binding",
+      "level": "S",
+      "type": "security",
+      "owner": "pf-svc-gateway-proxy",
+      "affected": [
+        "pf-svc-gateway-proxy"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/81",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-042-proxy-context-cache-binding/plan.md",
+      "next_action": "Re-verify the reported gap in `pf_svc_gateway_proxy/main.py` (the cache-hit path re-checks the status but not the user id), add a failing test, then fix it."
+    },
+    {
+      "id": "IMP-043",
+      "slug": "gateway-config-drift-check",
+      "level": "M",
+      "type": "operations",
+      "owner": "pf-svc-common",
+      "affected": [
+        "pf-svc-common",
+        "pf-svc-gateway-proxy"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/82",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-043-gateway-config-drift-check/plan.md",
+      "next_action": "Design a read-only comparison of the route map against the active gateway configuration (paths, security, backend, deadline) that can run in CI or a release checklist, and document the apply and rollback procedure."
+    },
+    {
+      "id": "IMP-044",
+      "slug": "migration-downgrade-safety",
+      "level": "M",
+      "type": "data/schema",
+      "owner": "pf-db",
+      "affected": [
+        "pf-db"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/83",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md",
+      "next_action": "Replace the unguarded downgrades with guarded or refusing ones that follow the model of migration 0030, and reconcile the `AGENTS.md` statements about automatic versus controlled migration."
     }
   ]
 }
