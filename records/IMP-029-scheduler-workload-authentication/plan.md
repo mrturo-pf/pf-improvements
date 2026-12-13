@@ -62,17 +62,17 @@ Proxy first, then reference, then the runner, as in the roadmap.
 - [ ] Proxy: a valid scheduler principal can invoke only the allowlisted operation.
 - [ ] Proxy: a valid user token still follows user introspection and still reaches `/sync` (no workload-only routes exist in this item; `IMP-046` changes that).
 - [ ] Proxy: a request with no caller token, carrying only the gateway's own Google token in `Authorization`, is `401`; path-normalization bypasses are denied.
-- [ ] Proxy: introspection call count is asserted as zero on the workload path.
-- [ ] Proxy: a valid workload calling an income or user route is denied (B4).
-- [ ] Workload requests leave the `USR_` record count unchanged before and after the run (B5).
+- [x] Proxy: introspection call count is asserted as zero on the workload path.
+- [x] Proxy: a valid workload calling an income or user route is denied (B4).
+- [x] Workload requests leave the `USR_` record count unchanged before and after the run (B5; see the evidence section at the end).
 - [ ] Proxy: workload requests never emit `X-PF-User-ID`, `X-PF-User-Status`, or call user introspection; a caller-supplied equivalent is dropped.
 - [ ] Reference (option (b)): income's direct reads from reference keep working and reference ignores the `X-PF-Principal*` headers.
-- [ ] Rollback proof (B8): reverting the enabling PR or shifting to the named revision denies the next workload call, and re-enabling restores it.
+- [x] Rollback proof (B8, emergency path, done 2026-12-13; see the evidence section at the end): reverting the enabling PR or shifting to the named revision denies the next workload call, and re-enabling restores it.
 - [ ] A missing or malformed `WORKLOAD_AUDIENCE` or policy (including a policy mangled by comma splitting in `--set-env-vars`) denies workloads, does not fail at startup, and leaves the user path working.
 - [ ] Both Google issuer forms are accepted, an unknown issuer is `401`, and an unknown principal and an allowlisted principal without the scope get the same response.
 - [ ] The workload path never reads or writes `_user_context_cache`, and policy matching uses the exact forwarded path string.
 - [ ] Repeated sync calls are safe and observable (retries, duplicates).
-- [ ] B3 data check: sanitized count of missing dates per series from the last successful sync (order 0) to today, before and after the run.
+- [x] B3 data check (done 2026-12-13, see the status update below): sanitized count of missing dates per series from the last successful sync (order 0) to today, before and after the run.
 - [ ] Postman and integration tests cover positive and negative cases without committed credentials.
 - [ ] Sanitized logs and metrics show principal type, operation, request ID, status, and latency without token leakage.
 
@@ -178,3 +178,51 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 - Decide whether to delete the stale `ENDPOINTS` variable in the runner's `GCP` environment (the workflow does not use it).
 - The root `AGENTS.md` and agent-runtime configuration have the owner's own uncommitted work; the guard edits made in this session sit inside it and should be reviewed before committing.
 
+
+## Status update (2026-12-13): runner deployed, denial verified (C7)
+
+- Runner commits on `main` of `gcp-scheduler-runner`: `8fa8fe0` (workload authentication) and `b398ff2` (pylint and mypy fixes). The first push failed the CI quality gate on lint only (nothing deployed); the second passed it. The owner approved the `GCP` deployment (run 49124646240); `deploy` and `setup-scheduler` succeeded.
+- Review findings H1, M1, M2, M3, L1, L2, L3, L4, L6, L7 are fixed with tests (406 tests, 100% coverage). `pf-reviewer` returned READY with a limited read (it could not see the git diff or run tests); the later `execute_request` malformed-`auth` guard and the lint and type fixes were not re-reviewed.
+- Manual run of the scheduler job at 15:05 UTC with the proxy policy still empty: the runner returned `500` (one endpoint failed, none had warnings), as designed. The proxy log shows `workload_auth_decision outcome=denied principal=scheduler-runner principal_type=workload reason_code=scope_not_granted` and `POST /reference/sync` `403`. This closes C7.
+- Side effect to note: the job's retry count is 1, so Cloud Scheduler re-ran the whole list after the `500` about one minute later (a second denial, new request ID). The non-PF endpoint therefore ran twice. Once the proxy grants `reference.sync` the PF endpoint should return `200` and the job will no longer retry.
+- Next: separate proxy PR granting `reference.sync` to the runner principal, a manual run, the B3 data check, B8, and the acceptance gates.
+
+## Status update (2026-12-13, later): reference.sync granted, end-to-end run verified
+
+- Proxy PR #46 (`pf-svc-gateway-proxy`, grants `reference.sync` to `scheduler-runner` only) was reviewed (`pf-reviewer` READY), passed its four required checks, was merged, and deployed as revision `pf-svc-gateway-proxy-00043-bvn` (100% traffic). Emergency rollback target: `00042-sbr`; normal rollback: revert PR #46.
+- Manual run of the scheduler job at 15:28 UTC: the runner returned `200` once (no scheduler retry). The proxy logged `workload_auth_decision outcome=allowed principal=scheduler-runner principal_type=workload reason_code=granted scope=reference.sync service=reference` and `POST /reference/sync` `200`; `pf-svc-reference` handled `POST /sync` with the same request ID and returned `200`. The request ID propagated unchanged from proxy to backend.
+- Not done yet: B3 data check (the content written by the sync was not inspected), B8, and the technical and product review acceptance gates.
+
+## B3 data check after the run (2026-12-13, read-only `SELECT`s, counts and dates only)
+
+- Missing dates after the 15:28 UTC run: none in any series. UF has every date from 2026-11-13 to 2026-12-31 (0 missing, 0 duplicated dates). USD and EUR end on 2026-12-11 (a Friday; 12 and 13 December are a weekend) with 250 and 249 rows in 365 days and 20 in 30 days. UTM ends 2026-12 and IPC_CL ends 2026-11 (12 rows each over 12 months). Income tax brackets for 2026: 96 rows (12 months), the last starting 2026-12-01, so the gap closed on 2026-12-12 is still closed.
+- What this run wrote: 20 UF rows dated 2026-12-12 to 2026-12-31 carry `created_at` between 15:28:20 and 15:28:23 UTC (the window of the `POST /sync` request); no other series changed except one USD and one EUR row dated after the baseline. The baseline already listed UF through 2026-12-31, so those rows were most likely rewritten by an upsert that also sets `created_at`, not new dates; this was not confirmed in the `pf-svc-reference` code.
+- Nothing was written by this check. B8 (rollback proof) and the two acceptance gates are still open.
+
+## Evidence: B5, B6 (partial), B7 and the UF upsert (2026-12-13, read-only)
+
+- **UF upsert confirmed in code:** `pf-svc-reference` `market_data_repository.py` writes exchange rates with `ON CONFLICT (currency_code, rate_date) DO UPDATE` and sets `value_clp`, `source` and `created_at = now()` on conflict (the comment says the refresh is deliberate). So the 20 UF rows with `created_at` at 15:28 UTC were rewritten rows, not new dates; this corrects the "most likely" wording in the B3 section above.
+- **B5:** after the run, `USR_USER` 2, `USR_WORKSPACE` 0, `USR_WORKSPACE_MEMBER` 0, `USR_WORKSPACE_INVITATION` 0, `USR_IDENTITY_ACTION_OUTBOX` 2, `USR_REGISTRATION_ALLOWLIST` 2. The latest `created_at` and `updated_at` in `USR_USER` are 2026-12-12 02:57 UTC, before the 2026-12-13 15:28 UTC run, so the run created or changed no user row (counts only, no identities recorded).
+- **B7:** the logs of the runner (35 entries), the proxy (96) and reference (115) for 2026-12-13 15:00 to 15:40 UTC contain no JWT-shaped string, no `Bearer` value and no `Authorization` header text (pattern scan; counts only).
+- **B6:** not proven by values yet. The upsert is deterministic (same inputs give the same `value_clp` and `source`; only `created_at` changes), but a value comparison across two syncs will be taken during the B8 sequence.
+
+## Evidence: runner follow-ups deployed, B8 and B6 (2026-12-13)
+
+- **Runner follow-up `297591a`** (`pf-reviewer` READY; 411 tests, 100% coverage, `envtool.sh code-check --ci` clean): `auth.audience` must equal `PF_WORKLOAD_AUDIENCE` (fail closed when unset; also in `execute_request`); `gcloud run deploy` sets `--service-account` explicitly (the account the service already used); the Todoist endpoint has `"max_attempts": 1`. Deployed after the owner's approval (run 49129780930): revision `gcp-scheduler-runner-00039-9cb` at 100%, same runtime account, both workload variables set, both endpoints at `max_attempts` 1, scheduler job enabled with retry count 1.
+- **B8 (emergency rollback path):** proxy traffic was moved from `00043-bvn` to `00042-sbr` (100%) with `gcloud run services update-traffic --to-revisions=pf-svc-gateway-proxy-00042-sbr=100`, then the job was run: `00042-sbr` returned `403` and logged `outcome=denied principal=scheduler-runner reason_code=scope_not_granted` (request_id `1d4d60b6-01ea-4c06-b4fd-c468f5b06506`); the runner returned `500`. About 15 s later traffic was restored with `gcloud run services update-traffic --to-latest` (100% on `00043-bvn`, which is latest). Cloud Scheduler's one retry (15:54:38 UTC) then reached `00043-bvn`: `outcome=allowed reason_code=granted scope=reference.sync` (request_id `2cc3dc60-cd84-469b-a7af-1cf7c46f495a`), reference `POST /sync` `200`, runner `200`. Pinned traffic after the test is back on latest. Revert of PR #46 as the primary rollback was not exercised (it would merge and deploy a new revision with empty grants); the emergency path is the one that had no proof.
+- **B6:** an md5 over the ordered values of `REF_RATE_VALUE`, `REF_ECON_INDEX` and `REF_TAX_BRCKT` (14856, 167 and 1308 rows) was identical before and after the second sync (15:54 UTC): the second sync left every value and source unchanged (only `created_at` is rewritten by the upsert).
+- Because Todoist now has `max_attempts` 1, the denied run re-ran the list once through the scheduler retry (one extra Todoist call).
+- Still open: B2 (the scheduled 04:30 UTC run), B9 documentation (proxy `docs/operations.md`, `pf-postman`), the root `AGENTS.md` trusted-context rule, B4 evidence record, committing this plan and merging the pending PRs, and the owner's recording of the two acceptance gates.
+
+## Evidence: B9 documentation PRs (2026-12-13)
+
+- `pf-svc-gateway-proxy` PR #47: `docs/operations.md` timeout corrected to 300 s and the `X-API-Key` wording retired (it was retired by `IMP-021`; the proxy strips it). `pf-postman` PR #34: the collection description no longer says the gateway validates `X-API-Key`. `pf-base` PR #102: the shared trusted caller context rule in the root `AGENTS.md`. All three: required checks pass, strict docs check 0 findings; awaiting the owner's merge.
+- **Deliberate deviation from contract section 10:** no `POST /reference/sync` negative-case requests were added to Postman, because `pf-postman`'s own invariant forbids requests whose only purpose is to demonstrate errors; those cases stay in automated tests (`pf-svc-gateway-proxy` `tests/test_workload_auth.py`) and in the reference API docs. The brief's B9 wording should be read accordingly (owner to confirm).
+- A2 (the `IMP-045` and `IMP-046` briefs cite the contract) was already satisfied.
+
+## Evidence: B9 merged, B4 and run.invoker check (2026-12-13)
+
+- **Merged and deployed:** `pf-svc-gateway-proxy` #47, `pf-postman` #34 and `pf-base` #102 (all merged 16:02-16:03 UTC); `pf-svc-reference` #42 and `pf-improvements` #95 were already merged (2026-12-12). The proxy redeployed from #47 as revision `pf-svc-gateway-proxy-00044-4mx` at 100% traffic, with `WORKLOAD_AUDIENCE` and both runner principal variables still set; the `reference.sync` grant is unchanged.
+- **B4:** `tests/test_workload_auth.py` in `pf-svc-gateway-proxy` at merge commit `4f0211d`: 209 passed. It includes `test_workload_token_on_income_and_user_routes_is_403` (a valid workload on income and user routes is denied) and asserts the captured user-introspection calls are empty on the workload path.
+- **`run.invoker` holders (re-check at close):** `pf-svc-reference`: only the proxy and income service accounts (the option (b) condition still holds). `pf-svc-income`: the proxy and the income deployer. `pf-svc-user`: the proxy and the user deployer. `pf-svc-gateway-proxy`: the API Gateway accounts and the proxy account. `gcp-scheduler-runner`: only the scheduler OIDC account. No human or `allUsers` binding on any of them. (Names only, no emails.)
+- **Still open:** B2 (the 04:30 UTC scheduled run), the owner's recording of the two acceptance gates, the stale runner `ENDPOINTS` variable decision, the tax-bracket sync follow-up Issue, and committing the plan updates in `pf-improvements`.
