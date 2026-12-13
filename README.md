@@ -66,9 +66,9 @@ wins, and the roadmap is updated in the same change that updates the Project ran
 
 ## Using agents in the workflow
 
-All agent work is run by [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.claude/agents/pf-orchestrator.md), the single agent this
-repository refers to. Start Claude Code from the `pf` workspace as
-`claude --agent pf-orchestrator`; it owns the roles per workflow step, the order of the
+All agent work is coordinated by [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-orchestrator.md), the single role this
+repository refers to. Start the active agent runtime from the `pf` workspace and select
+its `pf-orchestrator` adapter; it owns the roles per workflow step, the order of the
 product and technical reviews, the change levels (S, M, L), the light checks for lower
 levels, the loops for design and code exploration, and the stop rules. The lifecycle gates
 stay in [`workflow.md`](workflow.md).

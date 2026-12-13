@@ -49,8 +49,8 @@ instructions.
 Every new improvement registered in this repository, at any level, is defined at intake
 before its Issue and artifacts are created. Work done as routine, without registering an
 improvement, is not covered. The sequence of agents, the two-round limit, and how
-design and code-exploration help are brought in are defined once in [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.claude/agents/pf-orchestrator.md),
-which is the only agent referenced from this repository.
+design and code-exploration help are brought in are defined once in [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-orchestrator.md),
+which is the only role referenced from this repository.
 
 The lifecycle requires that the result be an **Intake proposal** with the proposed level
 (using the sizing below), objective, non-objectives, scope, acceptance criteria,
@@ -300,7 +300,7 @@ decisions that can change the architecture, public contract, schema, retention
 policy, or destructive behavior. The user approves the recommendation or
 explicitly authorizes implementation despite those items.
 
-For Level M and L, the product review and the technical review, run by [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.claude/agents/pf-orchestrator.md)
+For Level M and L, the product review and the technical review, run according to [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-orchestrator.md)
 in the order it defines, must review the brief and the recommendation before the status
 can become `approved`. Each must return `APPROVED` or
 `APPROVED WITH CONDITIONS`. Their verdicts are required inputs, not the approval: they
