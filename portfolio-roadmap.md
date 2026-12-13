@@ -36,7 +36,7 @@ Existing capabilities remain dependencies:
 
 ## Proposed execution order
 
-Revised 2026-12-12 after a portfolio review by `pf-product-owner` and `pf-tech-lead`. The
+Revised 2026-12-12 after a portfolio review by product review and technical review. The
 rules are: urgent first (production failing, privacy, data loss), then the simplest work,
 grouping tasks that touch the same repository. The dependency chain above is never
 reordered. `IMP-021` is released and `IMP-030` is released; neither is ranked. [OP] marks a

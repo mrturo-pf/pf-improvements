@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: proposed; registered after the intake review of 2026-12-12 (`pf-product-owner`, `pf-tech-lead`, and `pf-thinker`)
+Status: proposed; registered after the intake review of 2026-12-12 (product review, technical review, and design)
 
 Level: L
 

@@ -6,9 +6,9 @@ Revised: 2026-12-12 (after the intake review and the owner decisions in the brie
 
 Status: approved by the owner on 2026-12-12 with the product and technical conditions below; Phase A may start, Phase B is blocked until its conditions are met (see the plan change log)
 
-Product-review: APPROVED WITH CONDITIONS (pf-product-owner, 2026-12-12) — Phase A may start; Phase B blocked on conditions 1-3 (contract section with option a/b decision and light product check; named rollback revision and command; plan delivery order aligned with recommendation); follow-ups 4-7.
+Product-review: APPROVED WITH CONDITIONS (product review, 2026-12-12) — Phase A may start; Phase B blocked on conditions 1-3 (contract section with option a/b decision and light product check; named rollback revision and command; plan delivery order aligned with recommendation); follow-ups 4-7.
 
-Tech-review: APPROVED WITH CONDITIONS — pf-tech-lead, 2026-12-12, recommendation gate. Phase A may start now, in parallel with IMP-042. Phase B is blocked on C1 (complete contract incl. issuer forms, non-enumerating 401/403, fail-closed config, /sync-only reference check, policy encoding), C2 (proxy revision, rollback and restore-to-latest commands, and pinned-traffic effect recorded before the B1 deploy), C3 (IMP-042 merged), C4 (reference validation row consistent with A3), and C5 (operational inventory, B1 evidence, local matrix) before enabling. Follow-ups: C6, C7. The conditions are listed in the plan's change log.
+Tech-review: APPROVED WITH CONDITIONS — technical review, 2026-12-12, recommendation gate. Phase A may start now, in parallel with IMP-042. Phase B is blocked on C1 (complete contract incl. issuer forms, non-enumerating 401/403, fail-closed config, /sync-only reference check, policy encoding), C2 (proxy revision, rollback and restore-to-latest commands, and pinned-traffic effect recorded before the B1 deploy), C3 (IMP-042 merged), C4 (reference validation row consistent with A3), and C5 (operational inventory, B1 evidence, local matrix) before enabling. Follow-ups: C6, C7. The conditions are listed in the plan's change log.
 
 Level: L
 

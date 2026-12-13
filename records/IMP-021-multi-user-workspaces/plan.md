@@ -682,7 +682,7 @@ Follow-up improvements: IMP-034, IMP-035, IMP-036, IMP-037, IMP-038, IMP-039, an
 ## 12. Technical acceptance review (2026-12-12)
 
 The technical-lead gate did not exist when IMP-021 was released. It was applied afterwards, as a
-retrospective review, by a read-only agent that adopted the `pf-tech-lead` definition (the agent was
+retrospective review, by a read-only agent that adopted the technical-lead role definition (the agent was
 not yet registered in the session). Verdict: **approved with conditions**, in disagreement with the
 product-owner review, which found nothing blocking: three conditions were blocking. Four of its
 findings were verified in the code before they were recorded.

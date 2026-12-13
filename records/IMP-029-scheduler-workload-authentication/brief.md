@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 
-Revised: 2026-12-12 (intake review by `pf-product-owner` and `pf-tech-lead`; owner decisions recorded)
+Revised: 2026-12-12 (intake review by product review and technical review; owner decisions recorded)
 
 Status: approved by the owner on 2026-12-12 (brief only; the recommendation still needs its product and technical gates)
 
@@ -54,7 +54,7 @@ No `pf-svc-common`, `pf-db`, or `pf-sheets` change. IAM: an allowlist entry and 
 
 ## Owner decisions (2026-12-12)
 
-1. Reference: option (b), decided 2026-12-12 after `pf-thinker` showed option (a) is not small (it changes the shared deploy workflow and rests on an unverified Cloud Run behavior). Reference enforces nothing in this item; the IAM-only boundary is documented as residual risk owned by `IMP-046`, on the condition that only the proxy and income runtime service accounts hold `run.invoker` on reference. A header-presence check alone is never acceptable.
+1. Reference: option (b), decided 2026-12-12 after the design step showed option (a) is not small (it changes the shared deploy workflow and rests on an unverified Cloud Run behavior). Reference enforces nothing in this item; the IAM-only boundary is documented as residual risk owned by `IMP-046`, on the condition that only the proxy and income runtime service accounts hold `run.invoker` on reference. A header-presence check alone is never acceptable.
 2. Runner: a dedicated runtime service account is created with one narrow `actAs` grant for its deployer (an exception to "no new grant"); it is documented as an external dependency in the root repository map with minimal rules (token only for configured PF endpoints, named runtime service account, no retries on 401/403); no `AGENTS.md` or move into `modules/` in this item. Branch protection and required checks are confirmed before the runner changes.
 3. The runner's long-lived deploy JSON key is a follow-up (`IMP-025`), not a blocker; it must be closed before the user allowlist widens.
 4. Rollback operator is the owner, in a low-use window; the plan names the previous Cloud Run revision and the exact command.

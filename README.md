@@ -66,32 +66,26 @@ wins, and the roadmap is updated in the same change that updates the Project ran
 
 ## Using agents in the workflow
 
-Project subagents are defined in
-[`pf-base/.claude/agents/`](https://github.com/mrturo-pf/pf-base/tree/main/.claude/agents)
-and are available when Claude Code runs from the `pf` workspace. Their rules are in
-the root [`AGENTS.md`](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#agent-delegation);
-the lifecycle gates stay in [`workflow.md`](workflow.md).
+All agent work is run by [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.claude/agents/pf-orchestrator.md), the single agent this
+repository refers to. Start Claude Code from the `pf` workspace as
+`claude --agent pf-orchestrator`; it owns the roles per workflow step, the order of the
+product and technical reviews, the change levels (S, M, L), the light checks for lower
+levels, the loops for design and code exploration, and the stop rules. The lifecycle gates
+stay in [`workflow.md`](workflow.md).
 
-| Workflow step | Agent | Role |
+| Workflow step | Run by | Result |
 | --- | --- | --- |
-| Intake (every new improvement) | `pf-product-owner`, then `pf-tech-lead`, then you | Define the task together: scope, level, acceptance criteria, dependencies, and its Queue rank and roadmap position. You approve before the Issue is created. |
-| Investigation | `pf-reader` | Locate and trace real routes, schemas, consumers, and workflows. Evidence before design. |
-| Brief | `pf-thinker` (draft), you (freeze) | Turn the investigation into objectives, constraints, and observable acceptance criteria. |
-| Recommendation | `pf-thinker` | Compare at most two or three options, recommend one, define the contract and rollout order. |
-| Decision gate (M and L) | `pf-product-owner`, then `pf-tech-lead`, then you | Product verdict on value, scope, priority, cost, and acceptance criteria; then technical verdict on architecture, security, data, reliability, validation, and rollout. You record the approval. |
-| Plan | `pf-thinker` | Ordered steps per repository, each small enough for one `pf-coder` run. |
-| Implementation | `pf-tester` then `pf-coder` | Contract or acceptance test first, then one `pf-coder` per repository, schema first. |
-| Validation and release | `pf-reviewer` | Independent review of each diff against the plan and ecosystem rules. |
-| Acceptance (M and L) | `pf-tech-lead`, then `pf-product-owner`, then you | Technical acceptance (evidence, quality gates, rollout, rollback), then confirmation that the delivered result meets the brief, before `released` or `closed`. |
+| Intake (every new improvement) | `pf-orchestrator`, then you | Task defined: scope, level, acceptance criteria, dependencies, and its Queue rank and roadmap position. You approve before the Issue is created. |
+| Investigation | `pf-orchestrator` | Real routes, schemas, consumers, and workflows located and traced. Evidence before design. |
+| Brief | `pf-orchestrator` (draft), you (freeze) | Objectives, constraints, and observable acceptance criteria. |
+| Recommendation | `pf-orchestrator` | At most two or three options compared, one recommended, contract and rollout order defined. |
+| Decision gate (M and L) | `pf-orchestrator`, then you | Product verdict, then technical verdict. You record the approval. |
+| Plan | `pf-orchestrator` | Ordered steps per repository, each small enough for one implementation run. |
+| Implementation | `pf-orchestrator` | Contract or acceptance test first, then one implementation per repository, schema first. |
+| Validation and release | `pf-orchestrator` | Independent review of each diff against the plan and ecosystem rules. |
+| Acceptance (M and L) | `pf-orchestrator`, then you | Technical acceptance, then confirmation that the delivered result meets the brief, before `released` or `closed`. |
 
-### Flow by change level
-
-The sequence of agents for each level (S, M, L), the light product and technical checks
-for lower levels, and the loops through `pf-thinker` and `pf-reader` are defined once in
-the root [Standard flow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#standard-flow-by-change-type)
-and are not repeated here. Level M and L improvements follow the table above, with
-`pf-tester` before `pf-coder`. Optional brief and plan reviews by `pf-product-owner` and
-`pf-tech-lead` are described in their agent definitions.
+The detailed roles, verdict formats, and handoffs are defined only in `pf-orchestrator`.
 
 ### Boundaries
 
@@ -112,11 +106,11 @@ Do not create a second Markdown intake register.
 
 ### Registering a new improvement
 
-1. Run the **intake review**: `pf-product-owner` and `pf-tech-lead` define the task
-   together, one after the other and never in parallel, asking `pf-thinker` and
-   `pf-reader` for design depth or code exploration when they need it. They always
-   propose its Queue rank and its position in `portfolio-roadmap.md`, with the reason and
-   what it displaces. You approve the proposal; that is the authorization to continue.
+1. Run the **intake review** through `pf-orchestrator`: the product and technical roles define the
+   task together, one after the other and never in parallel, asking for design depth or code
+   exploration when they need it. They always propose its Queue rank and its position in
+   `portfolio-roadmap.md`, with the reason and what it displaces. You approve the proposal;
+   that is the authorization to continue.
 2. Take the next free ID (`IMP-<n+1>` after the highest in `index.md`) and a stable slug.
 3. Create the Issue from the `Ecosystem improvement` template and add it to the
    `PF Ecosystem Improvements` Project; fill the Project fields `Improvement ID`, `Slug`,
