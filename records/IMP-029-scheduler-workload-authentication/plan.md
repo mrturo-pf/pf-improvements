@@ -149,7 +149,7 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 - Reference docs (step 3, option (b)): `pf-svc-reference` PR #42, open (docs and OpenAPI description only).
 - Evidence and plan updates: `pf-improvements` PR #95, open.
 - `GCP` environment variables exist in `pf-svc-gateway-proxy` (workload audience, runner service account email and unique ID) and in the runner repository (`PF_WORKLOAD_AUDIENCE`, `WORKLOAD_TOKEN_HOSTS`). Values are not recorded here.
-- The project hooks `tests_only.py` and `tester_bash.py` were opened narrowly, on the owner's explicit order, for the runner's `test/` directory and its `.venv` test commands (with tests in `.claude/hooks/tests/`); `coder_guard.py` was NOT opened, so the runner implementation was written by the main session.
+- The active runtime's test guards were opened narrowly, on the owner's explicit order, for the runner's `test/` directory and its `.venv` test commands; the implementation guard was NOT opened, so the runner implementation was written by the main session.
 
 **Runner work in `../gcp-scheduler-runner` (external repository, uncommitted; the owner decided runner changes go directly to `main` without protection)**
 - Tests first (by the test step): 88 new tests in `test/helpers_workload_auth.py`, `test/http_executor/test_workload_auth_request_http_executor.py`, `test/http_executor/test_workload_auth_retry_http_executor.py`, `test/config/test_workload_auth_config.py`. They failed before the code; the 114 earlier tests stayed untouched.
@@ -176,5 +176,5 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 - Merge `pf-svc-reference` PR #42 and `pf-improvements` PR #95 (and this checkpoint, once committed).
 - Approve the runner deploy in GitHub when it comes.
 - Decide whether to delete the stale `ENDPOINTS` variable in the runner's `GCP` environment (the workflow does not use it).
-- The root `AGENTS.md` and `.claude/` have the owner's own uncommitted work; the hook edits made in this session sit inside it and should be reviewed before committing.
+- The root `AGENTS.md` and agent-runtime configuration have the owner's own uncommitted work; the guard edits made in this session sit inside it and should be reviewed before committing.
 
