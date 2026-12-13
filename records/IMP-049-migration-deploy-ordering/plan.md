@@ -16,7 +16,7 @@ Effort estimate: not estimated; depends on the chosen enforcement.
 ## Slices
 
 - [ ] Re-verify how migrations and service deploys are triggered on one merge, and whether a service can receive traffic first.
-- [ ] Write the recommendation (`pf-thinker`): enforcement options, the protected-environment decision, cost, and rollback; run the product and technical gates.
+- [ ] Write the recommendation (design): enforcement options, the protected-environment decision, cost, and rollback; run the product and technical gates.
 - [ ] Implement the chosen check and the environment settings.
 - [ ] Demonstrate the blocked deploy on a disposable setup; update the `pf-db` `AGENTS.md` and CI docs.
 - [ ] Publish sanitized evidence and update the coordination Issue.

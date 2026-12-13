@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: draft from `pf-thinker`; owner decisions O1-O6 recorded on 2026-12-12 (section 11); light product check passed with conditions; O7 (policy transport) confirmed by the owner on 2026-12-12. `IMP-045` and `IMP-046` consume it; neither defines its own principal or scope.
+Status: draft from the design step; owner decisions O1-O6 recorded on 2026-12-12 (section 11); light product check passed with conditions; O7 (policy transport) confirmed by the owner on 2026-12-12. `IMP-045` and `IMP-046` consume it; neither defines its own principal or scope.
 
 Decisions marked **[OWNER]** belong to the owner. Facts marked **[OP]** must be collected from GCP by the owner and recorded in sanitized form (this repository is public: no real emails, unique IDs, project numbers, or tokens). Facts marked *(inferred)* were not verified.
 
@@ -106,7 +106,7 @@ The proxy never forwards caller-supplied `X-PF-*` headers (a test asserts it for
 
 Residual risk under (b): any principal with `run.invoker` on reference can call `POST /sync` directly with `lookback_days` up to 7300, bypassing the proxy policy. Impact: provider load and cost; the data comes from providers and upserts are idempotent; the same principals can already call the refresh routes. Owner: `IMP-046`, which designs reference-side caller verification once for every global write route. Until then only the proxy and income runtime service accounts may hold `run.invoker` on reference; any other holder found in the **[OP]** inventory is removed or documented.
 
-Recommendation of `pf-thinker`: **(b)**. Option (a) is not small (a shared workflow every service deploys with), rests on an unverified Cloud Run behavior, and protects only the lowest-impact write route. A header-presence check is not an option under either choice. This contradicts the earlier "(a) if small" expectation only on the size estimate; the owner records the choice.
+Recommendation of the design step: **(b)**. Option (a) is not small (a shared workflow every service deploys with), rests on an unverified Cloud Run behavior, and protects only the lowest-impact write route. A header-presence check is not an option under either choice. This contradicts the earlier "(a) if small" expectation only on the size estimate; the owner records the choice.
 
 ## 7. Runner outbound contract
 
@@ -150,11 +150,11 @@ The workload sends no body. The proxy denies with `403` any workload `/sync` req
 
 Decided:
 
-- **O1 = option (b).** Reference enforces nothing in `IMP-029`; the IAM-only boundary is the recorded residual risk, owned by `IMP-046`. This replaces the earlier "(a) if small" preference because `pf-thinker` showed (a) changes the shared deploy workflow and rests on an unverified Cloud Run behavior. Condition: only the proxy and income runtime service accounts hold `run.invoker` on reference (**[OP] 6**).
+- **O1 = option (b).** Reference enforces nothing in `IMP-029`; the IAM-only boundary is the recorded residual risk, owned by `IMP-046`. This replaces the earlier "(a) if small" preference because the design step showed (a) changes the shared deploy workflow and rests on an unverified Cloud Run behavior. Condition: only the proxy and income runtime service accounts hold `run.invoker` on reference (**[OP] 6**).
 - **O2.** The workload audience is a non-routed path on the gateway host (section 3), stored as a GitHub `GCP` environment variable and referenced as `${PF_WORKLOAD_AUDIENCE}`; the owner sets the final value.
 - **O3 (superseded by the 2026-12-12 inventory).** The runner already runs as its own dedicated service account (not the default compute account) and that account holds no project-level role, so no service account has to be created and no `actAs` grant is needed. The earlier assumption (inferred from a deploy command without `--service-account`) was wrong: an update keeps the existing account. The runner's unique ID, needed for the allowlist, is fetched with one read-only command and stored in the GitHub `GCP` variables, never in the repository. The brief's "no new grant" wording holds again.
 - **O4.** Lower Cloud Scheduler to one retry, after confirming the live value (**[OP] 13**). Reason: a non-2xx result re-runs the whole job, including the non-PF endpoint; the sync is idempotent and a missed day heals the next day.
-- **O5.** A permanent post-deploy traffic check in the proxy `deploy.yml` is a follow-up, not part of `IMP-029` (the proxy takes one change at a time); design it with `pf-thinker` next to `IMP-048`, which touches the same file.
+- **O5.** A permanent post-deploy traffic check in the proxy `deploy.yml` is a follow-up, not part of `IMP-029` (the proxy takes one change at a time); design it next to `IMP-048`, which touches the same file.
 - **O6.** `IMP-045` should decide a separate scope (for example `reference.export.stop`) for `POST /reference/exports/jobs/stop`; it is the most destructive export route and the macro does not need it. Noted in the `IMP-045` brief; this contract keeps one `reference.export` scope until that decision.
 
 - **O7 (confirmed by the owner, 2026-12-12).** Policy transport: grants and the route catalog in a reviewed module in the proxy repository, identities and the audience in comma-free environment variables from the `GCP` variables (section 4). It is what makes reverting the enabling PR the primary rollback, so it must be confirmed before Phase B.
@@ -165,7 +165,7 @@ Open: the **[OP]** list below.
 - **O2.** The `WORKLOAD_AUDIENCE` value.
 - **O3.** Create a dedicated runner service account, which needs a narrow `actAs` grant.
 - **O4.** Keep Cloud Scheduler `--max-retry-attempts=3` or lower it.
-- **O5.** A permanent post-deploy traffic check in the proxy `deploy.yml` that warns or fails when the latest revision does not hold 100% (recommended over forcing `--to-latest`; needs a `pf-thinker` design).
+- **O5.** A permanent post-deploy traffic check in the proxy `deploy.yml` that warns or fails when the latest revision does not hold 100% (recommended over forcing `--to-latest`; needs a design step).
 - **O6.** Whether `IMP-045` splits `reference.export` (the stop-all route).
 
 The `run.invoker` restriction in section 6 is the condition of option (b) (**[OP] 6**); only **[OP] 14** depends on option (a).

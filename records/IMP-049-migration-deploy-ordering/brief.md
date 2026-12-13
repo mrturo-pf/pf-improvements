@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: proposed; registered after the intake review of 2026-12-12 (`pf-product-owner` and `pf-tech-lead`); needs its own recommendation
+Status: proposed; registered after the intake review of 2026-12-12 (product review and technical review); needs its own recommendation
 
 Level: L
 

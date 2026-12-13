@@ -49,14 +49,13 @@ instructions.
 Every new improvement registered in this repository, at any level, is defined at intake
 before its Issue and artifacts are created. Work done as routine, without registering an
 improvement, is not covered. The sequence of agents, the two-round limit, and how
-`pf-thinker` and `pf-reader` are brought in are defined once in the root
-[Standard flow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#standard-flow-by-change-type)
-and [Rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#rules).
+design and code-exploration help are brought in are defined once in [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.claude/agents/pf-orchestrator.md),
+which is the only agent referenced from this repository.
 
 The lifecycle requires that the result be an **Intake proposal** with the proposed level
 (using the sizing below), objective, non-objectives, scope, acceptance criteria,
 dependencies, and always the proposed `Queue rank` and the position in
-`portfolio-roadmap.md`, with the reason and what it displaces. The agents never record the
+`portfolio-roadmap.md`, with the reason and what it displaces. No agent records the
 approval: the user approves, then sets the rank in the Project and updates the roadmap in
 the same change. At the recommendation gate, the reviewers confirm that the rank and
 position still hold if the scope or level changed.
@@ -301,26 +300,25 @@ decisions that can change the architecture, public contract, schema, retention
 policy, or destructive behavior. The user approves the recommendation or
 explicitly authorizes implementation despite those items.
 
-For Level M and L, `pf-product-owner` and `pf-tech-lead` must review the brief and the
-recommendation, in the order defined in the root
-[Standard flow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#standard-flow-by-change-type),
-before the status can become `approved`. Each must return `APPROVED` or
+For Level M and L, the product review and the technical review, run by [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.claude/agents/pf-orchestrator.md)
+in the order it defines, must review the brief and the recommendation before the status
+can become `approved`. Each must return `APPROVED` or
 `APPROVED WITH CONDITIONS`. Their verdicts are required inputs, not the approval: they
 never record `Approved`, and the user remains the only approver.
 
 Resolve every blocking condition, or record the user's explicit decision to override it,
 before implementation starts; a follow-up condition needs an owner but does not gate the
-next step. When the two agents disagree, the user decides: the product owner owns value,
+next step. When the two reviews disagree, the user decides: the product owner owns value,
 scope, and priority; the tech lead owns technical soundness and safety. Level S needs
-neither gate review; it receives the light product and technical checks defined in the
-root `AGENTS.md`.
+neither gate review; it receives the light product and technical checks defined by
+`pf-orchestrator`.
 
 Record the gate in the artifact metadata, for example:
 
 ```text
 Status: approved
-Product-review: approved with conditions (pf-product-owner, 2026-10-03; conditions resolved)
-Tech-review: approved with conditions (pf-tech-lead, 2026-10-03; conditions resolved)
+Product-review: approved with conditions (product review, 2026-10-03; conditions resolved)
+Tech-review: approved with conditions (technical review, 2026-10-03; conditions resolved)
 Approved: 2026-10-04 by Arturo (conversation | PR #N)
 Superseded-by: none
 ```
@@ -418,10 +416,10 @@ Only after explicit user authorization:
 6. verify deployment smoke tests and record the final URL/run status.
 
 For Level M and L, before an improvement moves to `released` or `closed`, two acceptance
-gates are required, in the order defined in the root Standard flow. `pf-tech-lead` checks
+gates are required, in the order `pf-orchestrator` defines. The technical acceptance checks
 that each acceptance criterion is technically met and proven by the validation and
-release evidence (including the `pf-reviewer` summaries), that rollout and rollback were
-verified, and that technical debt and follow-ups have owners. `pf-product-owner` relies on
+release evidence (including the independent-review summaries), that rollout and rollback were
+verified, and that technical debt and follow-ups have owners. The product acceptance relies on
 that evidence and checks the delivered result against the brief's acceptance criteria, the
 plan's deviations, and the follow-up owners. Record both verdicts in the plan's change
 log; the user decides whether to release or close.
