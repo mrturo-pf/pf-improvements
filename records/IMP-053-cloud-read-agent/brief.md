@@ -28,7 +28,7 @@ A dedicated read-only agent answers GCP and Neon evidence questions with sanitiz
 - No service-account key, no impersonation of the owner's credentials, and no `neonctl` API key for the agent.
 - No new standing infrastructure and no scheduled job.
 - No HTTP contract change.
-- The mutating agent (`IMP-055` `cloud-operator-agent`) is not registered and not in scope; see Deferred follow-up.
+- A mutating cloud agent is not in scope: it was rejected at the `IMP-055` intake (2026-12-14); see Deferred follow-up.
 
 ## Affected repositories
 
@@ -74,7 +74,7 @@ The recommendation confirms or changes these.
 4. Basic Viewer is never granted, no Cloud Run invoke, never in `workload_policy`.
 5. The agent is NOT generated for Code Puppy until enforcement exists there. `scripts/sync-agents.py` generates every role for both runtimes, so a per-runtime exclusion is needed.
 6. Live investigation checks before the decision gate: PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` (Postgres version); `pf-db` default privileges for the new role; the service-account key policy; log retention (the default is probably 30 days, so the 2026-12-05 logs may expire around early January 2027).
-7. The brief must decide what happens to the write-mode Neon MCP connector that agent sessions can see: deny it for PF agents or narrow it to read-only. Open decision, owner.
+7. The brief must decide what happens to the write-mode Neon MCP connector that agent sessions can see: deny it for PF agents or narrow it to read-only. Owner direction 2026-12-14: restrict it to read-only for PF agents (leaning to deny); the exact setting is verified and decided in plan step 1, since it is today an unguarded mutating path.
 8. Serialize with `IMP-054` in `pf-base`.
 
 ## Acceptance criteria
@@ -109,7 +109,7 @@ The agent runs as the same OS user as the owner, whose broader credentials exist
 
 ## Deferred follow-up
 
-`IMP-055` `cloud-operator-agent` (mutating, per-command approval): NOT registered, no Issue. Revisit trigger: `IMP-053` accepted AND the Code Puppy enforcement gap closed. Any future proposal needs its own intake, its cost, and the cheaper alternative of the owner executing by hand.
+`IMP-055` `mutation-script-workflow` (reviewed mutating scripts with paired rollback, dry-run, and post-state check by this agent; Level M, deferred, no Issue): the mutating cloud agent originally proposed there was rejected at the 2026-12-14 intake (per-command approval cannot be bound to execution under the hook model, and few operations can be bounded by IAM alone). `IMP-055` restarts its intake only after `IMP-053` is accepted and there is evidence of demand.
 
 ## Debt with owners
 

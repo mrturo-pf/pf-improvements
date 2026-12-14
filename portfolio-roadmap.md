@@ -100,6 +100,7 @@ Notes:
 - The cheap `IMP-025` slice (pin Actions by SHA, minimal permissions) and `IMP-028` slice (database-only restore drill on a disposable Neon branch) were moved up.
 - The new items are registered as `IMP-045` and `IMP-046`; `IMP-042` and `IMP-044` are now Level L.
 - `IMP-053` and `IMP-054` must never run in parallel: both change `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, and `scripts/sync-agents.py`. The order is `IMP-029`, `IMP-053`, `IMP-054`, `IMP-045` (the owner approved the intake in conversation, 2026-12-14).
+- `IMP-055` mutation script workflow (reviewed mutating scripts with paired rollback, dry-run, and post-state check by the `IMP-053` agent; the mutating cloud agent was rejected at the 2026-12-14 intake) is registered at the owner's request but deferred and unranked: it restarts its intake only after `IMP-053` is accepted and there is evidence of demand, and it must not displace `IMP-045` or the security and recovery items of orders 7 to 14.
 - The GitHub Project `Queue rank` must be updated by the owner to match this table.
 
 ## Rationale
