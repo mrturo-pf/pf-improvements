@@ -40,8 +40,8 @@ Verified in the code and the artifacts on this date:
 - [x] Fix the verification rules: classification by issuer, `verify_oauth2_token` with a dedicated audience distinct from every Cloud Run URL, `email_verified`, allowlist by email and unique ID, gateway service account excluded, exact method/path matching, `401` versus `403` shapes.
 - [x] Set the runner `/sync` timeout from a measured or estimated worst case, at or below the 300 s gateway deadline.
 - [x] Define the operation policy schema: environment-specific, explicit, deny by default, with the exact route allowlist (`reference.sync` first) and an explicit denial of income, user, and workspace routes.
-- [ ] Define the runner's typed outbound OIDC configuration (audience, token source, timeout, `Authorization` conflict rule, token only for configured PF endpoints, no retry on `401`/`403`). Add the runner to the root `AGENTS.md` repository map as an external dependency with these minimal rules (a `pf-base` change).
-- [ ] Update the `pf-svc-reference` `docs/api.md`, the proxy docs, and the `pf-postman` contract according to each repository's local rules. The `pf-sheets` documentation belongs to `IMP-045`.
+- [x] Define the runner's typed outbound OIDC configuration (audience, token source, timeout, `Authorization` conflict rule, token only for configured PF endpoints, no retry on `401`/`403`). Add the runner to the root `AGENTS.md` repository map as an external dependency with these minimal rules (a `pf-base` change). (evidence: `contract.md` section 7 "Runner outbound contract"; root `AGENTS.md` paragraph on `gcp-scheduler-runner` as an external dependency, right after the repository map table)
+- [ ] Update the `pf-svc-reference` `docs/api.md`, the proxy docs, and the `pf-postman` contract according to each repository's local rules. The `pf-sheets` documentation belongs to `IMP-045`. (open: reference PR #42, proxy PR #47 and `pf-postman` PR #34 are merged per `git log` on each checkout, but the Postman negative-case deviation of the B9 evidence section is still unconfirmed by the owner)
 
 ## Implementation (after the design is approved and `IMP-042` is merged)
 
@@ -51,13 +51,13 @@ Proxy first, then reference, then the runner, as in the roadmap.
 - [x] Reference (option (b), documentation only): state the workload path and the residual risk in `docs/api.md` and fix it on `lookback_days`; no enforcement code.
 - [x] Runner: short-lived OIDC token acquisition per request for the dedicated audience, only for configured PF endpoints; never persisted, never in logs, results, or email; remove the retired `X-API-Key` setting on the sync endpoint; update the runner README (B9).
 - [x] Proxy (enabling step, after the runner is deployed): a separate PR that enables the `reference.sync` allowlist.
-- [ ] The runner account gets no IAM grant (it mints its own token); its deployer gets one narrow `actAs` on that account (owner decision). No database-owner or shared identities.
+- [ ] The runner account gets no IAM grant (it mints its own token); its deployer gets one narrow `actAs` on that account (owner decision). No database-owner or shared identities. (wording stale: O3 is moot, see the 2026-12-12 GCP inventory entry)
 - [x] Add a test seam: a local fake token verifier so the negative matrix runs without a non-production environment.
 
 ## Validation matrix
 
 - [x] Runner: valid audience token acquisition and outbound request.
-- [ ] Runner: missing ADC, token-mint failure, timeout, and malformed endpoint configuration fail safely.
+- [x] Runner: missing ADC, token-mint failure, timeout, and malformed endpoint configuration fail safely. (evidence: covered by tests `test_mint_failure_sends_no_request_and_leaks_nothing` (connection error, timeout, HTTP 500/404, empty body) and `test_invalid_auth_block_is_rejected` in `gcp-scheduler-runner` `test/http_executor/test_workload_auth_request_http_executor.py`, plus `test/config/test_workload_auth_config.py`; coverage by test, not a production run)
 - [x] Proxy: missing, malformed, expired, wrong-audience, wrong-issuer, unknown-principal, and insufficient-scope tokens are rejected.
 - [x] Proxy: a valid scheduler principal can invoke only the allowlisted operation.
 - [ ] Proxy: a valid user token still follows user introspection and still reaches `/sync` (no workload-only routes exist in this item; `IMP-046` changes that). (open: the recorded user-token check was on an income route, not on `/reference/sync`).
@@ -66,15 +66,15 @@ Proxy first, then reference, then the runner, as in the roadmap.
 - [x] Proxy: a valid workload calling an income or user route is denied (B4).
 - [x] Workload requests leave the `USR_` record count unchanged before and after the run (B5; see the evidence section at the end).
 - [x] Proxy: workload requests never emit `X-PF-User-ID`, `X-PF-User-Status`, or call user introspection; a caller-supplied equivalent is dropped. (inferred from the Phase B step 1 test list, 'caller-supplied X-PF-* dropped' and 'zero introspection calls', and from the B4 assertion of empty introspection calls).
-- [ ] Reference (option (b)): income's direct reads from reference keep working and reference ignores the `X-PF-Principal*` headers.
+- [ ] Reference (option (b)): income's direct reads from reference keep working and reference ignores the `X-PF-Principal*` headers. (open: no reference or income test naming `X-PF-Principal` was found; only the documented option (b) behavior in `contract.md` section 6 exists)
 - [x] Rollback proof (B8, emergency path, done 2026-12-13; see the evidence section at the end): reverting the enabling PR or shifting to the named revision denies the next workload call, and re-enabling restores it.
 - [x] A missing or malformed `WORKLOAD_AUDIENCE` or policy (including a policy mangled by comma splitting in `--set-env-vars`) denies workloads, does not fail at startup, and leaves the user path working.
 - [x] Both Google issuer forms are accepted, an unknown issuer is `401`, and an unknown principal and an allowlisted principal without the scope get the same response.
 - [x] The workload path never reads or writes `_user_context_cache`, and policy matching uses the exact forwarded path string.
 - [x] Repeated sync calls are safe and observable (retries, duplicates).
 - [x] B3 data check (done 2026-12-13, see the status update below): sanitized count of missing dates per series from the last successful sync (order 0) to today, before and after the run.
-- [ ] Postman and integration tests cover positive and negative cases without committed credentials.
-- [ ] Sanitized logs and metrics show principal type, operation, request ID, status, and latency without token leakage.
+- [ ] Postman and integration tests cover positive and negative cases without committed credentials. (open: no `POST /reference/sync` negative cases in Postman by the unconfirmed B9 deviation; negative cases live in `tests/test_workload_auth.py`)
+- [ ] Sanitized logs and metrics show principal type, operation, request ID, status, and latency without token leakage. (open: the proxy `workload_auth_decision` event carries `principal_type`, `scope`, `request_id` and `outcome`, and `proxy_request_completed` carries `status_code`, but no latency field was found in `main.py`; token leakage scan is the B7 section)
 
 ## Delivery order
 
@@ -230,3 +230,27 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 ## Change log (alignment)
 
 - 2026-12-13 alignment: the status line and the checklists (contract and policy design, implementation, validation matrix) were aligned with the evidence already recorded in this file; no new evidence was added, and rows without recorded evidence stay unchecked. After independent review, the user-token `/sync` row was reopened and the `X-PF-User-*` row was checked as inferred.
+
+## Findings and next steps (2026-12-13)
+
+### Findings
+
+- The Cloud Scheduler job retry count is 1, so any non-2xx run executes the whole endpoint list twice, Todoist included. Observed on the denied runs (status update 2026-12-13 and the B8 section).
+- The sync upsert rewrites `created_at` on existing UF rows; values and sources are unchanged (B3 and B6 sections).
+- Reference enforces nothing under option (b); the boundary is Cloud Run IAM, and the residual risk is owned by `IMP-046`. The `run.invoker` holders were last checked on 2026-12-13.
+- Rollback: the emergency revision path was proven (B8). The primary path (reverting PR #46) was not exercised. The pinned-traffic effect of a merge is documented Cloud Run behavior but untested in production.
+- The `pf-reviewer` read of the runner work was limited (no git diff or test run); the later `297591a` follow-up got READY.
+- The runner repository `main` has no branch protection (accepted risk, owner decision 2026-12-12); the deploy JSON key is tracked by `IMP-025`.
+- The Postman negative-case deviation (B9) awaits owner confirmation.
+- The user-token check on `/reference/sync` was recorded only on an income route; the validation row was reopened in the 2026-12-13 alignment.
+- Open owner decisions: the stale runner `ENDPOINTS` variable and the tax-bracket follow-up Issue.
+- The `pf-svc-reference` tax-bracket fix (branch `fix/sync-complete-tax-brackets`) is merged as PR #41 (merge commit `2fddb91`, verified with `git log` on the checkout); the branch is not listed locally or on `origin`. The follow-up Issue for the non-blocking items is still open.
+
+### Next steps (in order)
+
+1. B2: observe the scheduled run of 2026-12-14 04:30 UTC (expect `200` with no scheduler retry; proxy log `outcome=allowed reason_code=granted scope=reference.sync`); record sanitized evidence.
+2. Re-check the `run.invoker` holders at close (names only).
+3. Draft the two acceptance gates for the owner to record (technical review first, then product review). The owner records the verdicts.
+4. Owner decisions: the stale `ENDPOINTS` variable; the tax-bracket follow-up Issue; confirm the B9 Postman deviation.
+5. Merge the pending `pf-improvements` change(s), then update the roadmap and the Project together once the item is accepted.
+6. Start `IMP-045` and `IMP-046` from the approved contract; `IMP-025` must close before the user allowlist widens.
