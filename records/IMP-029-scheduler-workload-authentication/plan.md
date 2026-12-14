@@ -4,7 +4,7 @@ Date: 2026-12-05
 
 Revalidated: 2026-12-12 (against the code and the roadmap; see the change log)
 
-Status: implemented and deployed (proxy revision `pf-svc-gateway-proxy-00044-4mx`, runner revision `gcp-scheduler-runner-00039-9cb`); open items: B2 (the scheduled 04:30 UTC run of 2026-12-14), the re-check of `run.invoker` holders at close, and the owner's recording of the two acceptance gates (technical review and product review)
+Status: implemented and deployed (proxy revision `pf-svc-gateway-proxy-00044-4mx`, runner revision `gcp-scheduler-runner-00039-9cb`); open items: B2 (the scheduled 04:30 UTC run of 2026-12-14), the re-check of `run.invoker` holders at close, and the owner's recording of the two acceptance gates (technical review and product review); the checklist rows still marked open (docs and Postman confirmation, the stale `actAs` wording, the user-token check on `/reference/sync`, reference ignoring `X-PF-Principal*` in tests, Postman negative cases, latency in logs, and the `WORKLOAD_AUDIENCE` and policy validation row reopened by the second review) remain to be closed or accepted
 
 Level: L
 
@@ -65,12 +65,12 @@ Proxy first, then reference, then the runner, as in the roadmap.
 - [x] Proxy: introspection call count is asserted as zero on the workload path.
 - [x] Proxy: a valid workload calling an income or user route is denied (B4).
 - [x] Workload requests leave the `USR_` record count unchanged before and after the run (B5; see the evidence section at the end).
-- [x] Proxy: workload requests never emit `X-PF-User-ID`, `X-PF-User-Status`, or call user introspection; a caller-supplied equivalent is dropped. (inferred from the Phase B step 1 test list, 'caller-supplied X-PF-* dropped' and 'zero introspection calls', and from the B4 assertion of empty introspection calls).
+- [x] Proxy: workload requests never emit `X-PF-User-ID`, `X-PF-User-Status`, or call user introspection; a caller-supplied equivalent is dropped. (covered by tests `test_valid_workload_sync_is_forwarded_with_principal_headers` in `pf-svc-gateway-proxy` `tests/test_workload_auth.py`; coverage by test, not a production run)
 - [ ] Reference (option (b)): income's direct reads from reference keep working and reference ignores the `X-PF-Principal*` headers. (open: no reference or income test naming `X-PF-Principal` was found; only the documented option (b) behavior in `contract.md` section 6 exists)
 - [x] Rollback proof (B8, emergency path, done 2026-12-13; see the evidence section at the end): reverting the enabling PR or shifting to the named revision denies the next workload call, and re-enabling restores it.
-- [x] A missing or malformed `WORKLOAD_AUDIENCE` or policy (including a policy mangled by comma splitting in `--set-env-vars`) denies workloads, does not fail at startup, and leaves the user path working.
-- [x] Both Google issuer forms are accepted, an unknown issuer is `401`, and an unknown principal and an allowlisted principal without the scope get the same response.
-- [x] The workload path never reads or writes `_user_context_cache`, and policy matching uses the exact forwarded path string.
+- [ ] A missing or malformed `WORKLOAD_AUDIENCE` or policy (including a policy mangled by comma splitting in `--set-env-vars`) denies workloads, does not fail at startup, and leaves the user path working. (open: the user path is asserted to keep working only for an empty audience, an invalid policy and bad identity variables, not for a missing or comma-containing audience, and startup with a missing `WORKLOAD_AUDIENCE` is not exercised, only the policy module import with an empty environment; covered by tests `test_invalid_workload_audience_is_401`, `test_invalid_audience_does_not_affect_users`, `test_invalid_policy_denies_workloads_but_not_users`, `test_bad_identity_configuration_denies_workloads_not_users` and `test_policy_module_imports_without_any_environment` for the denial and the remaining user-path cases)
+- [x] Both Google issuer forms are accepted, an unknown issuer is `401`, and an unknown principal and an allowlisted principal without the scope get the same response. (covered by tests `test_valid_workload_sync_is_forwarded_with_principal_headers`, `test_unknown_issuer_goes_to_the_user_path` and `test_denial_for_unknown_principal_equals_missing_scope` in `pf-svc-gateway-proxy` `tests/test_workload_auth.py`; coverage by test, not a production run)
+- [x] The workload path never reads or writes `_user_context_cache`, and policy matching uses the exact forwarded path string. (covered by tests `test_valid_workload_sync_is_forwarded_with_principal_headers` (runs under a `_TrippedCache` that fails on any cache access), `test_granted_runner_is_limited_to_the_exact_sync_route` and `test_missing_raw_path_in_scope_is_denied` in `pf-svc-gateway-proxy` `tests/test_workload_auth.py`; coverage by test, not a production run)
 - [x] Repeated sync calls are safe and observable (retries, duplicates).
 - [x] B3 data check (done 2026-12-13, see the status update below): sanitized count of missing dates per series from the last successful sync (order 0) to today, before and after the run.
 - [ ] Postman and integration tests cover positive and negative cases without committed credentials. (open: no `POST /reference/sync` negative cases in Postman by the unconfirmed B9 deviation; negative cases live in `tests/test_workload_auth.py`)
@@ -229,7 +229,7 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 
 ## Change log (alignment)
 
-- 2026-12-13 alignment: the status line and the checklists (contract and policy design, implementation, validation matrix) were aligned with the evidence already recorded in this file; no new evidence was added, and rows without recorded evidence stay unchecked. After independent review, the user-token `/sync` row was reopened and the `X-PF-User-*` row was checked as inferred.
+- 2026-12-13 alignment: the status line and the checklists (contract and policy design, implementation, validation matrix) were aligned with the evidence already recorded in this file; no new evidence was added, and rows without recorded evidence stay unchecked. After independent review, the user-token `/sync` row was reopened and the `X-PF-User-*` row was checked as inferred. A second review reopened or annotated the rows that rested only on inference; see the notes on each row.
 
 ## Findings and next steps (2026-12-13)
 
@@ -237,14 +237,14 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 
 - The Cloud Scheduler job retry count is 1, so any non-2xx run executes the whole endpoint list twice, Todoist included. Observed on the denied runs (status update 2026-12-13 and the B8 section).
 - The sync upsert rewrites `created_at` on existing UF rows; values and sources are unchanged (B3 and B6 sections).
-- Reference enforces nothing under option (b); the boundary is Cloud Run IAM, and the residual risk is owned by `IMP-046`. The `run.invoker` holders were last checked on 2026-12-13.
+- Reference enforces nothing under option (b); the boundary is Cloud Run IAM, and the residual risk is owned by `IMP-046`. The `run.invoker` holders were recorded on 2026-12-13; the re-check at close is pending.
 - Rollback: the emergency revision path was proven (B8). The primary path (reverting PR #46) was not exercised. The pinned-traffic effect of a merge is documented Cloud Run behavior but untested in production.
 - The `pf-reviewer` read of the runner work was limited (no git diff or test run); the later `297591a` follow-up got READY.
 - The runner repository `main` has no branch protection (accepted risk, owner decision 2026-12-12); the deploy JSON key is tracked by `IMP-025`.
 - The Postman negative-case deviation (B9) awaits owner confirmation.
 - The user-token check on `/reference/sync` was recorded only on an income route; the validation row was reopened in the 2026-12-13 alignment.
 - Open owner decisions: the stale runner `ENDPOINTS` variable and the tax-bracket follow-up Issue.
-- The `pf-svc-reference` tax-bracket fix (branch `fix/sync-complete-tax-brackets`) is merged as PR #41 (merge commit `2fddb91`, verified with `git log` on the checkout); the branch is not listed locally or on `origin`. The follow-up Issue for the non-blocking items is still open.
+- The `pf-svc-reference` tax-bracket fix (branch `fix/sync-complete-tax-brackets`) is merged as PR #41 (merge commit `2fddb91`, verified with `git log` on the checkout). The follow-up Issue for the non-blocking items is an open owner decision (line 137 says to register it only if a gap appears again).
 
 ### Next steps (in order)
 
