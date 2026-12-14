@@ -74,6 +74,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-048` | `proxy-scanned-image-deploy` | [Issue](https://github.com/mrturo-pf/pf-base/issues/89) | [artifact](records/IMP-048-proxy-scanned-image-deploy/brief.md) |
 | `IMP-049` | `migration-deploy-ordering` | [Issue](https://github.com/mrturo-pf/pf-base/issues/90) | [artifact](records/IMP-049-migration-deploy-ordering/brief.md) |
 | `IMP-050` | `image-reproducibility` | [Issue](https://github.com/mrturo-pf/pf-base/issues/91) | [artifact](records/IMP-050-image-reproducibility/brief.md) |
+| `IMP-052` | `contribution-cap-seed-correction` | pending coordination issue | [artifact](records/IMP-052-contribution-cap-seed-correction/brief.md) |
 
 ## Source-of-truth rules
 

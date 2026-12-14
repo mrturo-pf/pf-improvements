@@ -48,6 +48,7 @@ verify from the repositories.
 | 0 | Verification [OP] | none (read-only) | 1 h | Confirm the last successful reference sync, whether the 2026-12 tax brackets and recent economic indices exist, the `pf-sheets` Apps Script logs, and the value of `PF_SVC_REFERENCE_BASE_URL`. |
 | 1 | `IMP-029` design (Phase A, contract) | proxy, reference, runner (external), postman, pf-base | 1-2 d | Owner priority: first in the queue. One contract of principals and scopes for scheduler authentication, `pf-sheets` workload authentication, and the global reference-write gap. No code, so `IMP-042` can run alongside. The current plan assumes a non-production environment that does not exist. |
 | 2 | `IMP-042` | proxy | 2-4 h | Binds the proxy context cache to identity. Runs in parallel with the `IMP-029` design and must be merged before the `IMP-029` implementation touches `_user_context`. Level L with a minimal plan. |
+| 2b | `IMP-052` contribution cap seed correction [OP] | pf-db (pf-svc-income and pf-svc-reference tests only if affected) | 0.5-1 d | Correctness (first value): production applies one 2018 cap to every period because the base seed holds only the two 2018 rows, its `DELETE` removes any others, and the dated rows are never loaded. Blocked by the owner's confirmed official values. Touches only `pf-db`, so it runs alongside orders 1 and 2 and goes before `IMP-044`, the next item in that lane. `IMP-051` records the caps after it. Level L. |
 | 3 | `IMP-029` implementation [OP] | proxy, then reference, then runner | 3-5 d | Proxy deny-by-default, then enforcement in reference, then the runner; enable in production with a rollback. Needs IAM changes. No interim manual sync: the owner chose to fix the cause first. |
 | 4 | `IMP-045` `pf-sheets` workload authentication | pf-sheets, pf-postman | 1-2 d | The macro sends only the retired `X-API-Key`. Owner decision: it authenticates as a workload. Needs the `IMP-029` principal and scope; update `docs/api.md`. |
 | 5 | `IMP-046` global reference-write authorization | proxy, reference | 1-2 d | Any `ACTIVE` user can call `POST /reference/*/refresh` with manual values. Designed with `IMP-029` (same authorization point), implemented after it. Blocks widening the allowlist. |
@@ -74,7 +75,7 @@ Notes:
 
 - Same repository, never in parallel. Proxy: `IMP-029` design (no code) with `IMP-042`, then
   the `IMP-029` implementation, then `IMP-036`, then `IMP-048`. pf-svc-user: `IMP-031`
-  part 1, `IMP-036`, `IMP-041`, `IMP-031` part 2. pf-db: `IMP-044`, `IMP-032`, `IMP-049`,
+  part 1, `IMP-036`, `IMP-041`, `IMP-031` part 2. pf-db: `IMP-052`, `IMP-044`, `IMP-032`, `IMP-049`,
   `IMP-047`, `IMP-034`. pf-svc-common: `IMP-043`, `IMP-025` first slice, `IMP-047`,
   `IMP-050`. pf-postman: `IMP-032`, `IMP-037`, then `IMP-047`.
 - Orders 6 to 9 touch different repositories and can run in parallel.
