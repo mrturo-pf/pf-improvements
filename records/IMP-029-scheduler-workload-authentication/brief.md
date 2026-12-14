@@ -80,7 +80,7 @@ Phase B, implementation:
 - B6. Two consecutive syncs, including retries, leave no duplicate reference rows and the same values.
 - B7. No static credential in configuration or git; sampled runner and proxy logs show principal type, operation, request ID, and status but no token value.
 - B8. Rollback is proven once: reverting the enabling PR (or shifting to the named revision) denies the next workload call, and re-enabling restores success.
-- B9. The reference `docs/api.md`, proxy docs, runner README, and Postman negative cases describe the workload path; none of them presents `X-API-Key` as valid.
+- B9. The reference `docs/api.md`, proxy docs, runner README, and Postman contract describe the workload path; none of them presents `X-API-Key` as valid. Negative cases are covered by automated tests, not Postman requests (owner decision of 2026-12-14, per the `pf-postman` invariant).
 
 ## Queue placement
 
