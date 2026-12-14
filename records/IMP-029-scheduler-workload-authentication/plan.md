@@ -254,3 +254,22 @@ Phase B steps 1-3 and the proxy B1 are done and deployed (proxy `00042-sbr`, use
 4. Owner decisions: the stale `ENDPOINTS` variable; the tax-bracket follow-up Issue; confirm the B9 Postman deviation.
 5. Merge the pending `pf-improvements` change(s), then update the roadmap and the Project together once the item is accepted.
 6. Start `IMP-045` and `IMP-046` from the approved contract; `IMP-025` must close before the user allowlist widens.
+
+## Status update (2026-12-14): where the work stands
+
+**Done (evidence in the sections above)**
+
+- Proxy workload path live and verified: B1 (PR #45), `reference.sync` grant (PR #46), docs PRs (proxy #47, postman #34, base #102) merged; the proxy serves revision `pf-svc-gateway-proxy-00044-4mx` at 100% traffic.
+- Runner deployed (`8fa8fe0`, `b398ff2`, `297591a`); C7 closed; end-to-end run, B3, B4, B5, B6, B7 and B8 (emergency rollback path) recorded; `run.invoker` holders recorded on 2026-12-13.
+- `pf-svc-reference` PRs #41 (bracket sync fix) and #42 (docs) and `pf-improvements` PRs #95 and #100 are merged.
+
+**Pending**
+
+1. B2: observe the scheduled run of 2026-12-14 04:30 UTC (expect `200`, no scheduler retry, proxy log `outcome=allowed reason_code=granted scope=reference.sync`). No evidence is recorded yet: the agents have no cloud access, so the evidence script `scripts/imp-029-gcp-02.sh` (read-only, git-ignored runtime script in the ecosystem root, rule `/scripts/imp-*.sh`) was prepared for the owner to run in Cloud Shell; its archive has not been returned yet.
+2. Re-check the `run.invoker` holders at close (same script, names only).
+3. Acceptance gates, in order: technical review, then product review; each needs the B2 and `run.invoker` evidence first. The owner records the verdicts; the earlier gate reviews returned ACCEPT WITH CONDITIONS.
+4. Owner decisions: delete or keep the stale runner `ENDPOINTS` variable; open or not the follow-up Issue for the non-blocking bracket items (the plan says only if a gap appears again); confirm the B9 Postman deviation (no negative-case requests, per the `pf-postman` invariant).
+5. Merge any remaining `pf-improvements` change, then update the roadmap and the Project together once the item is accepted.
+6. Start `IMP-045` and `IMP-046` from the approved contract; `IMP-025` must close before the user allowlist widens.
+
+**Process note:** the pending `.gitignore` rule in `pf-base` (uncommitted, needs its own PR if kept) exists only to keep runtime scripts out of git. Agent cloud access (a dedicated read-only role for GCP and Neon, and moving git writes out of `pf-coder`) is under discussion and is not part of IMP-029; if the owner wants it, it goes through intake as its own improvement.

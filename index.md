@@ -75,6 +75,8 @@ This index intentionally does not duplicate those fields.
 | `IMP-049` | `migration-deploy-ordering` | [Issue](https://github.com/mrturo-pf/pf-base/issues/90) | [artifact](records/IMP-049-migration-deploy-ordering/brief.md) |
 | `IMP-050` | `image-reproducibility` | [Issue](https://github.com/mrturo-pf/pf-base/issues/91) | [artifact](records/IMP-050-image-reproducibility/brief.md) |
 | `IMP-052` | `contribution-cap-seed-correction` | pending coordination issue | [artifact](records/IMP-052-contribution-cap-seed-correction/brief.md) |
+| `IMP-053` | `cloud-read-agent` | pending coordination issue | [artifact](records/IMP-053-cloud-read-agent/brief.md) |
+| `IMP-054` | `git-operations-agent` | pending coordination issue | [artifact](records/IMP-054-git-operations-agent/brief.md) |
 
 ## Source-of-truth rules
 

@@ -1,0 +1,86 @@
+# Plan: git operations agent
+
+Date: 2026-12-14
+
+Status: planned
+
+Level: L
+
+Scope: Ordered slices to move git writes and `gh pr create` from `pf-coder` to a dedicated git agent; provisional until the brief is frozen.
+
+Related artifacts: `brief.md`; `records/IMP-053-cloud-read-agent/plan.md`
+
+Approved: pending
+
+Superseded-by: none
+
+Effort estimate: about 0.5 to 1 day (inferred).
+
+## Dependencies
+
+- Blocked by: `IMP-029` closed and `IMP-053` closed or not started (roadmap position).
+- Never in parallel with `IMP-053` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
+- Blocks: none registered.
+- Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, the new git guard, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice (as was done for the `IMP-029` runner tests). `pf-coder` does only the non-guard files. This applies to slices 2 and 3.
+- Code Puppy: the git agent is NOT generated for Code Puppy until enforcement exists there; `pf-coder` keeps its current text-only rules.
+
+## Slices
+
+Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
+
+### Slice 1: contract and live investigation checks (first)
+
+- [ ] [OP] Verify whether branch protection on `main` also applies to administrators on every PF repository.
+- [ ] Check that the per-machine `settings.local.json` does not re-grant `git` or `gh`.
+- [ ] Write the contract: allowed git subcommands per agent, the refusal list for push, the staged-set rule, and the `gh pr create` form.
+- [ ] Probe whether the confirmation prompt appears for `git commit`, `git push`, and `gh pr create`; otherwise keep the "not verified" wording.
+- Exit: findings recorded in sanitized form; contract written.
+
+### Slice 2: unknown-agent fail-closed (verify; land only if `IMP-053` did not)
+
+- [ ] Verify that `IMP-053` landed the fail-closed fix for the unknown-agent pass-through in `.claude/hooks/readonly_bash.py`. Only if it did not, land it (or a drift test requiring every Bash-capable agent to carry its own guard) as [OP], since it is a guard file.
+- Exit: fix present; hook tests pass; an unknown agent type is probed live and gets the full check.
+
+### Slice 3: one `pf-base` pull request
+
+- [ ] Non-guard files (`pf-coder`): new role file for the git agent (Bash only) and the `pf-coder` role text.
+- [ ] [OP] Guard-file edits, applied by the owner or by the main session after the owner opens the guard for this slice: the git agent's own git guard, `GUARD_FILES`, `coder_guard.py` and `settings.json` (remove git writes and `gh pr create` from `pf-coder`), the adapters under `.claude/agents/` including `pf-coder.md`, and the hook tests. `pf-coder` keeps read-only git.
+- [ ] Update the orchestrator roster and delegation rules, `runtime-boundaries.md`, root `AGENTS.md` (shared rule, pre-push section, step 8), `.agents/catalog.yaml`, `.agents/README.md`, `docs/agents/hardening-status.md` items 8 and 9, and `docs/agents/scope-check-proposal.md`; regenerate adapters with `scripts/sync-agents.py`, with no Code Puppy output for the git agent.
+- [ ] [OP] Flip `test_settings_guard.py` and update `test_coder_guard*.py` and `test_git_writes_blocked.py` in the same pull request (guard tests).
+- Exit: guard-file edits applied under [OP]; hook suite passes on the new tree and on the reverted tree; documentation checks pass; no document says `pf-coder` runs git or pull request operations; no Code Puppy output for the git agent.
+
+### Slice 4: live probes after session restart [OP]
+
+- [ ] `pf-coder` attempts `git commit`, `git push`, and `gh pr create`: each rejected live.
+- [ ] The git agent commits, pushes a feature branch, and opens a draft pull request in a probe repository (sanitized transcript below); it refuses the same without an explicit user command and refuses force-push, deletion, and any push to `main`.
+- [ ] Write probes target something that would otherwise succeed.
+- Exit: transcript recorded; the Code Puppy git limits recorded as text-only, follow-up owner `pf-base`, owner.
+
+### Slice 5: close-out
+
+- [ ] Update the coordination Issue; the owner records the acceptance.
+
+## Rollout and rollback
+
+Rollout: one `pf-base` pull request adds the git agent and removes git from `pf-coder` together; a merge deploys nothing; sessions must restart. Rollback: revert the pull request; the hook suite must pass on the reverted tree.
+
+## Validation checklist
+
+- [ ] Hook tests pass on the new and the reverted tree.
+- [ ] `python3 scripts/sync-agents.py` output consistent.
+- [ ] Documentation links and language checks pass.
+- [ ] No account ID, token, or credential in any transcript.
+
+## Follow-ups
+
+- Code Puppy enforcement for every agent: `pf-base`, owner.
+- Fine-grained `gh` token replacing the broad one: owner.
+- Optional read-only `gh run list` for the pre-push check.
+
+## Probe transcript
+
+None yet.
+
+## Change log
+
+- 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.

@@ -1,7 +1,7 @@
 # PF improvement dependency roadmap
 
 Date: 2026-12-04  
-Execution order revised 2026-12-12 (previous order approved 2026-12-11)
+Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
@@ -50,6 +50,8 @@ verify from the repositories.
 | 2 | `IMP-042` | proxy | 2-4 h | Binds the proxy context cache to identity. Runs in parallel with the `IMP-029` design and must be merged before the `IMP-029` implementation touches `_user_context`. Level L with a minimal plan. |
 | 2b | `IMP-052` contribution cap seed correction [OP] | pf-db (pf-svc-income and pf-svc-reference tests only if affected) | 0.5-1 d | Correctness (first value): production applies one 2018 cap to every period because the base seed holds only the two 2018 rows, its `DELETE` removes any others, and the dated rows are never loaded. Blocked by the owner's confirmed official values. Touches only `pf-db`, so it runs alongside orders 1 and 2 and goes before `IMP-044`, the next item in that lane. `IMP-051` records the caps after it. Level L. |
 | 3 | `IMP-029` implementation [OP] | proxy, then reference, then runner | 3-5 d | Proxy deny-by-default, then enforcement in reference, then the runner; enable in production with a rollback. Needs IAM changes. No interim manual sync: the owner chose to fix the cause first. |
+| 3b | `IMP-053` cloud read-only agent [OP] | pf-base, pf-improvements; pf-db for slice 2 | 1-2 d per slice | Owner order of 2026-12-14: right after `IMP-029` closes. It removes the owner as courier of Cloud Shell results and re-checks the `IMP-029` scheduler evidence. Slice 1 (GCP) is pf-base and IAM only; slice 2 (Neon) is pf-db, after `IMP-052` and never in parallel with `IMP-044`. `IMP-045` and every row below it move down by two positions in the owner's sequence (for `IMP-053` and `IMP-054`); the table numbering is unchanged. Level L. |
+| 3c | `IMP-054` git operations agent | pf-base | 0.5-1 d | Owner order of 2026-12-14: immediately after `IMP-053`, ahead of `IMP-045`. Moves git writes and `gh pr create` from `pf-coder` to a dedicated agent. Same pf-base files as `IMP-053`, so it never runs in parallel with it. Level L. |
 | 4 | `IMP-045` `pf-sheets` workload authentication | pf-sheets, pf-postman | 1-2 d | The macro sends only the retired `X-API-Key`. Owner decision: it authenticates as a workload. Needs the `IMP-029` principal and scope; update `docs/api.md`. |
 | 5 | `IMP-046` global reference-write authorization | proxy, reference | 1-2 d | Any `ACTIVE` user can call `POST /reference/*/refresh` with manual values. Designed with `IMP-029` (same authorization point), implemented after it. Blocks widening the allowlist. |
 | 6 | `IMP-044` | pf-db | 0.5-1 d | Guards on the 0026 and 0027 downgrades (editing the applied downgrades is accepted); reconcile `AGENTS.md` with the workflow. Level L with a minimal plan. |
@@ -97,6 +99,7 @@ Notes:
   while.
 - The cheap `IMP-025` slice (pin Actions by SHA, minimal permissions) and `IMP-028` slice (database-only restore drill on a disposable Neon branch) were moved up.
 - The new items are registered as `IMP-045` and `IMP-046`; `IMP-042` and `IMP-044` are now Level L.
+- `IMP-053` and `IMP-054` must never run in parallel: both change `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, and `scripts/sync-agents.py`. The order is `IMP-029`, `IMP-053`, `IMP-054`, `IMP-045` (the owner approved the intake in conversation, 2026-12-14).
 - The GitHub Project `Queue rank` must be updated by the owner to match this table.
 
 ## Rationale
