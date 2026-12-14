@@ -1045,6 +1045,36 @@
       "issue_url": null,
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-052-contribution-cap-seed-correction/plan.md",
       "next_action": "Owner confirms the official cap values per year and whether stored periods before 2024 exist; then write the recommendation."
+    },
+    {
+      "id": "IMP-053",
+      "slug": "cloud-read-agent",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements",
+        "pf-db"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md",
+      "next_action": "Run the live investigation checks (PUBLIC grants, schema public CREATE, default privileges, service-account key policy, log retention) and write the contract of what may be read."
+    },
+    {
+      "id": "IMP-054",
+      "slug": "git-operations-agent",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-054-git-operations-agent/plan.md",
+      "next_action": "Verify branch protection applies to administrators on every repository and write the git contract; start only after IMP-053 is closed or not started."
     }
   ]
 }

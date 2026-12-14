@@ -1,0 +1,98 @@
+# Plan: cloud read-only agent
+
+Date: 2026-12-14
+
+Status: planned
+
+Level: L
+
+Scope: Ordered slices to deliver the read-only cloud agent; provisional until the brief is frozen and the recommendation is approved.
+
+Related artifacts: `brief.md`; `records/IMP-054-git-operations-agent/plan.md`
+
+Approved: pending
+
+Superseded-by: none
+
+Effort estimate: about 1 to 2 days per slice (inferred, to be sized).
+
+## Dependencies
+
+- Blocked by: `IMP-029` closed (position in `portfolio-roadmap.md`); for the Neon slice (brief slice 2) also `IMP-052`.
+- Blocks: `IMP-055` (not registered).
+- Never in parallel with `IMP-054` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
+- The Neon slice (brief slice 2, plan steps 6 and 7) never runs in parallel with `IMP-044` (`pf-db` lane).
+- Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice (as was done for the `IMP-029` runner tests). `pf-coder` does only the non-guard files. This applies to steps 3 and 4.
+- Numbering: "brief slice" means brief slice 1 (GCP) or 2 (Neon); "step" means the numbered items below.
+
+## Steps
+
+Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief slice 2 (Neon) is steps 6 and 7; step 8 close-out. Each step is sized for one `pf-coder` run unless marked [OP] (owner action).
+
+### Step 1: contract and live investigation checks (first)
+
+- [ ] [OP] Live checks before the decision gate: PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` and the Postgres version; `pf-db` default privileges for the new role; the service-account key policy; log retention and the expiry date of the logs still needed.
+- [ ] Write the contract of what may be read (verbs, roles, log views, Neon tables) and the `workflow.md` decision: when the agent is used and when Cloud Shell remains the fallback.
+- [ ] Decide the write-mode Neon MCP connector: deny it for PF agents or narrow it to read-only (owner decision).
+- Files: `records/IMP-053-cloud-read-agent/` (investigation, recommendation), `workflow.md`.
+- Exit: contract written; checks recorded in sanitized form; open decisions answered by the owner.
+
+### Step 2: GCP identity [OP]
+
+- [ ] Snapshot the current IAM policy (sanitized copy kept for rollback).
+- [ ] Create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
+- Exit: effective roles listed in sanitized form; no Basic Viewer, no invoke, no secret access; invoke holders on every PF service do not include the identity.
+
+### Step 3: `pf-base` guard hardening [OP]
+
+- [ ] Make the unknown-agent pass-through in `.claude/hooks/readonly_bash.py` fail closed, or add a drift test requiring every Bash-capable agent to carry its own guard. `IMP-053` always lands this fix and it goes first; `IMP-054` only verifies it.
+- Files: `.claude/hooks/readonly_bash.py`, its tests, `GUARD_FILES` in `coder_guard.py` (all guard files: [OP], applied by the owner or by the main session after the owner opens the guard for this step).
+- Exit: guard-file edits applied under [OP]; hook tests pass; an unknown agent type is probed live and gets the full check.
+
+### Step 4: `pf-base` agent, wrapper, hook (GCP)
+
+- [ ] Non-guard files (`pf-coder`): role file, wrapper pinning the dedicated configuration directory and token file, verb allowlist, catalog, orchestrator roster, `runtime-boundaries.md`, and a `scripts/sync-agents.py` per-runtime exclusion (no Code Puppy output).
+- [ ] [OP] Guard-file edits: the new hook blocking the listed flags and verbs, `GUARD_FILES` and `coder_guard.py`, `.claude/settings.json` (Read-deny rule), `.claude/agents/pf-coder.md` if touched, and the hook tests; applied by the owner or by the main session after the owner opens the guard for this step. If the wrapper is itself a guard file, it is [OP] too.
+- Exit: guard-file edits applied under [OP]; unit tests pass; every hook probed live with each agent type; an expired token fails clearly with no fallback.
+
+### Step 5: GCP probes [OP]
+
+- [ ] Acceptance criteria 1, 2, 3 (labels update returns `PERMISSION_DENIED`), 5, 7, 9.
+- Exit: sanitized transcript recorded here.
+
+### Step 6: `pf-db` role script and matrix (Neon, brief slice 2)
+
+- [ ] Login role script following the runtime role script precedent: no superuser, create-db, create-role, or bypass-RLS; connection limit 1 to 2; statement timeout; `CONNECT` plus `SELECT` on reference-domain tables and `alembic_version` only; matrix and docs updated; a drift check that no payroll table is granted.
+- [ ] [OP] The owner runs it and checks effective privileges.
+- Exit: `pf-db` validation passes; privileges listed in sanitized form.
+
+### Step 7: Neon wrapper and probes
+
+- [ ] Neon wrapper and pre-approved query files (second layer); approximate counts from `pg_stat_user_tables`.
+- [ ] Probes: `INSERT` into an existing reference table denied; `SELECT` on an existing payroll table denied; privilege check across all tables.
+- Exit: acceptance criteria 1, 3, 4, 5 for Neon met with sanitized evidence.
+
+### Step 8: close-out
+
+- [ ] Docs checklist: `workflow.md`, `.agents/shared/runtime-boundaries.md`, `.agents/roles/pf-orchestrator.md` ("Evidence and access" bullet: it describes Cloud Shell as the only route and "no implicit mutation authority"), and one documentation line on the `IMP-029` contract (control plane only, never in `workload_policy`, never holding invoke, never sending `X-PF-*`).
+- [ ] Update the coordination Issue; the owner records the acceptance.
+
+## Rollout and rollback
+
+Rollout follows the step order: contract and `workflow.md` decision, live investigation checks, then brief slice 1 (GCP: IAM snapshot and creation by the owner, `pf-base` agent, wrapper, hook, GCP probes), then brief slice 2 (Neon: `pf-db` role script and matrix pull request, the owner runs it, effective-privilege check, Neon probes). Rollback: revert the `pf-base` pull request; remove the IAM bindings and delete the service account; revoke the grants, drop the role, and invalidate its password. No data changes. Check each reverse step against the IAM snapshot; the hook suite must pass on the reverted tree.
+
+## Validation checklist
+
+- [ ] `pf-base` hook tests pass on the new tree and on the reverted tree.
+- [ ] `python3 scripts/sync-agents.py` output consistent; no Code Puppy output for this agent.
+- [ ] Documentation links and language checks pass in each repository.
+- [ ] Live probes follow the validation rule: a write probe must target something that would otherwise succeed.
+- [ ] No account ID, project ID, or service-account email in any artifact.
+
+## Follow-ups
+
+- `IMP-055` `cloud-operator-agent`: not registered; revisit when `IMP-053` is accepted and the Code Puppy enforcement gap is closed.
+
+## Change log
+
+- 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.

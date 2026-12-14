@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `62`
+- Items: `64`
 
 ## Improvement references
 
@@ -566,4 +566,22 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-db`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Owner confirms the official cap values per year and whether stored periods before 2024 exist; then write the recommendation.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-052-contribution-cap-seed-correction/plan.md
+- Issue: pending coordination issue
+
+### IMP-053 — cloud-read-agent
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`, `pf-db`
+- Next action: Run the live investigation checks (PUBLIC grants, schema public CREATE, default privileges, service-account key policy, log retention) and write the contract of what may be read.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md
+- Issue: pending coordination issue
+
+### IMP-054 — git-operations-agent
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`
+- Next action: Verify branch protection applies to administrators on every repository and write the git contract; start only after IMP-053 is closed or not started.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-054-git-operations-agent/plan.md
 - Issue: pending coordination issue
