@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `64`
+- Items: `65`
 
 ## Improvement references
 
@@ -566,7 +566,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-db`, `pf-svc-income`, `pf-svc-reference`
 - Next action: Owner confirms the official cap values per year and whether stored periods before 2024 exist; then write the recommendation.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-052-contribution-cap-seed-correction/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/113
 
 ### IMP-053 — cloud-read-agent
 
@@ -575,7 +575,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-base`, `pf-improvements`, `pf-db`
 - Next action: Run the live investigation checks (PUBLIC grants, schema public CREATE, default privileges, service-account key policy, log retention) and write the contract of what may be read.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/114
 
 ### IMP-054 — git-operations-agent
 
@@ -584,4 +584,13 @@ Query the Project before making planning decisions; this generated file stores n
 - Affected: `pf-base`
 - Next action: Verify branch protection applies to administrators on every repository and write the git contract; start only after IMP-053 is closed or not started.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-054-git-operations-agent/plan.md
-- Issue: pending coordination issue
+- Issue: https://github.com/mrturo-pf/pf-base/issues/115
+
+### IMP-055 — mutation-script-workflow
+
+- Level: `M`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-improvements`
+- Next action: Deferred: restart the intake only after IMP-053 is accepted and there is evidence of demand (owner-run mutating scripts after IMP-053); otherwise close as non-actionable.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-mutation-script-workflow/brief.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/116

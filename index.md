@@ -74,9 +74,10 @@ This index intentionally does not duplicate those fields.
 | `IMP-048` | `proxy-scanned-image-deploy` | [Issue](https://github.com/mrturo-pf/pf-base/issues/89) | [artifact](records/IMP-048-proxy-scanned-image-deploy/brief.md) |
 | `IMP-049` | `migration-deploy-ordering` | [Issue](https://github.com/mrturo-pf/pf-base/issues/90) | [artifact](records/IMP-049-migration-deploy-ordering/brief.md) |
 | `IMP-050` | `image-reproducibility` | [Issue](https://github.com/mrturo-pf/pf-base/issues/91) | [artifact](records/IMP-050-image-reproducibility/brief.md) |
-| `IMP-052` | `contribution-cap-seed-correction` | pending coordination issue | [artifact](records/IMP-052-contribution-cap-seed-correction/brief.md) |
-| `IMP-053` | `cloud-read-agent` | pending coordination issue | [artifact](records/IMP-053-cloud-read-agent/brief.md) |
-| `IMP-054` | `git-operations-agent` | pending coordination issue | [artifact](records/IMP-054-git-operations-agent/brief.md) |
+| `IMP-052` | `contribution-cap-seed-correction` | [Issue](https://github.com/mrturo-pf/pf-base/issues/113) | [artifact](records/IMP-052-contribution-cap-seed-correction/brief.md) |
+| `IMP-053` | `cloud-read-agent` | [Issue](https://github.com/mrturo-pf/pf-base/issues/114) | [artifact](records/IMP-053-cloud-read-agent/brief.md) |
+| `IMP-054` | `git-operations-agent` | [Issue](https://github.com/mrturo-pf/pf-base/issues/115) | [artifact](records/IMP-054-git-operations-agent/brief.md) |
+| `IMP-055` | `mutation-script-workflow` | [Issue](https://github.com/mrturo-pf/pf-base/issues/116) | [artifact](records/IMP-055-mutation-script-workflow/brief.md) |
 
 ## Source-of-truth rules
 
