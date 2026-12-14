@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `61`
+- Items: `62`
 
 ## Improvement references
 
@@ -558,3 +558,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Verify how each service Dockerfile installs dependencies and which Python it uses.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-050-image-reproducibility/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/91
+
+### IMP-052 — contribution-cap-seed-correction
+
+- Level: `L`; type: `data/schema`
+- Owner: `pf-db`
+- Affected: `pf-db`, `pf-svc-income`, `pf-svc-reference`
+- Next action: Owner confirms the official cap values per year and whether stored periods before 2024 exist; then write the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-052-contribution-cap-seed-correction/plan.md
+- Issue: pending coordination issue

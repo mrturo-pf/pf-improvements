@@ -1029,6 +1029,22 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/91",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-050-image-reproducibility/plan.md",
       "next_action": "Verify how each service Dockerfile installs dependencies and which Python it uses."
+    },
+    {
+      "id": "IMP-052",
+      "slug": "contribution-cap-seed-correction",
+      "level": "L",
+      "type": "data/schema",
+      "owner": "pf-db",
+      "affected": [
+        "pf-db",
+        "pf-svc-income",
+        "pf-svc-reference"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": null,
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-052-contribution-cap-seed-correction/plan.md",
+      "next_action": "Owner confirms the official cap values per year and whether stored periods before 2024 exist; then write the recommendation."
     }
   ]
 }
