@@ -318,3 +318,11 @@ On the owner's instruction in the session: (1) both gates (technical and product
 - Runner `ENDPOINTS` variable of the `GCP` GitHub environment: deleted by the owner's conditional instruction. `deploy.yml` defines `ENDPOINTS` in its own `env:` block and nothing reads `vars.ENDPOINTS`; the remaining variables are `EMAIL_ADDRESS`, `PF_WORKLOAD_AUDIENCE`, `REQUEST_TIMEOUT` and `WORKLOAD_TOKEN_HOSTS`.
 - Runner revision `gcp-scheduler-runner-00040-vqc`: created at 2026-12-14T02:41:33Z by workflow run `49199790440` ("Deploy to Cloud Run", commit `c37abe7`, merge of runner PR #16; jobs `quality-gate`, `deploy` and `setup-scheduler` all succeeded). GitHub records the approval of the `GCP` environment for that run as `approved` by the repository owner (`mrturo`). This closes technical-gate condition 3 and product-gate condition 3, apart from the severities of M1 to M4, which the commits do not record.
 - Still open for the owner: the decision on the bracket follow-up Issue (recommendation: do not open). Then update the roadmap and the Project together.
+
+## Final summary (2026-12-14)
+
+- **Shipped:** scheduler workload authentication end to end. The runner mints a Google OIDC token only for configured PF endpoints (runner revision `00040-vqc`); the proxy verifies it against a deny-by-default policy and grants only `reference.sync` to `scheduler-runner` (proxy revision `00045-vxz`); the scheduled sync of 2026-12-14 04:30 UTC returned 200 with no retry. Both acceptance gates returned ACCEPT WITH CONDITIONS and the owner approved them.
+- **Not shipped:** Postman negative cases (accepted deviation), a production `latency_ms` line (follow-up), the primary rollback path was never exercised (the emergency path was).
+- **Authoritative artifacts:** `contract.md` for principals and scopes, `plan.md` for evidence, the `pf-svc-reference` and proxy `docs/`.
+- **Follow-ups:** `latency_ms` production line after the next scheduled run; identify the Google service agent holding `run.invoker` on the proxy; the three Low runner observations and `trust_env`; severities of the second-round runner findings; bracket follow-up Issue only if a gap reappears; `IMP-025` before the user allowlist widens; then `IMP-045` and `IMP-046`.
+
