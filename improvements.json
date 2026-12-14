@@ -685,7 +685,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/55",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-scheduler-workload-authentication/plan.md",
-      "next_action": "Complete the GCP identity and current-route inventory, then finalize the cross-repository workload-authentication contract."
+      "next_action": "Released on 2026-12-14. Follow-ups: record one production proxy_request_completed line with latency_ms, identify the Google service agent holding run.invoker on the proxy, then start IMP-045 and IMP-046."
     },
     {
       "id": "IMP-030",

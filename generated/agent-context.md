@@ -366,7 +366,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `gcp-scheduler-runner`, `pf-svc-gateway-proxy`, `pf-svc-reference`, `pf-postman`
-- Next action: Complete the GCP identity and current-route inventory, then finalize the cross-repository workload-authentication contract.
+- Next action: Released on 2026-12-14. Follow-ups: record one production proxy_request_completed line with latency_ms, identify the Google service agent holding run.invoker on the proxy, then start IMP-045 and IMP-046.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-029-scheduler-workload-authentication/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/55
 
