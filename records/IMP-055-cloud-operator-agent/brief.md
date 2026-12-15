@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: proposed; intake round 4 (2026-12-15) returned APPROVE WITH CONDITIONS to rank slice 1a only; the owner set its position at Queue rank 6, after `IMP-054` and before `IMP-045` (2026-12-15); decisions 3 and 4 are still open; slice 1b is not ranked
+Status: proposed; intake round 4 (2026-12-15) returned APPROVE WITH CONDITIONS to rank slice 1a only; the owner set its position at Queue rank 7, after `IMP-043` and before `IMP-045` (2026-12-15); decisions 3 and 4 are still open; slice 1b is not ranked
 
 Level: L
 
@@ -23,7 +23,7 @@ Type: security
 - 2026-12-15 (UTC): the pre-gate 90-day count (`scripts/imp-055-gcp-01.sh`, read-only, sanitized) found 0 Scheduler pause or resume entries and 963 mutating Admin Activity entries by the owner's account (1,224 entries minus 261 `actAs` and `GetOperation`): IAM policy writes 27.1%, Cloud Run 17.3%, API Gateway 16.0%, IAM objects, API keys and enabled services 14.6%, other 9.6%, Cloud Scheduler 9.3% (`RunJob` 66, `UpdateJob` 12, `CreateJob` 8, `DeleteJob` 4), Secret Manager 6.0%. The count includes automated tooling that runs under the account, so it overstates manual work. Slice 1 as written covered 0%, below the product threshold (under about half means do not proceed as Level L). The owner decided to keep the agent anyway and to re-scope slice 1 to the classes actually used; this overrides that product threshold by an explicit owner decision.
 - 2026-12-15 (UTC): a second read-only grouping of the same 90-day entries by client (user agent family, no identifiers stored) shows the activity is almost all direct `gcloud` by the owner: about 730 of 963 mutations via the `gcloud` client, about 34 via the browser console, the rest `curl`, other clients, and API Gateway tooling. Cloud Run (171) came almost entirely from `gcloud` (2 from another client), so it is not CI work; it is manual (or owner-run script) work. This answers the question of how much was manual: most of it.
 - 2026-12-15: the owner accepted the proposed slice order: API Gateway and Scheduler first (the classes with the lowest exposure that the owner actually uses), then Cloud Run deploys, with IAM policy writes, IAM objects and API keys, and Secret Manager last or out.
-- 2026-12-15: intake round 4 (product and technical) returned APPROVE WITH CONDITIONS to rank slice 1a only (proposed Queue rank 23, after `IMP-050`); slice 1b is not approved for ranking. Its conditions are applied below. The owner then set the position at Queue rank 6 (after `IMP-054`, before `IMP-045`).
+- 2026-12-15: intake round 4 (product and technical) returned APPROVE WITH CONDITIONS to rank slice 1a only (proposed Queue rank 23, after `IMP-050`); slice 1b is not approved for ranking. Its conditions are applied below. The owner then set the position at Queue rank 7 (after `IMP-043`, before `IMP-045`).
 
 ## Objective
 
@@ -47,7 +47,7 @@ Success for slice 1a is measurable: the owner no longer runs API Gateway config 
 ## Slices
 
 1. Slice 1, GCP only, in `pf-base` and IAM, after `IMP-053` is accepted and `IMP-054` is released, in this class order (each class needs its own pre-gate result, probe, rollback, and written risk acceptance):
-   - 1a: Cloud Scheduler `pause`, `resume`, and `RunJob`, and API Gateway config and gateway operations. If `IMP-043` slips, 1a splits into 1a-i (Scheduler) and 1a-ii (API Gateway); the Scheduler part does not wait for it.
+   - 1a: Cloud Scheduler `pause`, `resume`, and `RunJob`, and API Gateway config and gateway operations.
    - 1b (not ranked; it needs its own intake round and is not added by editing this order): Cloud Run deploys, jobs, and revisions, only if the owner accepts that the agent performs a deploy (manual deployment approval stays with the owner under root `AGENTS.md`, so the agent would run only a deploy the owner has authorized in the same command) and the runtime-identity `actAs` exposure is accepted. It waits for `IMP-048` (scanned-image deploy) and `IMP-036` (per-resource deployer roles) and conflicts with "a merge is a deploy"; a smaller first class would be moving traffic back to an existing revision. Estimated at 2 to 3 days more (inferred).
    - Out of slice 1, each needing its own intake: IAM policy writes (`setIamPolicy`, with the unverified role-grant condition mitigation), IAM objects, API keys and enabled services, and Secret Manager version changes.
 2. Slice 1 prerequisites besides `IMP-053` and `IMP-054`: `IMP-043` released for the API Gateway class only (it supplies the apply and rollback procedure, retention, naming, and the drift check; its plan is still placeholder checkboxes), and `IMP-029` released for the `RunJob` target surface (true as of the roadmap).
@@ -155,16 +155,16 @@ Impersonation is performed with the owner's own credential, so the service accou
 
 ## Open owner decisions
 
-1. Rank: ANSWERED 2026-12-15. Intake round 4 had proposed Queue rank 23 (after `IMP-050`); the owner decided the order `IMP-052`, `IMP-053`, `IMP-054`, `IMP-055`, `IMP-045`, so slice 1a is Queue rank 6 and `IMP-045` and every item below it moves down by one (ranks 7 to 23; the deferred items become 24 to 32). Product had asked that `IMP-045` not slip; the owner's decision overrides that. Compatibility: the gateway class needs `IMP-043` (order 12), so at this position only the Scheduler part (1a-i) can ship unless the owner moves `IMP-043` up; otherwise the gateway part (1a-ii) follows `IMP-043`. Still conditional on decisions 3 and 4 and the gateway rollback requirement being recorded before the recommendation gate.
+1. Rank: ANSWERED 2026-12-15. Intake round 4 had proposed Queue rank 23 (after `IMP-050`); the owner decided the order `IMP-052`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045`, so slice 1a is Queue rank 7 and `IMP-045` and the items between it and `IMP-036` move down by one. Product had asked that `IMP-045` not slip; the owner's decision overrides that. Compatibility: `IMP-043` (the gateway apply and rollback procedure and drift check) now precedes this item, so the gateway class can ship with it; `IMP-043` still needs its own recommendation. Still conditional on decisions 3 and 4 and the gateway rollback requirement being recorded before the recommendation gate.
 2. Credential source: option (a) or (b) above.
 3. Re-accept the residual risk with the wording above.
-4. Does 1a alone justify the cost? The technical estimate is about 4 to 5.5 days of engineering plus about 5 hours of owner work, against a suggested cap of about 3 days and an outcome of about 220 operations per 90 days. The owner either raises the cap or reduces 1a (for example 1a-i Scheduler only, 1.5 to 3 days).
+4. Does 1a alone justify the cost? The technical estimate is about 4 to 5.5 days of engineering plus about 5 hours of owner work, against a suggested cap of about 3 days and an outcome of about 220 operations per 90 days. The owner either raises the cap or reduces 1a (for example the Scheduler part only, 1.5 to 3 days).
 5. Whether a project-wide grant is acceptable if conditions are unsupported (it now also covers `RunJob`, which could fire non-PF jobs).
 6. ANSWERED 2026-12-15: the count is in History and is mostly manual `gcloud` use by the owner (not CI). Open: nothing further for the count.
 7. The permission mode the agent runs in (it decides how the confirmation prompt can be probed).
 8. Whether to enable token-creator Data Access logs so the human who triggered an operation is attributed (volume small; cost not verified).
 9. The minimum interval for `RunJob`.
-10. Whether to split 1a into 1a-i (Scheduler) and 1a-ii (API Gateway) if `IMP-043` slips, and whether 1b waits for `IMP-048` and `IMP-036`.
+10. Whether 1b waits for `IMP-048` and `IMP-036`. (The question of splitting 1a if `IMP-043` slips is closed by the owner's order: `IMP-043` goes first.)
 
 ## Deferred and out of scope
 

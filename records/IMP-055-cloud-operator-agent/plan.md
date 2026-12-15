@@ -18,20 +18,20 @@ Effort estimate: about 4 to 5.5 days of engineering plus about 5 hours of owner 
 
 ## Dependencies
 
-- Blocked by: `IMP-053` accepted (the wrapper pattern, the post-state verification, and the unknown-agent fail-closed fix), `IMP-054` released, `IMP-029` released (true; the `RunJob` target surface), and `IMP-043` released for the API Gateway class only. If `IMP-043` slips, steps 6 and 7 wait and steps 2 to 5 may ship first as slice 1a-i (Scheduler).
+- Blocked by: `IMP-053` accepted (the wrapper pattern, the post-state verification, and the unknown-agent fail-closed fix), `IMP-054` released, `IMP-029` released (true; the `RunJob` target surface), and `IMP-043` released for the API Gateway class only. If `IMP-043` slips, steps 6 and 7 wait and steps 2 to 5 may ship first (the Scheduler part).
 - Blocks: slice 1b and any later class (each needs its own intake).
-- Position: Queue rank 6 (owner order of 2026-12-15: `IMP-052`, `IMP-053`, `IMP-054`, `IMP-055`, `IMP-045`). `IMP-043` (order 12) is later than this position, so the gateway part waits for it unless the owner moves it up.
+- Position: Queue rank 7 (owner order of 2026-12-15: `IMP-052`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045`). `IMP-043` precedes this item, so the gateway part is not blocked by order; it still needs `IMP-043` released.
 - Never in parallel with `IMP-053` or `IMP-054` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
 - Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, the new hook and wrapper, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that step. `pf-coder` does only the non-guard files.
 - Numbering: "step" means the numbered items below; "slice" means the brief slices.
 
 ## Steps
 
-Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part (slice 1a-i); steps 6 and 7 are the API Gateway part (slice 1a-ii); step 8 acceptance and close-out. Each step is sized for one `pf-coder` run unless marked [OP] (owner action).
+Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part; steps 6 and 7 are the API Gateway part; step 8 acceptance and close-out. Each step is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 ### Step 1: decisions and pre-gate checks (first)
 
-- [ ] The owner records, in writing, decision 3 (re-acceptance of the residual risk with the boundary wording of the brief) and decision 4 (cost cap for slice 1a, or a cut to 1a-i), and answers decisions 2 (credential source, recommended option b), 5 (project-wide grant), 7 (permission mode), 8 (Data Access logs), 9 (`RunJob` minimum interval), and 10 (split 1a if `IMP-043` slips).
+- [ ] The owner records, in writing, decision 3 (re-acceptance of the residual risk with the boundary wording of the brief) and decision 4 (cost cap for slice 1a, or a cut to the Scheduler part), and answers decisions 2 (credential source, recommended option b), 5 (project-wide grant), 7 (permission mode), 8 (Data Access logs), 9 (`RunJob` minimum interval), and 10 (whether 1b waits for `IMP-048` and `IMP-036`).
 - [ ] [OP] Scheduler pre-gate script, prepared by `pf-coder` under the `workflow.md` script flow: throwaway service account and custom role (pause, resume, `RunJob`, no `jobs.update`), `testIamPermissions`, a resource-name condition with two probe jobs, a sanitized count of non-PF Scheduler jobs, and the check of whether the owner's own role already includes `iam.serviceAccounts.getAccessToken`.
 - [ ] [OP] API Gateway pre-gate probes (after `IMP-043` has a procedure): gateway permission set, resource-level binding on a probe API and gateway with denial on a second API, whether `actAs` is required, and a config create plus rollback on the probe.
 - [ ] [OP] Whether the default ADC can be revoked or impersonated.
@@ -102,7 +102,7 @@ Rollback: revert the `pf-base` pull request (the hook suite must pass on the rev
 ## Change log
 
 - 2026-12-15: plan created after intake round 4 (product and technical: APPROVE WITH CONDITIONS to rank slice 1a only, Queue rank 23). Approved remains pending.
-- 2026-12-15: position set by the owner at Queue rank 6, after `IMP-054` and before `IMP-045`; gateway dependency on `IMP-043` recorded.
+- 2026-12-15: position set by the owner at Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`; the gateway dependency on `IMP-043` is satisfied by the order.
 
 ## Probe transcript
 
