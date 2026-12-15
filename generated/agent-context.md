@@ -586,11 +586,11 @@ Query the Project before making planning decisions; this generated file stores n
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-054-git-operations-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/115
 
-### IMP-055 — mutation-script-workflow
+### IMP-055 — cloud-operator-agent
 
-- Level: `M`; type: `security`
+- Level: `L`; type: `security`
 - Owner: `pf-base`
-- Affected: `pf-improvements`
-- Next action: Deferred: restart the intake only after IMP-053 is accepted and there is evidence of demand (owner-run mutating scripts after IMP-053); otherwise close as non-actionable.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-mutation-script-workflow/brief.md
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Run an intake round on the re-scoped slice 1 (1a: Scheduler and API Gateway; 1b: Cloud Run deploys); starts only after IMP-053 is accepted and IMP-054 is released.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/116

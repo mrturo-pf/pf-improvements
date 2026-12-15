@@ -1,0 +1,109 @@
+# Plan: cloud operator agent
+
+Date: 2026-12-15
+
+Status: planned
+
+Level: L
+
+Scope: Ordered steps to deliver the mutating cloud operator agent for slice 1a (Cloud Scheduler pause, resume, and `RunJob`, and API Gateway); provisional until the brief is frozen and the recommendation is approved. Slice 1b (Cloud Run deploys) and every class outside slice 1 are not planned here.
+
+Related artifacts: `brief.md`; `records/IMP-053-cloud-read-agent/plan.md`; `records/IMP-054-git-operations-agent/plan.md`; `records/IMP-043-gateway-config-drift-check/plan.md`; `scripts/imp-055-gcp-01.sh` (the read-only 90-day count, not versioned)
+
+Approved: pending
+
+Superseded-by: none
+
+Effort estimate: about 4 to 5.5 days of engineering plus about 5 hours of owner work (inferred by the technical review of 2026-12-15; the owner decides the cap, brief decision 4).
+
+## Dependencies
+
+- Blocked by: `IMP-053` accepted (the wrapper pattern, the post-state verification, and the unknown-agent fail-closed fix), `IMP-054` released, `IMP-029` released (true; the `RunJob` target surface), and `IMP-043` released for the API Gateway class only. If `IMP-043` slips, steps 6 and 7 wait and steps 2 to 5 may ship first (the Scheduler part).
+- Blocks: slice 1b and any later class (each needs its own intake).
+- Position: Queue rank 7 (owner order of 2026-12-15: `IMP-052`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045`). `IMP-043` precedes this item, so the gateway part is not blocked by order; it still needs `IMP-043` released.
+- Never in parallel with `IMP-053` or `IMP-054` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
+- Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, the new hook and wrapper, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that step. `pf-coder` does only the non-guard files.
+- Numbering: "step" means the numbered items below; "slice" means the brief slices.
+
+## Steps
+
+Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part; steps 6 and 7 are the API Gateway part; step 8 acceptance and close-out. Each step is sized for one `pf-coder` run unless marked [OP] (owner action).
+
+### Step 1: decisions and pre-gate checks (first)
+
+- [ ] The owner records, in writing, decision 3 (re-acceptance of the residual risk with the boundary wording of the brief) and decision 4 (cost cap for slice 1a, or a cut to the Scheduler part), and answers decisions 2 (credential source, recommended option b), 5 (project-wide grant), 7 (permission mode), 8 (Data Access logs), 9 (`RunJob` minimum interval), and 10 (whether 1b waits for `IMP-048` and `IMP-036`).
+- [ ] [OP] Scheduler pre-gate script, prepared by `pf-coder` under the `workflow.md` script flow: throwaway service account and custom role (pause, resume, `RunJob`, no `jobs.update`), `testIamPermissions`, a resource-name condition with two probe jobs, a sanitized count of non-PF Scheduler jobs, and the check of whether the owner's own role already includes `iam.serviceAccounts.getAccessToken`.
+- [ ] [OP] API Gateway pre-gate probes (after `IMP-043` has a procedure): gateway permission set, resource-level binding on a probe API and gateway with denial on a second API, whether `actAs` is required, and a config create plus rollback on the probe.
+- [ ] [OP] Whether the default ADC can be revoked or impersonated.
+- Files: `records/IMP-055-cloud-operator-agent/` (results in sanitized form, the recommendation).
+- Exit: results recorded; decisions 3 and 4 in writing; the recommendation drafted and its gate passed.
+
+### Step 2: GCP identity [OP]
+
+- [ ] Snapshot the current IAM policy (sanitized copy for rollback).
+- [ ] Create the dedicated service account and the custom roles (Scheduler: pause, resume, `RunJob` on the allowed scope; API Gateway after step 6), bind them, and give the owner the token-creator binding.
+- Exit: effective permissions listed in sanitized form with no `setIamPolicy`, `jobs.update`, deletions, or Secret Manager; invoke holders on every PF service do not include the identity; the kill switch chosen by step 1 check 3 is identified.
+
+### Step 3: `pf-base` guard prerequisite [OP]
+
+- [ ] Verify that `IMP-053` landed the unknown-agent fail-closed fix in `.claude/hooks/readonly_bash.py` (`IMP-054` verified it too). If it is missing, stop; this agent cannot ship without it.
+- Exit: fix present; an unknown agent type probed live and getting the full check.
+
+### Step 4: `pf-base` agent, wrapper, hook (Scheduler)
+
+- [ ] Non-guard files (`pf-coder`): role file (Bash only, no Edit or Write), a wrapper entry point separate from the `IMP-053` one with a hard-coded configuration and verb allowlist, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, and the `scripts/sync-agents.py` per-runtime exclusion (no Code Puppy output).
+- [ ] [OP] Guard-file edits: the new hook scoped to this `agent_type` and fail-closed, every new file added to `GUARD_FILES` explicitly (not only a directory), the session-wide deny of calling the wrapper by any other agent type in `.claude/settings.json`, the Read-deny rule for the configuration and credential files, and the hook tests. Applied by the owner or by the main session after the owner opens the guard for this step.
+- [ ] Wrapper rules: exact argument-shape allowlist, empty environment with fixed PATH and interpreter, explicit impersonation flag, effective-account check, hard-coded job names, `RunJob` minimum interval checked against the last attempt, no retry, output format fixed with redaction.
+- Exit: guard-file edits applied under [OP]; unit tests pass; every hook probed live with each agent type; an expired or removed binding fails closed with no fallback.
+
+### Step 5: Scheduler probes [OP]
+
+- [ ] Acceptance criteria 1 (Scheduler), 2, 3, 4, 5, 6, 7, 8, 11 (Scheduler part), 12, and 15.
+- Exit: sanitized transcript recorded here.
+
+### Step 6: API Gateway wrapper (after `IMP-043`)
+
+- [ ] Wrapper rules for the gateway class: the spec read by the wrapper itself from a fixed path at an owner-quoted SHA (shown in the confirmation prompt), written to a fresh 0700 temporary directory and deleted afterwards; the config ID generated by the wrapper; the backend account read from the active config at run time; the `IMP-043` drift check and the content check before creating a config; the active config ID recorded before every update; never allowed: API or gateway creation and deletion, config deletion, gateway IAM bindings, `--flags-file`, `@file` values, `--grpc-files`, `--labels`, `--verbosity`, `--log-http`, and `--async`; synchronous wait with a timeout and no retry.
+- [ ] [OP] The matching guard-file edits and hook tests.
+- Exit: unit tests pass; the content check rejects a spec whose backend address is not the proxy.
+
+### Step 7: API Gateway probes [OP]
+
+- [ ] Acceptance criteria 1 (gateway), 2, 6 (gateway rollback to the recorded config ID), 11 (gateway part), and 14.
+- Exit: sanitized transcript recorded here.
+
+### Step 8: acceptance and close-out
+
+- [ ] 30-day acceptance period (criterion 10): at least N real operations per class (N set at the decision gate), the owner ran none by hand, checked by the `IMP-053` read agent. If the owner still ran gateway operations by hand, review the item for closure, not extension.
+- [ ] Docs checklist: `workflow.md` (when the agent is used; Cloud Shell remains the fallback; the operations that stay in Cloud Shell), `.agents/shared/runtime-boundaries.md`, `.agents/roles/pf-orchestrator.md` ("Evidence and access"), `docs/agents/hardening-status.md`, and one line on the `IMP-029` contract (control plane only, never in `workload_policy`, never holding invoke, never sending `X-PF-*`).
+- [ ] Update the coordination Issue; the owner records the acceptance.
+
+## Rollout and rollback
+
+Rollout follows the step order: decisions and pre-gate checks, the owner creates the identity with a policy snapshot, the `pf-base` agent and Scheduler probes, then (after `IMP-043`) the gateway wrapper and probes, then the 30-day acceptance. Sessions restart to load new definitions.
+
+Rollback: revert the `pf-base` pull request (the hook suite must pass on the reverted tree); remove the owner's token-creator binding, then the role bindings, then the custom roles and the service account; restart sessions. For the gateway, a bad update reverses to the recorded previous config ID. No data changes. Check each reverse step against the IAM snapshot.
+
+## Validation checklist
+
+- [ ] `pf-base` hook tests pass on the new tree and on the reverted tree.
+- [ ] `python3 scripts/sync-agents.py` output consistent; no Code Puppy output for this agent.
+- [ ] Documentation links and language checks pass in each repository.
+- [ ] Live probes follow the validation rule: a write probe must target something that would otherwise succeed.
+- [ ] A scan of the repositories, records, and probe transcripts finds no account ID, project ID, service-account email, token, or connection string.
+
+## Follow-ups
+
+- Slice 1b (Cloud Run deploys): its own intake; waits for `IMP-048` and `IMP-036`.
+- Out of slice 1, each needing its own intake: IAM policy writes, IAM objects and API keys, Secret Manager version changes, and Neon (slice 2).
+- Code Puppy enforcement for every agent: `pf-base`, owner.
+- Recommendation: write it after step 1 and its gate; it records the design decision and the per-class risk acceptance.
+
+## Change log
+
+- 2026-12-15: plan created after intake round 4 (product and technical: APPROVE WITH CONDITIONS to rank slice 1a only, Queue rank 23). Approved remains pending.
+- 2026-12-15: position set by the owner at Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`; the gateway dependency on `IMP-043` is satisfied by the order.
+
+## Probe transcript
+
+(empty; recorded by steps 5 and 7)
