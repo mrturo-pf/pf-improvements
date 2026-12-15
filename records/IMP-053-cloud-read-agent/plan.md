@@ -19,7 +19,7 @@ Effort estimate: about 1 to 2 days per slice (inferred, to be sized).
 ## Dependencies
 
 - Blocked by: `IMP-029` closed (position in `portfolio-roadmap.md`); for the Neon slice (brief slice 2) also `IMP-052`.
-- Blocks: `IMP-055` (deferred; its intake restarts after `IMP-053` is accepted).
+- Blocks: `IMP-055` (unranked; its intake restarts after `IMP-053` is accepted and `IMP-054` is released).
 - Never in parallel with `IMP-054` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
 - The Neon slice (brief slice 2, plan steps 6 and 7) never runs in parallel with `IMP-044` (`pf-db` lane).
 - Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice (as was done for the `IMP-029` runner tests). `pf-coder` does only the non-guard files. This applies to steps 3 and 4.
@@ -91,7 +91,7 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 
 ## Follow-ups
 
-- `IMP-055` `mutation-script-workflow`: deferred; restart its intake when `IMP-053` is accepted and there is evidence of demand.
+- `IMP-055` `cloud-operator-agent`: unranked; restart its intake when `IMP-053` is accepted and `IMP-054` is released.
 
 ## Change log
 

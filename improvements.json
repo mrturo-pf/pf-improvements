@@ -1078,17 +1078,18 @@
     },
     {
       "id": "IMP-055",
-      "slug": "mutation-script-workflow",
-      "level": "M",
+      "slug": "cloud-operator-agent",
+      "level": "L",
       "type": "security",
       "owner": "pf-base",
       "affected": [
+        "pf-base",
         "pf-improvements"
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/116",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-mutation-script-workflow/brief.md",
-      "next_action": "Deferred: restart the intake only after IMP-053 is accepted and there is evidence of demand (owner-run mutating scripts after IMP-053); otherwise close as non-actionable."
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/brief.md",
+      "next_action": "Restart the intake with the product and technical roles after IMP-053 is accepted and IMP-054 is released; size the GCP operation classes bounded by the dedicated service account."
     }
   ]
 }

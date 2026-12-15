@@ -28,7 +28,7 @@ A dedicated read-only agent answers GCP and Neon evidence questions with sanitiz
 - No service-account key, no impersonation of the owner's credentials, and no `neonctl` API key for the agent.
 - No new standing infrastructure and no scheduled job.
 - No HTTP contract change.
-- A mutating cloud agent is not in scope: it was rejected at the `IMP-055` intake (2026-12-14); see Deferred follow-up.
+- A mutating cloud agent is not in scope here: it is tracked as `IMP-055` (`cloud-operator-agent`); see Deferred follow-up.
 
 ## Affected repositories
 
@@ -109,7 +109,7 @@ The agent runs as the same OS user as the owner, whose broader credentials exist
 
 ## Deferred follow-up
 
-`IMP-055` `mutation-script-workflow` (reviewed mutating scripts with paired rollback, dry-run, and post-state check by this agent; Level M, deferred, no Issue): the mutating cloud agent originally proposed there was rejected at the 2026-12-14 intake (per-command approval cannot be bound to execution under the hook model, and few operations can be bounded by IAM alone). `IMP-055` restarts its intake only after `IMP-053` is accepted and there is evidence of demand.
+`IMP-055` `cloud-operator-agent` (a mutating `gcloud` agent through an impersonated, narrowly scoped service account; Level L, unranked, Issue pf-base#116): reopened by the owner on 2026-12-14 after the first intake recommended reviewed scripts instead. It reuses this agent's wrapper pattern and post-state verification, so it restarts its intake only after `IMP-053` is accepted and `IMP-054` is released. Neon is a later slice.
 
 ## Debt with owners
 
