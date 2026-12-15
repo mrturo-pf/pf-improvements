@@ -1088,8 +1088,8 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/116",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/brief.md",
-      "next_action": "Restart the intake with the product and technical roles after IMP-053 is accepted and IMP-054 is released; size the GCP operation classes bounded by the dedicated service account."
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md",
+      "next_action": "Run an intake round on the re-scoped slice 1 (1a: Scheduler and API Gateway; 1b: Cloud Run deploys); starts only after IMP-053 is accepted and IMP-054 is released."
     }
   ]
 }

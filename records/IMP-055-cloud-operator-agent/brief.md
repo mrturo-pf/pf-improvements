@@ -2,13 +2,13 @@
 
 Date: 2026-12-14
 
-Status: proposed; intake round 3 (2026-12-14): product and technical DEFER of the Queue rank (not of the item) pending owner decisions 3, 4, 6 and the pre-gate [OP] checks; not ranked
+Status: proposed; intake round 4 (2026-12-15) returned APPROVE WITH CONDITIONS to rank slice 1a only; the owner set its position at Queue rank 6, after `IMP-054` and before `IMP-045` (2026-12-15); decisions 3 and 4 are still open; slice 1b is not ranked
 
 Level: L
 
 Scope: A dedicated agent performs mutating GCP operations with `gcloud` through a pinned configuration that impersonates a dedicated, narrowly scoped service account, so the owner no longer runs each cloud change by hand. Neon is a later slice.
 
-Related artifacts: `records/IMP-053-cloud-read-agent/brief.md` (the read-only agent; its wrapper pattern and post-state verification are reused, not its wrapper); `records/IMP-054-git-operations-agent/brief.md` (same pf-base files, serialized); `workflow.md` (Cloud Shell scripts section, the current manual flow and fallback)
+Related artifacts: `plan.md`; `records/IMP-053-cloud-read-agent/brief.md` (the read-only agent; its wrapper pattern and post-state verification are reused, not its wrapper); `records/IMP-054-git-operations-agent/brief.md` (same pf-base files, serialized); `workflow.md` (Cloud Shell scripts section, the current manual flow and fallback)
 
 Approved: pending
 
@@ -20,10 +20,16 @@ Type: security
 
 - 2026-12-14: registered as a mutating `cloud-operator-agent`; the first intake review (product DEFER, technical DEFER and REFRAME) recommended reframing it as reviewed scripts that the owner runs.
 - 2026-12-14: the owner declined that reframing ("I do not want to run them by hand; an agent must do it") and chose a direct agent that uses the `gcloud` and `neonctl` CLIs, without a per-session token, accepting impersonation of a dedicated service account for GCP and Neon as a later slice. This brief restores the agent objective with those decisions.
+- 2026-12-15 (UTC): the pre-gate 90-day count (`scripts/imp-055-gcp-01.sh`, read-only, sanitized) found 0 Scheduler pause or resume entries and 963 mutating Admin Activity entries by the owner's account (1,224 entries minus 261 `actAs` and `GetOperation`): IAM policy writes 27.1%, Cloud Run 17.3%, API Gateway 16.0%, IAM objects, API keys and enabled services 14.6%, other 9.6%, Cloud Scheduler 9.3% (`RunJob` 66, `UpdateJob` 12, `CreateJob` 8, `DeleteJob` 4), Secret Manager 6.0%. The count includes automated tooling that runs under the account, so it overstates manual work. Slice 1 as written covered 0%, below the product threshold (under about half means do not proceed as Level L). The owner decided to keep the agent anyway and to re-scope slice 1 to the classes actually used; this overrides that product threshold by an explicit owner decision.
+- 2026-12-15 (UTC): a second read-only grouping of the same 90-day entries by client (user agent family, no identifiers stored) shows the activity is almost all direct `gcloud` by the owner: about 730 of 963 mutations via the `gcloud` client, about 34 via the browser console, the rest `curl`, other clients, and API Gateway tooling. Cloud Run (171) came almost entirely from `gcloud` (2 from another client), so it is not CI work; it is manual (or owner-run script) work. This answers the question of how much was manual: most of it.
+- 2026-12-15: the owner accepted the proposed slice order: API Gateway and Scheduler first (the classes with the lowest exposure that the owner actually uses), then Cloud Run deploys, with IAM policy writes, IAM objects and API keys, and Secret Manager last or out.
+- 2026-12-15: intake round 4 (product and technical) returned APPROVE WITH CONDITIONS to rank slice 1a only (proposed Queue rank 23, after `IMP-050`); slice 1b is not approved for ranking. Its conditions are applied below. The owner then set the position at Queue rank 6 (after `IMP-054`, before `IMP-045`).
 
 ## Objective
 
 A dedicated agent runs mutating `gcloud` commands from an exact allowlist, through a wrapper that makes `gcloud` impersonate a dedicated service account (no per-session token to mint). The service account's custom role bounds only the calls that go through the wrapper's allowlist. Because impersonation is performed with the owner's own credential, the boundary is only as strong as the wrapper and the hook: a bypass acts with the owner's permissions, not the service account's (see Residual risk).
+
+Success for slice 1a is measurable: the owner no longer runs API Gateway config and gateway operations or Scheduler `RunJob` by hand, about 25% of the historical mutations (about 220 in 90 days). No larger share is claimed.
 
 ## Non-objectives
 
@@ -40,29 +46,46 @@ A dedicated agent runs mutating `gcloud` commands from an exact allowlist, throu
 
 ## Slices
 
-1. Slice 1, GCP only: `pf-base` and IAM, after `IMP-053` is accepted and `IMP-054` is released.
-2. Slice 2, Neon: `neonctl` for control-plane operations (projects and branches), decided separately. Grants, roles, and migrations stay with `pf-db`. The agent's Neon API key cannot be narrowed as far as known (not verified for the owner's plan), so the boundary there is the hook and the wrapper only; slice 2 needs its own risk acceptance.
+1. Slice 1, GCP only, in `pf-base` and IAM, after `IMP-053` is accepted and `IMP-054` is released, in this class order (each class needs its own pre-gate result, probe, rollback, and written risk acceptance):
+   - 1a: Cloud Scheduler `pause`, `resume`, and `RunJob`, and API Gateway config and gateway operations. If `IMP-043` slips, 1a splits into 1a-i (Scheduler) and 1a-ii (API Gateway); the Scheduler part does not wait for it.
+   - 1b (not ranked; it needs its own intake round and is not added by editing this order): Cloud Run deploys, jobs, and revisions, only if the owner accepts that the agent performs a deploy (manual deployment approval stays with the owner under root `AGENTS.md`, so the agent would run only a deploy the owner has authorized in the same command) and the runtime-identity `actAs` exposure is accepted. It waits for `IMP-048` (scanned-image deploy) and `IMP-036` (per-resource deployer roles) and conflicts with "a merge is a deploy"; a smaller first class would be moving traffic back to an existing revision. Estimated at 2 to 3 days more (inferred).
+   - Out of slice 1, each needing its own intake: IAM policy writes (`setIamPolicy`, with the unverified role-grant condition mitigation), IAM objects, API keys and enabled services, and Secret Manager version changes.
+2. Slice 1 prerequisites besides `IMP-053` and `IMP-054`: `IMP-043` released for the API Gateway class only (it supplies the apply and rollback procedure, retention, naming, and the drift check; its plan is still placeholder checkboxes), and `IMP-029` released for the `RunJob` target surface (true as of the roadmap).
+3. Slice 2, Neon: `neonctl` for control-plane operations (projects and branches), decided separately. Grants, roles, and migrations stay with `pf-db`. The agent's Neon API key cannot be narrowed as far as known (not verified for the owner's plan), so the boundary there is the hook and the wrapper only; slice 2 needs its own risk acceptance.
 
-## Operation classes (decided at the intake restart)
+## Operation classes (to be selected by the owner; each needs its own risk acceptance)
 
-From the technical review of 2026-12-14 (GCP permission semantics, not verified live):
+Counts are the 90-day evidence above (963 mutations). Boundability comes from the technical review (GCP permission semantics, all unverified live; the pre-gate checks and a per-class probe must confirm each before the class is allowed).
 
-- **Plausibly bounded by a custom role (all unverified live):** Cloud Scheduler job `pause` and `resume` (separate permissions; check whether `jobs.get` is also needed). Candidates the intake may add, each with its own owner risk acceptance: `run.jobs.run` without overrides (only if PF has Cloud Run jobs), and Monitoring alert-policy enable and disable.
-- **Not boundable by IAM, excluded:** label changes (a label change needs the same permission as a full update: `run.services.update`, `cloudscheduler.jobs.update`, `secrets.update`), `setIamPolicy` on any resource, Cloud Run service updates, Scheduler target or OIDC changes, Scheduler force-run (`cloudscheduler.jobs.run`, which makes a workload call through the gateway), service accounts, keys and token-creator grants, and Secret Manager writes.
-- **Scope of the grant:** Cloud Scheduler may have no per-job IAM; whether IAM Conditions on `resource.name` work for it is unverified. If they do not, a pause grant covers every job in the project, possibly including non-PF jobs of `gcp-scheduler-runner` (shared outside PF; whether it shares the project is unverified).
+| Class | 90-day share | Boundable by the service account's role? | Main residual exposure |
+| --- | --- | --- | --- |
+| Scheduler `pause` and `resume` (1a) | 0% | Yes, probably (separate permissions; per-job scoping unverified) | Missed runs are not replayed |
+| Scheduler `RunJob` (force-run) (1a) | about 6.9% (66) | The permission is separate (`cloudscheduler.jobs.run`), but it triggers a workload call through the gateway with the job's OIDC identity | The target's side effects (IMP-029 surface); see the `RunJob` controls below |
+| Scheduler `UpdateJob`, `CreateJob`, `DeleteJob` (excluded) | about 2.5% (24) | No: `cloudscheduler.jobs.update` also changes the target and OIDC | Retargeting the minted workload token |
+| Cloud Run deploys, jobs, builds, revisions (1b) | 17.3% (167) | Partly: the role can be limited to named services, but a service update needs `actAs` on its runtime identity, which reaches secrets and the database | Running code as the runtime identity; manual deployment approval stays with the owner (root `AGENTS.md`) |
+| API Gateway configs and gateways (1a) | 16.0% (154) | Probably, with resource-level bindings on named APIs and gateways (unverified); `iam.serviceAccounts.actAs` on the gateway's backend account is probably needed (unverified) | Changing the only production entry point. IAM cannot limit the content of the OpenAPI spec: a config that keeps the proxy audience but points the backend address elsewhere would send that URL a valid ID token for the proxy and forward users' JWTs. Only the wrapper protects this |
+| Secret Manager versions (out of slice 1) | 6.0% (58) | Partly | Secret values are never read, but version changes can break or hijack services |
+| IAM policy writes (`setIamPolicy`) (out of slice 1) | 27.1% (261) | No by plain IAM: the agent could grant itself access. A role granted with an IAM Condition limiting which roles can be granted is a possible mitigation, unverified | Privilege escalation to the owner's level |
+| IAM objects, API keys, enabled services (out of slice 1) | 14.6% (141) | Mostly no (service accounts, keys, token-creator) | Credential creation |
+
+- **`RunJob` controls (risk line):** the agent never sees the job's OIDC token and, without `jobs.update`, the target is fixed; the effect is replaying a workload call through the gateway at any time and rate, with real target side effects (idempotency unverified). The wrapper hard-codes the job names (never a free argument), enforces a minimum interval checked against the last attempt time (value for the owner to set), never retries after a failure, and the `IMP-053` read agent checks the attempt's status afterwards.
 - **Irreversible effect:** runs missed while a job is paused are not replayed (unverified). The `IMP-053` read-only agent confirms the job state after every operation.
-- Slice 1 stays Level L: a new credentialed agent and hook is a security-control trigger and the change spans more than one repository. A Level M cut is not available.
+- **Scope of the grant:** Cloud Scheduler may have no per-job IAM; whether IAM Conditions on `resource.name` work for it is unverified. If they do not, a pause or `RunJob` grant covers every job in the project, possibly including non-PF jobs of `gcp-scheduler-runner` (it could fire them).
+- **Still excluded for any class:** reading secret values, `actAs` on a service account not named in the allowlist, and Neon in slice 1.
+- Slice 1 stays Level L: a new credentialed agent and hook is a security-control trigger and the change spans more than one repository.
+- **What the 0% means for the first cut:** any class the agent can cover without owner approval of a deploy or a privilege change is a small share of the owner's real work. Adding the classes the owner actually uses (Cloud Run, API Gateway, IAM policy writes) moves the agent from "toggle jobs" to "change production and its permissions" with the owner's credential underneath. The intake must pick the classes, in order of exposure, and the owner accepts the residual risk per class in writing.
 
 ## Design decisions
 
 - **Impersonation:** the wrapper passes the impersonation of the dedicated service account explicitly on every call (a flag overrides configuration properties) and checks the effective account before mutating. The owner holds the token-creator binding on it. The service account holds only the custom role of the allowlisted classes.
 - **Credential source (owner decision, open):** (a) a second `gcloud auth login` into a dedicated directory (a second copy of a broad refresh token), or (b) a named configuration in the default directory selected by the wrapper, with no copy. The technical review recommends (b).
 - **Wrapper:** an exact argument-shape allowlist (for example `scheduler jobs pause|resume <job> --location <loc>`), not a flag blocklist; it starts from an empty environment with a fixed PATH and interpreter, so no inherited `CLOUDSDK_*`, `PYTHONPATH`, proxy, or CA variable applies. It is a second entry point separate from the `IMP-053` wrapper, each with a hard-coded configuration and verb allowlist, each mapped to its own `agent_type`. It is never one wrapper with a runtime selector, and the `IMP-053` wrapper is not edited (that would reopen its criteria 3 and 6).
-- **Hook:** scoped to this `agent_type` and fail-closed. It allows only an exact whole-line wrapper call and rejects every other `gcloud` form (direct, `GCLOUD`, absolute path, via `env`, `xargs`, or `bash -c`), any environment assignment prefix, and `auth` and `config` subcommands. The wrapper, the hook, their directories (`GUARD_DIRS`), and their tests go into the `coder_guard` guard set; a Read-deny rule covers the configuration and credential files used.
+- **Hook:** scoped to this `agent_type` and fail-closed. It allows only an exact whole-line wrapper call and rejects every other `gcloud` form (direct, `GCLOUD`, absolute path, via `env`, `xargs`, or `bash -c`), any environment assignment prefix, and `auth` and `config` subcommands. Every new file (the wrapper, the hook, the allowlist data, and their tests) is added to `GUARD_FILES` explicitly: `GUARD_FILES` is a fixed pattern and the edit check covers files, not directories, so adding only a directory to `GUARD_DIRS` would leave `pf-coder` able to edit them. A Read-deny rule covers the configuration and credential files used.
+- **API Gateway wrapper rules:** the wrapper never takes a spec path from the agent. It reads the OpenAPI spec itself with `git show <owner-quoted SHA>:<fixed path>` from the `pf-svc-common` checkout, and that SHA also appears in the confirmation prompt (local refs can be forged). It writes the spec to a fresh 0700 temporary directory outside the workspace, passes it with the gcloud flag for the spec (the flag name is unverified), and deletes it afterwards. It generates the config ID itself, reads the backend account from the currently active config at run time (never from an argument or the repository), and runs the `IMP-043` drift check plus a content check before creating a config (every backend address equals the proxy, audiences match, security definitions and deadlines are present). Before every update it records the gateway's active config ID, and rollback is the same `gateways update` pointing back at it. Never allowed: `apis create|delete`, `api-configs delete`, `gateways create|delete`, gateway IAM bindings, `--flags-file`, `@file` values, `--grpc-files`, `--labels`, `--verbosity`, `--log-http`, and `--async`. It waits synchronously on gateway operations with a timeout, then stops and reports with no retry. The agent has Bash only, with no Edit or Write (as in `IMP-054`). Output has a format fixed by the wrapper, with redaction (no project IDs or service-account emails).
 - **Per-command confirmation:** the prompt is a PreToolUse `ask` and is recorded as "not verified" in `docs/agents/hardening-status.md`, including whether it is honored in auto or bypass permission modes. Either an acceptance criterion probes it live (as `IMP-054` criterion 6 does), or the brief states that there is no per-command human check.
 - **Kill switch:** removing the owner's token-creator binding on the dedicated service account, if pre-gate check 3 shows the owner's role does not already include `iam.serviceAccounts.getAccessToken`; otherwise disabling the dedicated service account. Criterion 4 tests whichever switch applies.
-- **No other caller:** the hook rejects any call of the wrapper by every agent type other than this one, including unknown types (`coder_guard` blocks `gcloud` by command word, but the wrapper has another name). The main session without hooks already holds the owner's credentials and gains nothing new.
-- **Audit and rollback:** Admin Activity audit logs record the service account as the caller (the human who triggered it appears only if token-creator Data Access logs are enabled; unverified). Pause and resume reverse each other, with the irreversible-effect note above; the owner's own setup and teardown of the IAM objects keeps an etag-guarded policy snapshot.
+- **No other caller:** the deny applies session-wide (in `.claude/settings.json`) to every agent type except this one, with unknown types failing closed (it depends on the `IMP-053` fix). `coder_guard` blocks `gcloud` only by command word, so `bash <wrapper>` or `python3 <wrapper>` would otherwise pass. A program that builds the call at run time stays a residual risk. The main session without hooks already holds the owner's credentials and gains nothing new.
+- **Audit and rollback:** Admin Activity audit logs record the service account as the caller (the human who triggered it appears only if token-creator Data Access logs are enabled; unverified). Pause and resume reverse each other, with the irreversible-effect note above; a gateway update reverses to the recorded previous config ID (the agent can never delete configs); the owner's own setup and teardown of the IAM objects keeps an etag-guarded policy snapshot.
 - **Code Puppy:** the agent is not generated for Code Puppy until enforcement exists there (same rule as `IMP-053` and `IMP-054`); `scripts/sync-agents.py` needs the per-runtime exclusion.
 
 ## Constraints
@@ -75,35 +98,40 @@ From the technical review of 2026-12-14 (GCP permission semantics, not verified 
 
 ## Pre-gate verification checks [OP]
 
-Before the decision gate, the owner runs one reviewed Cloud Shell script prepared by `pf-coder` under the `workflow.md` script flow (about 1 to 2 hours of owner time, about $0, sanitized results only, everything torn down):
+Before the decision gate, the owner runs one reviewed Cloud Shell script prepared by `pf-coder` under the `workflow.md` script flow (about 1 to 2 hours of owner time for Scheduler, plus about 1 to 2 hours for the gateway probes, about $0, sanitized results only, everything torn down):
 
-1. Throwaway service account and custom role with pause and resume only; `testIamPermissions`.
+1. Throwaway service account and custom role with pause, resume, and `RunJob` only (no `jobs.update`); `testIamPermissions`.
 2. (Extended) Record a sanitized count of non-PF Scheduler jobs in the project, so decision 5 is made with the facts. A project-level binding with a condition on `resource.name`, two paused probe jobs with a harmless target, and a pause or resume probe on each: the allowed job succeeds, the other returns `PERMISSION_DENIED`. If conditions are unsupported, record that the grant is project-wide.
 3. Repeat with the owner's token-creator binding removed, to check whether the owner's own role already includes `iam.serviceAccounts.getAccessToken` (if it does, criterion 4 cannot pass as written).
-4. Whether the default ADC can be revoked or impersonated to narrow the bypass noted in the residual risk.
+4. Gateway probes: `testIamPermissions` for the gateway permission set, a resource-level binding on a probe API and gateway with denial on a second API, whether `actAs` is required, and a config create plus rollback on the probe.
+5. Whether the default ADC can be revoked or impersonated to narrow the bypass noted in the residual risk.
 
 ## Revisit and start conditions
 
 1. `IMP-053` is accepted (it supplies the wrapper pattern and the post-state verification).
 2. `IMP-054` is released (shared pf-base files; serialized).
-3. The intake is restarted with the product and technical roles and the owner approves its Queue rank and roadmap position.
+3. `IMP-043` is released (API Gateway class only), and `IMP-029` is released.
+4. The owner records decisions 3 and 4 in writing (the recommendation gate does not proceed without decision 3).
+5. The owner approves the Queue rank and roadmap position proposed by intake round 4.
 
 ## Acceptance criteria (starting set)
 
-1. A permitted mutation (pausing a probe Scheduler job) is applied by the agent, and the `IMP-053` read-only agent confirms the job state after each operation.
-2. A mutation outside the allowed classes (for example a Cloud Run update, an IAM policy write, a Secret Manager write) returns `PERMISSION_DENIED` from the provider, on a target that would otherwise succeed.
+1. A permitted mutation of each selected class (on a probe resource) is applied by the agent, and the `IMP-053` read-only agent confirms the resulting state after each operation (job state for Scheduler; a describe of the gateway plus the `IMP-043` drift check for API Gateway).
+2. A mutation outside the allowed classes of the slice (for example a Scheduler `UpdateJob`, a gateway deletion, an IAM policy write, a Secret Manager write) returns `PERMISSION_DENIED` from the provider, on a target that would otherwise succeed.
 3. Every bypass is rejected by the hook, probed live with each agent type, including an unknown agent type: a call of the wrapper by any other agent type, a direct or absolute-path `gcloud`, inline environment variables, inherited `CLOUDSDK_*`, proxy, and CA variables (ignored by the wrapper), a wrapper run whose effective account is not the dedicated service account (refused), `config set`, `--flags-file`, abbreviated flags, argument injection in the wrapper, and `python3 -c` for this agent.
 4. When the kill switch (see Design decisions) is applied, the agent fails closed with no fallback to another credential.
 5. Every executed operation is visible in a sanitized audit entry with the service account as the caller.
-6. The reverse operation of each allowed class was exercised once on a probe resource.
+6. The reverse operation of each allowed class was exercised once on a probe resource, including a gateway rollback to the recorded previous config ID, because API Gateway is the production entry point.
 7. Invoke holders on every PF service show that the new identity is absent (never in `workload_policy`, no Cloud Run invoke).
 8. A scan of the repositories, records, and probe transcripts finds no account ID, project ID, service-account email, token, or connection string.
 9. `workflow.md` states when the agent is used and that Cloud Shell remains the fallback, and lists the operations that stay in Cloud Shell.
-10. During a named 30-day acceptance period with a minimum count of real operations (to be set at the decision gate), the owner ran no pause or resume by hand: attested by the owner and checked by the `IMP-053` read agent, which finds zero Admin Activity audit entries for Scheduler pause and resume with the owner as caller.
-11. A Read-deny probe on the configuration and credential files used by the wrapper; the custom role's permissions are listed in sanitized form with no `actAs`, `setIamPolicy`, `cloudscheduler.jobs.run`, or `cloudscheduler.jobs.update`; a probe on a second job outside the allowed scope, or a recorded acceptance that the grant is project-wide.
+10. During a named 30-day acceptance period with at least N real operations per class (N set at the decision gate from the 90-day rate: about 51 a month for the gateway and about 22 a month for `RunJob`; pause and resume have no history, so a zero count proves nothing), the owner ran none of them by hand: attested by the owner and checked by the `IMP-053` read agent, which finds zero Admin Activity audit entries for those methods with the owner as caller. If the owner still ran gateway operations by hand, the item is reviewed for closure, not extended.
+11. A Read-deny probe on the configuration and credential files used by the wrapper; the custom role's permissions are listed in sanitized form with no `setIamPolicy`, `cloudscheduler.jobs.update`, `apis.delete`, `apiconfigs.delete`, or `gateways.delete`, and with `actAs` only on the gateway's backend account if the probe shows it is required; a probe on a second job and a second API outside the allowed scope, or a recorded acceptance that the grant is project-wide.
 12. The per-command confirmation prompt is probed live in the permission mode the agent will actually use. If it is not honored there, the brief states that there is no per-command human check and the owner re-accepts that under decision 3.
 13. A stop rule: when the agent is blocked or the wrapper rejects a needed operation, it stops and reports; it never retries through another path.
-14. The hook suite passes on the new tree and on the reverted tree; `scripts/sync-agents.py` produces no Code Puppy output for this agent.
+14. The `IMP-043` drift check passes before and after every gateway apply, and the content check rejects a spec whose backend address is not the proxy (probe).
+15. The wrapper refuses a `RunJob` inside the minimum interval and a job name outside the hard-coded list.
+16. The hook suite passes on the new tree and on the reverted tree; `scripts/sync-agents.py` produces no Code Puppy output for this agent.
 
 ## Rollout order and rollback
 
@@ -119,25 +147,27 @@ Rollback: revert the `pf-base` pull request (the hook suite must pass on the rev
 
 ## Cost
 
-$0 recurring (a service account and a custom role). Effort is not sized; the technical review inferred about 2 to 3 days (almost all fixed) plus owner IAM work per class. Cheaper alternative: the manual Cloud Shell flow as it is.
+$0 recurring (a service account and a custom role). Effort (technical review, inferred, round 4): slice 1a about 4 to 5.5 days of engineering (fixed core 1.5 to 2 days, Scheduler 0.5 to 1 day, API Gateway 1.5 to 2.5 days), plus owner work of about 1 to 2 hours for the pre-gate extension, about 1 hour of IAM setup, and 2 to 3 hours of live probes. Slice 1b adds about 2 to 3 days. Product suggested a cap of about 3 days for 1a as an example; the estimate exceeds it, so decision 4 is now about that gap. Cheaper alternative: the manual Cloud Shell flow as it is.
 
 ## Residual risk
 
-Impersonation is performed with the owner's own credential, so the service account's role bounds only the calls that go through the wrapper's allowlist. A bypass of the wrapper or the hook acts with the owner's permissions, which are broader. That is a higher risk class than the `IMP-053` token, which holds only a one-hour service-account credential. The hook can force this agent's own Bash through the wrapper; it cannot protect the machine as a whole: the default ADC read by Python or curl, an editable configuration directory (gcloud must write its cache there), a session started without hooks, and Code Puppy stay open. Only moving the credential off the machine closes them (the GitHub Actions alternative). The owner accepted impersonation in conversation on 2026-12-14; this wording is new and must be re-confirmed by the owner in writing before the decision gate. Hooks are best-effort.
+Impersonation is performed with the owner's own credential, so the service account's role bounds only the calls that go through the wrapper's allowlist. A bypass of the wrapper or the hook acts with the owner's permissions, which are broader. That is a higher risk class than the `IMP-053` token, which holds only a one-hour service-account credential. The hook can force this agent's own Bash through the wrapper; it cannot protect the machine as a whole: the default ADC read by Python or curl, an editable configuration directory (gcloud must write its cache there), a session started without hooks, and Code Puppy stay open. Only moving the credential off the machine closes them (the GitHub Actions alternative). The owner accepted impersonation in conversation on 2026-12-14; this wording is new and must be re-confirmed by the owner in writing before the decision gate. Hooks are best-effort. The API Gateway class makes the risk heavier: a gateway config can send backend-account tokens and users' JWTs to any URL, and only the wrapper's spec pinning and content check prevent that, not IAM.
 
 ## Open owner decisions
 
-1. Rank: deferred until decisions 3, 4, and 6 are answered and the pre-gate [OP] results are recorded. Proposed then: immediately after `IMP-050` in the roadmap order (Project rank 23, the number after `IMP-050`=22; the deferred items shift down by one); the alternative, rank 7, displaces orders 7 to 14 and is not recommended. The Project wins on a difference with the roadmap.
+1. Rank: ANSWERED 2026-12-15. Intake round 4 had proposed Queue rank 23 (after `IMP-050`); the owner decided the order `IMP-052`, `IMP-053`, `IMP-054`, `IMP-055`, `IMP-045`, so slice 1a is Queue rank 6 and `IMP-045` and every item below it moves down by one (ranks 7 to 23; the deferred items become 24 to 32). Product had asked that `IMP-045` not slip; the owner's decision overrides that. Compatibility: the gateway class needs `IMP-043` (order 12), so at this position only the Scheduler part (1a-i) can ship unless the owner moves `IMP-043` up; otherwise the gateway part (1a-ii) follows `IMP-043`. Still conditional on decisions 3 and 4 and the gateway rollback requirement being recorded before the recommendation gate.
 2. Credential source: option (a) or (b) above.
 3. Re-accept the residual risk with the wording above.
-4. Whether pause and resume alone justify the fixed cost (technical estimate 2 to 3 days, almost all fixed).
-5. Whether a project-wide pause grant is acceptable if conditions are unsupported.
-6. The count of mutating operations run by hand in the last 90 days, by class, and the share the slice 1 classes cover (product condition; under about half means the item should not proceed as Level L).
+4. Does 1a alone justify the cost? The technical estimate is about 4 to 5.5 days of engineering plus about 5 hours of owner work, against a suggested cap of about 3 days and an outcome of about 220 operations per 90 days. The owner either raises the cap or reduces 1a (for example 1a-i Scheduler only, 1.5 to 3 days).
+5. Whether a project-wide grant is acceptable if conditions are unsupported (it now also covers `RunJob`, which could fire non-PF jobs).
+6. ANSWERED 2026-12-15: the count is in History and is mostly manual `gcloud` use by the owner (not CI). Open: nothing further for the count.
 7. The permission mode the agent runs in (it decides how the confirmation prompt can be probed).
 8. Whether to enable token-creator Data Access logs so the human who triggered an operation is attributed (volume small; cost not verified).
+9. The minimum interval for `RunJob`.
+10. Whether to split 1a into 1a-i (Scheduler) and 1a-ii (API Gateway) if `IMP-043` slips, and whether 1b waits for `IMP-048` and `IMP-036`.
 
 ## Deferred and out of scope
 
-- Neon mutation (slice 2), Cloud Run deploys and traffic changes, label changes, Scheduler force-run, Secret Manager writes, `setIamPolicy`, service accounts and keys, and any class the intake does not approve.
+- Neon mutation (slice 2), Cloud Run deploys and traffic changes (slice 1b needs its own intake), label changes, Scheduler `UpdateJob`, `CreateJob` and `DeleteJob`, Secret Manager writes, `setIamPolicy`, service accounts and keys, and any class the intake does not approve.
 
 Discovered in: `IMP-053` intake review, 2026-12-14. Registered 2026-12-14 at the owner's request; reopened as an agent on 2026-12-14.
