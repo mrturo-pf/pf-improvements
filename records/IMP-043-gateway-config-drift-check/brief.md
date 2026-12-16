@@ -55,3 +55,13 @@ Discovered in: `records/IMP-021-multi-user-workspaces/evidence/ordered-end-to-en
 - Product: APPROVED WITH CONDITIONS (criteria wording above; a recommendation before `approved`; the Project rank and the roadmap rows updated together). IMP-043 acceptance must not require the `IMP-056` route.
 - Technical: APPROVED WITH CONDITIONS (criteria above; Level M holds only inside `pf-svc-common`; the live read needs read-only Cloud Shell confirmations before the recommendation; `pf-tester` writes the comparator contract tests first in `tests/contract/`).
 - Owner decisions still open: a CI read identity now (re-level to L) or later; the configuration naming; the retention rule; the live-check cadence; whether the new pull-request check becomes a required check.
+
+## Amendment 1 (2026-12-16): wording required by the recommendation gates
+
+The brief is approved; the acceptance criteria above are read with these changes.
+
+- Criterion 1: the second input is the source document or the full-view configuration description (the backend service account exists only in the latter).
+- Criterion 2, first bullet: a pull-request check in CI that fails on any violation from the first merge and has no cloud access; making it a required status check is an owner decision after about two weeks of real pull requests.
+- Comparing other `x-google-backend` keys is out of scope and is recorded as a follow-up.
+- The slice 4 evidence also records the verified `gcloud` flags and the observed configuration quota and storage cost.
+- IMP-043 acceptance does not require the `IMP-056` route; `IMP-056` steps 5 and 7 are the first users of the procedure.
