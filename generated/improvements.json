@@ -1090,6 +1090,26 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/116",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md",
       "next_action": "Run an intake round on the re-scoped slice 1 (1a: Scheduler and API Gateway; 1b: Cloud Run deploys); starts only after IMP-053 is accepted and IMP-054 is released."
+    },
+    {
+      "id": "IMP-056",
+      "slug": "ecosystem-billing-report",
+      "level": "L",
+      "type": "cost",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements",
+        "pf-ops-billing",
+        "pf-svc-gateway-proxy",
+        "pf-svc-common",
+        "pf-postman",
+        "gcp-scheduler-runner"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/117",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-056-ecosystem-billing-report/plan.md",
+      "next_action": "Set Queue rank 1 in the Project; run the Cloud Shell investigation (export schema, currency, Parameter Manager, VPC-SC), then draft the recommendation."
     }
   ]
 }

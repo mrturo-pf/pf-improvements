@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `65`
+- Items: `66`
 
 ## Improvement references
 
@@ -594,3 +594,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Run an intake round on the re-scoped slice 1 (1a: Scheduler and API Gateway; 1b: Cloud Run deploys); starts only after IMP-053 is accepted and IMP-054 is released.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/116
+
+### IMP-056 — ecosystem-billing-report
+
+- Level: `L`; type: `cost`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`, `pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-svc-common`, `pf-postman`, `gcp-scheduler-runner`
+- Next action: Set Queue rank 1 in the Project; run the Cloud Shell investigation (export schema, currency, Parameter Manager, VPC-SC), then draft the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-056-ecosystem-billing-report/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/117
