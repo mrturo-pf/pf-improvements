@@ -137,3 +137,25 @@ From the architect (conditions of the owner's choice of A):
 - Cloud Scheduler retries and the runner's single request can duplicate the email (accepted).
 - Parameter Manager is a new dependency of the platform (price and behavior unverified).
 - The runner repository deploys with its own workflow and its branch protection is reported as missing (unverified).
+
+## Amendment 1 (2026-12-16): evidence that corrects statements above
+
+The brief is frozen; these corrections are recorded here and in `investigation.md`, not by rewriting the text above.
+
+- The export is not limited to data from 2026-12-16 (History, Non-objectives, question 1). On 2026-12-16 it holds usage from 2026-10-01 to 2026-11-05 and no December rows. Why is unknown. The 7-day delay measurement therefore waits for current data.
+- The cost and credit columns are verified as `FLOAT` and the currency as `CLP` (Constraints).
+- The IAM sentence "read access to its Parameter Manager parameter only" depends on resource-level grants that are not yet verified (Constraints).
+- The shared deploy smoke test needs the billing deployer to hold `run.invoker`, so "no `run.invoker` on anything" and "only the proxy" are replaced by: the proxy runtime identity and the billing deployer (`recommendation.md`, section 5).
+- The project has no parent organization, so the VPC Service Controls check of the plan's step 1 is not applicable (inferred); the `IMP-020` statement that the project uses it needs a dated correction.
+- Parameter Manager costs nothing at the planned use (free tier of 6 versions and 10,000 accesses a month).
+
+## Amendment 2 (2026-12-16): criteria text required by the product and technical gates
+
+The brief is frozen; the acceptance criteria above are read with these changes.
+
+- Criterion 1: the controlled run uses a known-day dataset covering yesterday, the latest settled day, month to date, per-service totals, and a day with no rows.
+- Criterion 3: the subject carries the report date, the request ID, and `[critical]` or a stale marker; it carries no amount and no recipient.
+- Criterion 4: a threshold is crossed at or above its amount (`>=`), on the whole-peso figure.
+- Criterion 7: the stale-export banner shows the last export date; a daily alert computed on the provisional yesterday is labeled "provisional".
+- Criterion 11: the 7-day cost measurement starts at the first real report, and the figure is recorded in the plan change log.
+- New criterion 13: the runner endpoint is added only after 7 continuous December days are present in the export, or with a dated owner exception.

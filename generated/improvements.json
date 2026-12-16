@@ -1109,7 +1109,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/117",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-056-ecosystem-billing-report/plan.md",
-      "next_action": "Set Queue rank 1 in the Project; run the Cloud Shell investigation (export schema, currency, Parameter Manager, VPC-SC), then draft the recommendation."
+      "next_action": "Approved 2026-12-16. Before any code: enable the free GCP Budget, protect the runner main branch, recheck the export for December data, write the contract tests. IMP-043 goes first in the Project."
     }
   ]
 }
