@@ -10,7 +10,7 @@ Scope: Ordered steps to deliver `pf-ops-billing`, the daily cloud-cost email, th
 
 Related artifacts: `brief.md`; `records/IMP-029-scheduler-workload-authentication/contract.md`; `records/IMP-043-gateway-config-drift-check/plan.md`; `records/IMP-046-global-reference-write-authorization/brief.md`
 
-Approved: pending
+Approved: 2026-12-16 by the owner (conversation)
 
 Superseded-by: none
 
@@ -20,7 +20,7 @@ Effort estimate: about 4 to 6 days across repositories (inferred by the product 
 
 - Blocked by: `IMP-029` released (verified in the generated context). `IMP-043` released before any step that changes the `pf-svc-common` gateway route map or the shared deploy workflow (the `pf-svc-common` lane order is `IMP-043`, then this item).
 - Blocks: `IMP-046` (both change the proxy workload policy and its loader, so they never run in parallel; `IMP-046` is designed against the amended model).
-- Position: the owner asked for Queue rank 1. The rank does not remove the dependency on `IMP-043`: steps 1 to 4 and 7 can start at once; steps 5, 6 and 8 wait for `IMP-043`. To keep this item moving, the owner may move `IMP-043` ahead of it in the Project, or accept a manual first deploy of the service.
+- Position: the owner asked for Queue rank 1. The rank does not remove the dependency on `IMP-043`: steps 1 to 4, 6 and 8 start without `IMP-043`; step 5 (shared deploy) waits for it unless no `IMP-043` branch is open in `pf-svc-common` (consumers pin that workflow by commit); step 7 (route map) waits for `IMP-043` released; step 9 (runner) waits for the readiness gate (decision date 2026-12-23, see `recommendation.md` section 14). To keep this item moving, the owner may move `IMP-043` ahead of it in the Project, or accept a manual first deploy of the service.
 - Lanes: `pf-svc-common`: `IMP-043`, this item, then `IMP-025` first slice, `IMP-047`, `IMP-050`. Proxy: this item, then `IMP-046`, `IMP-036`, `IMP-048`. `pf-postman`: this item, never in parallel with the `IMP-045` Postman change. The `pf-base` documentation change is one small edit and does not conflict with `IMP-053`, `IMP-054` or `IMP-055`.
 - The service must exist before the proxy deploy: the proxy `deploy.yml` grants IAM per backend after its new revision serves, so a missing service fails that step late.
 - Guard files under `.claude/` cannot be written by `pf-coder` (hardening status); this plan changes none. Contract and acceptance tests are written by `pf-tester` before implementation; `pf-coder` cannot write them.
@@ -33,9 +33,10 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 ### Step 1: decisions and investigation (first)
 
 - [ ] The owner answers the brief questions 1 to 9, or delegates them to the recommendation.
+- [x] Partly done on 2026-12-16 with read-only commands, recorded in `investigation.md`: export schema, currency, Parameter Manager API and price, no parent organization, Secret Manager and Scheduler counts. Open: the export delay (needs current data), Parameter Manager roles, the partition column.
 - [ ] [OP] Cloud Shell script, sanitized output (workflow "GCP access via Cloud Shell scripts"): export table schema (type of `cost` and `credits.amount`, `currency`, partitioning, bytes per query); export delay from `export_time` (needs at least 7 days of data, so the measurement completes after 2026-12-23; the recommendation starts with the schema and currency and records the delay when it is available); billing account currency; whether BigQuery is inside a VPC Service Controls perimeter; Parameter Manager API, location, price and role; Secret Manager and Artifact Registry free-tier use; Cloud Scheduler job count.
-- [ ] [OP] The free GCP Budget with email alerts, as an interim hedge until this item is released (the owner's action; zero code).
-- [ ] [OP] Confirm the runner repository `main` branch protection, or record the owner's acceptance of the risk.
+- [x] [OP] The free GCP Budget with email alerts, as an interim hedge until this item is released (the owner's action; zero code). Done 2026-12-16: an existing monthly budget of 10,000 CLP on the whole billing account, thresholds from 10 to 200 percent, default administrator notification (read through the API; whether the email reaches the owner is unconfirmed until a threshold is crossed). It is a backstop and does not replace this item: the service still gets implemented.
+- [x] [OP] Confirm the runner repository `main` branch protection, or record the owner's acceptance of the risk. Done 2026-12-16: protected (pull request required, no force-push or deletion, administrators included, no required status check because its workflow runs only on push).
 - Files: `records/IMP-056-ecosystem-billing-report/` (sanitized results, the recommendation).
 - Exit: results recorded; recommendation drafted and its decision gate passed (product, then technical, then the owner).
 
@@ -58,7 +59,7 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 - [ ] [OP] Create the repository with branch protection and the standard required checks (tests and lint, build and scan, documentation language, documentation links); the organization-level `MAIL_*` secrets are inherited; create the runtime service account, the Secret Manager secret for the password, and the Parameter Manager parameter with the owner's thresholds.
 - [ ] The service: one workload-only trigger route, `GET /health` (with `service` and `uptime_seconds` for the shared smoke test), the BigQuery queries with `maximum_bytes_billed` and a date filter, the report builder, the HTML email by SMTP with STARTTLS, `X-Request-ID`, structured logs with no amounts, `docs/api.md`.
 - Files: the new repository, its `AGENTS.md`, README and `docs/api.md`.
-- Exit: step 3 tests pass; first deploy private, with `run.invoker` for the proxy runtime identity only.
+- Exit: step 3 tests pass; first deploy private, with `run.invoker` for the proxy runtime identity and the billing deployer (the shared smoke test needs it); other holders are inventoried and documented.
 
 ### Step 5: shared deploy workflow (`pf-svc-common`), after `IMP-043`
 
@@ -103,4 +104,7 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 ## Change log
 
 - 2026-12-16: created from the intake review and the owner decisions of the brief; nothing implemented.
+- 2026-12-16: the owner approved the brief, plan, recommendation and amendment draft; `IMP-043` goes first in the Project; on 2026-12-23 the fallback is shipping with the "no settled day" label; the missing December data was investigated read-only (`investigation.md`); the runner `main` branch is to be protected by the owner; the free GCP Budget exists (see step 1), the runner `main` branch is protected, and `IMP-043` is rank 1 and this item rank 2 in the Project; the Budget is a backstop, not a replacement for this item.
+- 2026-12-16: product and technical gates returned APPROVED WITH CONDITIONS; step numbering unified with `recommendation.md` (section 9 now uses these numbers); `brief.md` Amendment 2 added; the amendment draft revised; the owner's approval and the free GCP Budget date are pending.
+- 2026-12-16: read-only investigation recorded in `investigation.md`; the recommendation and the IMP-029 amendment draft added (`recommendation.md`, `contract-amendment-draft.md`); the brief received a dated Amendment 1 for the export range and the invoker holders. The recommendation adds a readiness step (December data present for 7 days) before the runner endpoint step.
 - 2026-12-16: the service renamed to `pf-ops-billing` and the alert rule changed to the highest crossed threshold, as in the brief; the plan stays `Approved: pending` until the recommendation gate.

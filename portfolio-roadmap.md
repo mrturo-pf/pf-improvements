@@ -103,7 +103,7 @@ Notes:
 - The new items are registered as `IMP-045` and `IMP-046`; `IMP-042` and `IMP-044` are now Level L.
 - `IMP-053` and `IMP-054` must never run in parallel: both change `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, and `scripts/sync-agents.py`. The order is `IMP-029`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045` (the owner approved the intake in conversation, 2026-12-14).
 - `IMP-055` cloud operator agent, slice 1a (Scheduler pause, resume, and `RunJob`, and API Gateway), sits at order 3e / Project Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`, by the owner's decision of 2026-12-15. It restarts only after `IMP-053` is accepted, `IMP-054` is released, and `IMP-043` is released. Slice 1b is unranked. The Project wins on a difference.
-- `IMP-056` ecosystem billing report sits at order 3a / Project Queue rank 1 by the owner's decision of 2026-12-16. Its gateway route map and shared deploy workflow steps wait for `IMP-043`; it never runs in parallel with `IMP-046` (same proxy workload policy); its Postman change never runs in parallel with the `IMP-045` Postman change.
+- `IMP-056` ecosystem billing report was set to order 3a / Project Queue rank 1 on 2026-12-16; the same day the owner decided that `IMP-043` goes first (rank 1) and this item follows (the Project holds the rank). Its gateway route map and shared deploy workflow steps wait for `IMP-043`; it never runs in parallel with `IMP-046` (same proxy workload policy); its Postman change never runs in parallel with the `IMP-045` Postman change.
 - The GitHub Project `Queue rank` must be updated by the owner to match this table.
 
 ## Rationale
