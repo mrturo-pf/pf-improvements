@@ -41,6 +41,9 @@ Cadence: once per minute
 Region: us-central1
 ```
 
+The cadence above is the original deployment. It was later changed to once per hour; see
+[Follow-up: outbox cadence (2026-12-16)](#follow-up-outbox-cadence-2026-12-16).
+
 The Job uses a dedicated runtime service account, the Neon Secret Manager reference, and a
 project-scoped custom IAM role containing only `firebaseauth.users.update`. Scheduler has
 `roles/run.invoker` on the Job only.
@@ -200,6 +203,31 @@ The test change is merged in `pf-svc-user` PR #10.
 without workspaces. The test verifies that the local user becomes `DISABLED` and that durable
 `DISABLE_IDENTITY` and `REVOKE_REFRESH_TOKENS` outbox actions are created and cleaned up safely.
 The HTTP/auth-time/admin-transfer scenarios remain separate gates.
+
+## Follow-up: outbox cadence (2026-12-16)
+
+The per-minute cadence deployed above was reduced to once per hour after the owner reviewed the
+Cloud Billing report for 2026-12-01 to 2026-12-15.
+
+- **Finding:** Cloud Run was 85% of the net spend (13,213 of 15,497 CLP). Its cost was flat at
+  roughly 1,600 CLP per day from 2026-12-08. No service sets `min-instances`; the flat cost
+  matched the outbox Job, which ran 1,440 times a day for 25 to 90 seconds each (1 vCPU,
+  512 MiB), so it ran almost continuously while the outbox was nearly always empty.
+- **Decision (owner):** one registered user and no expected growth within a year, so a low
+  frequency is enough. Hourly was chosen over a longer interval because the cadence bounds the
+  lag of a security action (Identity Platform disable and token revocation).
+- **Change applied:** the Scheduler schedule of `pf-svc-user-identity-outbox-minute` was updated
+  from `* * * * *` to `0 * * * *` (time zone `America/Santiago`; state `ENABLED`, verified with
+  `gcloud scheduler jobs describe`). The resource keeps its historical `-minute` name. The Job
+  itself, its IAM, and its code were not changed.
+- **What the cadence does not affect:** access blocking. The status is written to the database
+  first and the gateway proxy honors it within its 60-second cache (see
+  `disabled-user-deployed-verification-2026-12-12.md`). Only the Identity Platform disable and
+  refresh-token revocation can lag, by up to one hour; an operator can run the Job on demand.
+- **Documentation updated:** `pf-svc-user` `docs/deployment.md` (Scheduler shape).
+- **Not measured:** the cost after the change; the billing export to BigQuery enabled on
+  2026-12-16 can confirm it. The reason a run takes 25 to 90 seconds with an empty outbox was not
+  investigated.
 
 ## Remaining gates
 
