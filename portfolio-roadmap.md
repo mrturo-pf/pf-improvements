@@ -1,7 +1,7 @@
 # PF improvement dependency roadmap
 
 Date: 2026-12-04  
-Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14
+Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14; `IMP-056` added 2026-12-16
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
@@ -50,7 +50,8 @@ verify from the repositories.
 | 2 | `IMP-042` | proxy | 2-4 h | Binds the proxy context cache to identity. Runs in parallel with the `IMP-029` design and must be merged before the `IMP-029` implementation touches `_user_context`. Level L with a minimal plan. |
 | 2b | `IMP-052` contribution cap seed correction [OP] | pf-db (pf-svc-income and pf-svc-reference tests only if affected) | 0.5-1 d | Correctness (first value): production applies one 2018 cap to every period because the base seed holds only the two 2018 rows, its `DELETE` removes any others, and the dated rows are never loaded. Blocked by the owner's confirmed official values. Touches only `pf-db`, so it runs alongside orders 1 and 2 and goes before `IMP-044`, the next item in that lane. `IMP-051` records the caps after it. Level L. |
 | 3 | `IMP-029` implementation [OP] | proxy, then reference, then runner | 3-5 d | Proxy deny-by-default, then enforcement in reference, then the runner; enable in production with a rollback. Needs IAM changes. No interim manual sync: the owner chose to fix the cause first. **Released 2026-12-14** (both gates ACCEPT WITH CONDITIONS, approved by the owner; follow-ups in the plan). |
-| 3b | `IMP-053` cloud read-only agent [OP] | pf-base, pf-improvements; pf-db for slice 2 | 1-2 d per slice | Owner order of 2026-12-14: right after `IMP-029` closes. It removes the owner as courier of Cloud Shell results and re-checks the `IMP-029` scheduler evidence. Slice 1 (GCP) is pf-base and IAM only; slice 2 (Neon) is pf-db, after `IMP-052` and never in parallel with `IMP-044`. `IMP-045` and every row below it move down by four positions in the owner's sequence (for `IMP-053`, `IMP-054`, `IMP-043`, and `IMP-055`); the table numbering is unchanged. Level L. |
+| 3a | `IMP-056` ecosystem billing report [OP] | new `pf-ops-billing`; pf-svc-gateway-proxy, pf-svc-common, pf-postman, pf-base, pf-improvements; gcp-scheduler-runner (external) | about 4-6 d (inferred by the product review) plus owner operator steps | Owner order of 2026-12-16: first in the queue (Queue rank 1); every item ranked below moves down one position. A daily cloud-cost email with threshold alerts, after a Cloud Run Job run every minute was found by hand to be 85% of the month's cost. The owner chose a backend behind the gateway over the architect's Job alternative. It amends the `IMP-029` contract (a workload-only route and a second workload service) and so never runs in parallel with `IMP-046` on the proxy. Steps that change the `pf-svc-common` route map or deploy workflow wait for `IMP-043`; the rest can start at once. Runtime reporting, not cost governance: `IMP-020` and `IMP-022` keep that scope. Level L. |
+| 3b | `IMP-053` cloud read-only agent [OP] | pf-base, pf-improvements; pf-db for slice 2 | 1-2 d per slice | Owner order of 2026-12-14: right after `IMP-029` closes. It removes the owner as courier of Cloud Shell results and re-checks the `IMP-029` scheduler evidence. Slice 1 (GCP) is pf-base and IAM only; slice 2 (Neon) is pf-db, after `IMP-052` and never in parallel with `IMP-044`. `IMP-045` and every row below it move down by five positions in the owner's sequence (for `IMP-056`, `IMP-053`, `IMP-054`, `IMP-043`, and `IMP-055`); the table numbering is unchanged. Level L. |
 | 3c | `IMP-054` git operations agent | pf-base | 0.5-1 d | Owner order of 2026-12-14: immediately after `IMP-053`, ahead of `IMP-045`. Moves git writes and `gh pr create` from `pf-coder` to a dedicated agent. Same pf-base files as `IMP-053`, so it never runs in parallel with it. Level L. |
 | 3d | `IMP-043` gateway config drift check [OP] | pf-svc-common (and a light touch on pf-svc-gateway-proxy) | 1-2 d | Owner order of 2026-12-15: before `IMP-055`, so the API Gateway class of the cloud operator agent can ship with the apply and rollback procedure and the read-only drift check it reuses. Still needs its own recommendation (its brief is `proposed; authorization pending` and its plan is empty). Works in a different repository from `IMP-053`, `IMP-054`, and `IMP-055`, so it may start earlier; `IMP-055` waits for it to be released. Level M. |
 | 3e | `IMP-055` cloud operator agent, slice 1a [OP] | pf-base, pf-improvements; IAM outside the repositories | about 4-5.5 d plus about 5 h of owner work (inferred; the owner decides the cap) | Owner order of 2026-12-15: after `IMP-043`, ahead of `IMP-045` (product had proposed after `IMP-050` and that `IMP-045` must not slip; the owner decided otherwise). Scheduler pause, resume, and `RunJob`, plus API Gateway only. The API Gateway class needs `IMP-043` released, which the order guarantees. Starts only after `IMP-053` is accepted and `IMP-054` is released, and the owner records the residual-risk re-acceptance in writing. 1b (Cloud Run deploys) is unranked and needs its own intake. IAM policy, IAM objects and keys, and Secret Manager are out. Level L. |
@@ -77,9 +78,9 @@ verify from the repositories.
 Notes:
 
 - Same repository, never in parallel. Proxy: `IMP-029` design (no code) with `IMP-042`, then
-  the `IMP-029` implementation, then `IMP-036`, then `IMP-048`. pf-svc-user: `IMP-031`
+  the `IMP-029` implementation, then `IMP-056`, then `IMP-036`, then `IMP-048`. pf-svc-user: `IMP-031`
   part 1, `IMP-036`, `IMP-041`, `IMP-031` part 2. pf-db: `IMP-052`, `IMP-044`, `IMP-032`, `IMP-049`,
-  `IMP-047`, `IMP-034`. pf-svc-common: `IMP-043`, `IMP-025` first slice, `IMP-047`,
+  `IMP-047`, `IMP-034`. pf-svc-common: `IMP-043`, `IMP-056`, `IMP-025` first slice, `IMP-047`,
   `IMP-050`. pf-postman: `IMP-032`, `IMP-037`, then `IMP-047`.
 - Orders 6 to 9 touch different repositories and can run in parallel.
 - `IMP-033` is deferred until a second environment is approved. It is a hidden prerequisite
@@ -102,6 +103,7 @@ Notes:
 - The new items are registered as `IMP-045` and `IMP-046`; `IMP-042` and `IMP-044` are now Level L.
 - `IMP-053` and `IMP-054` must never run in parallel: both change `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, and `scripts/sync-agents.py`. The order is `IMP-029`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045` (the owner approved the intake in conversation, 2026-12-14).
 - `IMP-055` cloud operator agent, slice 1a (Scheduler pause, resume, and `RunJob`, and API Gateway), sits at order 3e / Project Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`, by the owner's decision of 2026-12-15. It restarts only after `IMP-053` is accepted, `IMP-054` is released, and `IMP-043` is released. Slice 1b is unranked. The Project wins on a difference.
+- `IMP-056` ecosystem billing report sits at order 3a / Project Queue rank 1 by the owner's decision of 2026-12-16. Its gateway route map and shared deploy workflow steps wait for `IMP-043`; it never runs in parallel with `IMP-046` (same proxy workload policy); its Postman change never runs in parallel with the `IMP-045` Postman change.
 - The GitHub Project `Queue rank` must be updated by the owner to match this table.
 
 ## Rationale
