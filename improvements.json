@@ -909,13 +909,12 @@
       "type": "operations",
       "owner": "pf-svc-common",
       "affected": [
-        "pf-svc-common",
-        "pf-svc-gateway-proxy"
+        "pf-svc-common"
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/82",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-043-gateway-config-drift-check/plan.md",
-      "next_action": "Design a read-only comparison of the route map against the active gateway configuration (paths, security, backend, deadline) that can run in CI or a release checklist, and document the apply and rollback procedure."
+      "next_action": "Owner approves the revised brief and runs the read-only Cloud Shell checks; then write the recommendation, the comparator contract tests and the apply and rollback procedure."
     },
     {
       "id": "IMP-044",

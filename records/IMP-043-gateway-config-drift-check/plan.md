@@ -8,7 +8,10 @@ Level: M
 
 ## Slices
 
-- [ ] Design the comparison and where it runs, within read-only permissions.
-- [ ] Implement it and the documentation.
-- [ ] Demonstrate it against the live configuration and an induced difference.
-- [ ] Publish sanitized evidence and update the coordination Issue.
+- [x] Read-only checks of the active configuration, done on 2026-12-16 and recorded in `investigation.md`: the full view returns the uploaded document and the backend service account field; the live document equals the checked-in map; naming format of the six retained configurations.
+- [ ] Recommendation written and approved (product, then technical, then the owner); the owner decisions in the brief are answered.
+- [ ] `pf-tester` writes the comparator contract tests first in `tests/contract/` (identical documents exit 0; each field changed on one operation exits 1 naming path, method and field; a missing path or method on either side; `60` equals `60.0`; effective security and inheritance; bad, empty or zero-operation input exits 2; no address or service-account value in the output; the file rules pass on today's map and fail on a changed copy).
+- [ ] Implement the comparator script and the pull-request check (pinned actions, `contents: read`, no cloud access).
+- [ ] Write the procedure in `gateway/README.md` (also replacing its stale route list): apply, rollback, naming, retention, adding one route, per-route deadline.
+- [ ] [OP] Run the live comparison against the live configuration and against induced differences on a local copy; publish sanitized evidence; update the coordination Issue.
+- [ ] Update the roadmap rows and the Project together; follow-ups to hand over: the stale `docs/operations.md` line on gateway authentication in the proxy repository, and the `X-API-Key` parameters (`IMP-037`).
