@@ -33,9 +33,18 @@ Superseded-by: none
 | Runner Scheduler retry | `retryCount` 1, `attemptDeadline` 300 s, daily at 04:30 UTC | `gcloud scheduler jobs describe` |
 | Runner `main` branch protection | Not checked | Open |
 
+## Export loading rate (2026-12-16)
+
+| Reading (UTC) | Rows | Latest usage day | Table last modified |
+| --- | --- | --- | --- |
+| About 20:15 | 574 | 2026-11-05 | About 19:05 |
+| About 21:37 | 856 | 2026-11-07 | About 21:21 |
+
+The history loads forward in order, about two usage days in roughly two hours (a two-point estimate, so it can change). About 39 days remain to reach the current date. Rows keep their historical `export_time` (for example a 2026-11-07 export time on 2026-11-07 usage), so the maximum `export_time` shows the 7th of November today and does not measure the real load delay until current data arrives. The stale-export rule of the recommendation (watermark older than 48 hours) fires correctly in this phase. Not confirmed: that the load continues past 2026-11-07 up to today, and that it stays stable once it reaches December. Next reading: 2026-12-17.
+
 ## Findings
 
-1. The export is not empty and not retroactive in the way the brief assumed: it holds earlier months and nothing from the current one. Likely cause (inferred, not confirmed): the export was enabled today, the table is only hours old, and Google loads the history in pieces (the table was still being written about an hour before the last check), so December has not arrived. This is consistent with the first partition holding usage from a month earlier. It is not yet evidence of a fault. Recheck in 24 to 48 hours; if December is still missing, review the export configuration in the console (the setup is not visible through the command-line tools used here). Owner decision of 2026-12-16: if the data is still missing on 2026-12-23, ship with the "no settled day" label, and investigate in parallel.
+1. The export is not empty and not retroactive in the way the brief assumed: it holds earlier months and nothing from the current one. Likely cause (inferred; the loading rate above supports it): the export was enabled today, the table is only hours old, and Google loads the history in pieces, so December has not arrived yet. This is consistent with the first partition holding usage from a month earlier. It is not yet evidence of a fault. Recheck in 24 to 48 hours; if December is still missing, review the export configuration in the console (the setup is not visible through the command-line tools used here). Owner decision of 2026-12-16: if the data is still missing on 2026-12-23, ship with the "no settled day" label, and investigate in parallel.
 2. Money columns are `FLOAT`, so the cast to `NUMERIC` in SQL is required (recommendation, section 6).
 3. The `IMP-020` decision records that the project "uses VPC Service Controls". The project has no parent organization, so that statement needs a dated correction after checking where it came from. It is not applicable to this item.
 4. The Parameter Manager cost is zero for the planned use.
