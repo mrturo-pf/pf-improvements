@@ -10,6 +10,8 @@ Sanitized evidence: only the commit, the date and exit codes. No configuration n
 | Checked-in route map against the active configuration | 0 | `operations=57 differences=0` |
 | Local copy with one deadline changed | 1 | one `differs ... deadline` line |
 | Local copy with one operation removed | 1 | one `only-in-live` line |
+| Local copy with one deadline removed | 1 | one `differs ... deadline missing-in-repo` line |
+| Local copy with one operation's security changed | 1 | one `differs ... security` line |
 | Wrong expected service account | 1 | `differs config gatewayServiceAccount` |
 
 Findings:

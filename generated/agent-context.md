@@ -492,7 +492,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `M`; type: `operations`
 - Owner: `pf-svc-common`
 - Affected: `pf-svc-common`
-- Next action: Owner approves the revised brief and runs the read-only Cloud Shell checks; then write the recommendation, the comparator contract tests and the apply and rollback procedure.
+- Next action: Released on 2026-12-16. Follow-ups: the first real apply (IMP-056 step 7) records the verified write-side flags, quota and cost; the owner checks the expected service account once against IAM and decides the required check around 2026-12-30.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-043-gateway-config-drift-check/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/82
 
