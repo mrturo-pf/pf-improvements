@@ -90,7 +90,7 @@ Email:
 | 401 | `Invalid workload authentication.` | proxy | no |
 | 403 | `Operation not permitted.` (identical for every denial, including every non-workload request to `billing`) | proxy | no |
 | 404 | `Unknown backend service.` (`BILLING_URL` unset) | proxy | no |
-| 429 | `too_soon` (a run that did work finished less than the minimum interval ago; 10 minutes by default; counted in a log field, never retried by the runner) | backend | no |
+| 429 | `too_soon` (an earlier run armed the minimum interval less than that interval ago; 10 minutes by default; the interval is armed when the email send is attempted, even if the SMTP send fails, and by a successful run, never when the query starts and never by a failure before the send; counted in a log field, never retried by the runner; owner decision 2026-12-17) | backend | no |
 | 500 | `config_invalid`, `currency_mismatch`, `export_schema_invalid` | backend | no |
 | 503 | `config_unavailable`, `export_unavailable`, `smtp_unavailable` | backend | no (an SMTP failure after data was sent to the server may still deliver) |
 | 502 / 504 | backend unavailable / gateway deadline | proxy / gateway | unknown, so a duplicate is possible |
@@ -108,7 +108,11 @@ Proposed: IAM alone. Holders of `run.invoker` on `pf-ops-billing`:
 
 Principals with project-level Cloud Run roles that include invoke permission can also invoke (inferred) and are inventoried as [OP]. The backend makes no decision on `X-PF-*` headers, because header presence never counts. Residual risk: a holder can call the route directly, bypassing the proxy policy. Per call: one email to the fixed recipient, one query capped at 1 GiB, and SMTP quota use. The 200 response carries counts and flags, never amounts; the 500/503 reason codes reveal configuration or export state. The service itself does not bound the rate, so a loop could flood the mailbox, get the SMTP account suspended and consume the BigQuery free tier. Owner: `IMP-036`. This does not meet architect guardrail G5, so the owner must waive G5 explicitly (section 12); the waiver was renewed on 2026-12-16 with the corrected text of contract section 6a.
 
-Compensating controls (required, contract section 6a): `--max-instances=1` and `--concurrency=1` on `pf-ops-billing`, and a best-effort in-memory minimum interval between runs that do work. The interval is set here: 10 minutes by default. A request inside it returns a counted `429`-class response (reason code `too_soon`) and sends no email. One instance makes the memory check meaningful; a cold start resets it (residual limit).
+Compensating controls (required, contract section 6a): `--max-instances=1` and `--concurrency=1` on `pf-ops-billing`, and a best-effort in-memory minimum interval between runs. The interval is set here: 10 minutes by default. A request inside it returns a counted `429`-class response (reason code `too_soon`) and sends no email. One instance makes the memory check meaningful; a cold start resets it (residual limit).
+
+Owner decision, recorded 2026-12-17 (conversation): the interval is armed when the email send is attempted, not when the query starts and not only on success. A transient failure before the email (BigQuery, configuration, work budget) does not arm it, so the Cloud Scheduler retry (retryCount 1, seconds later) can run and the day's report is not lost. A send attempt, even a failed SMTP one (the mail may have been delivered), arms it to avoid duplicates; a successful run arms it. Residual limit: a genuinely failing SMTP blocks the retry for the interval (10 minutes by default); the runner summary shows it and the owner can re-trigger. This replaces the earlier rule that a failed run does not arm the interval.
+
+Contract test change: the owner approved the deliberate change of the contract test `test_mail_failure_does_not_lose_the_report_state`, renamed `test_mail_failure_still_arms_the_minimum_interval` (owner approved in the conversation on 2026-12-17).
 
 Before the enabling PR (both [OP]): record the `get-iam-policy` output of the service showing no `allUsers` or `allAuthenticatedUsers` binding, and inventory the principals that can invoke, grant themselves invoker (`setIamPolicy` holders) or mint tokens for or impersonate the billing deployer, including the Workload Identity Federation pool conditions.
 
@@ -216,6 +220,8 @@ Cheaper alternatives considered:
   - `extra_secret`: one `ENV=SECRET` pair matching `^[A-Z][A-Z0-9_]*=[A-Za-z0-9_-]+$`, checked in the pre-flight and mounted as `:latest`.
   - Also guard the legacy `--remove-secrets` update and the previous-revision lookup so they do not run on a service that does not exist yet. Otherwise the first deploy is manual.
   - Compatibility test: the existing callers get a byte-identical deploy command.
+  - Step 5 design after review (2026-12-17): input `allow_first_deploy` (default `false`, opt-in) tolerates only the anchored `Cannot find service` error on the legacy update and the previous-revision describe; any other error still fails. Standard output and standard error are kept separate. `database_mode=none` emits `--clear-secrets` (only when no secret is mounted) and `--clear-cloudsql-instances`. `max_instances` and `concurrency` are validated as positive integers.
+  - Service additions recorded (pending since the plan): error codes `query_not_allowed`, `work_budget_exceeded` and `internal_error`, and the response counters `services`, `missing_days` and `provisional_days` (section 4 shows them in the 200 body).
 - SMTP configuration: one Secret Manager secret, `PF_OPS_BILLING_SMTP` (JSON with host, port, username, password, from, to). The owner creates it from the `MAIL_*` values in an [OP] step; CI never writes it. It is exposed as a secret environment variable, never in `--set-env-vars`. The recipient stays out of git and out of requests. The connection uses STARTTLS with `ssl.create_default_context()`, because the library default is an unverified context; a test asserts it.
 - Timeouts:
   - service work budget 60 s (BigQuery 30 s, Parameter Manager 10 s, SMTP 20 s);
@@ -311,6 +317,7 @@ For the product review: month to date on the usage day and not the invoice month
 ## 13. Risks
 
 - The export may stay empty or be backfilled partially. During a backfill, a partly loaded day can look settled; hence the readiness gate in step 1b.
+- A genuinely failing SMTP arms the interval, so the Scheduler retry gets `429` and the report is not sent until the interval (10 minutes by default) passes; the runner summary shows it and the owner can re-trigger (owner decision 2026-12-17, section 5).
 - The runner's Scheduler retry count is 1 (verified 2026-12-16), so a failure sends at most 2 emails. A change to that count would break the accepted bound.
 - If the runner runs its endpoints sequentially, the time budget can exceed 300 s in the worst case.
 - Unverified: Parameter Manager role names, resource-level IAM and a "latest" alias; the partition column of the export table; consumers of `deploy-reusable.yml` other than the three services.
