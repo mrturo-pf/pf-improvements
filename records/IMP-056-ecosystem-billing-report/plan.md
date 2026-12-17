@@ -2,7 +2,7 @@
 
 Date: 2026-12-16
 
-Status: planned
+Status: in progress (steps 2, 3 and 6 done; step 4 code written, uncommitted; see Progress below)
 
 Level: L
 
@@ -49,30 +49,30 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 
 ### Step 3: contract and acceptance tests first (`pf-tester`)
 
-- [ ] In the new repository: tests for the report content with a known-day dataset, the threshold ladder including the boundary (equal, one peso below), only the highest crossed threshold per period and scope, `Decimal` and whole pesos, currency assertion, provisional and missing day labels, HTML escaping, fail-closed configuration.
-- [ ] In the proxy: negative tests (valid user token, no token, Google token only in `Authorization`, every method including `OPTIONS` and `HEAD`, `/income` and `/user` still denied, the `reference` workload path unchanged; the `.`, `..`, `%2e` and `//` forms on `/user/internal`; a JWT-shaped Google-issuer token with a bad signature on `/billing/*` gives 401).
-- [ ] In `pf-ops-billing`: a second run inside the minimum interval returns the counted `429`-class response and sends no email; deploy settings `--max-instances=1` and `--concurrency=1`.
+- [x] (done 2026-12-16, uncommitted in `pf-ops-billing`) In the new repository: tests for the report content with a known-day dataset, the threshold ladder including the boundary (equal, one peso below), only the highest crossed threshold per period and scope, `Decimal` and whole pesos, currency assertion, provisional and missing day labels, HTML escaping, fail-closed configuration.
+- [x] (done, merged with proxy PR 49) In the proxy: negative tests (valid user token, no token, Google token only in `Authorization`, every method including `OPTIONS` and `HEAD`, `/income` and `/user` still denied, the `reference` workload path unchanged; the `.`, `..`, `%2e` and `//` forms on `/user/internal`; a JWT-shaped Google-issuer token with a bad signature on `/billing/*` gives 401).
+- [x] (done, uncommitted) In `pf-ops-billing`: a second run inside the minimum interval returns the counted `429`-class response and sends no email; deploy settings `--max-instances=1` and `--concurrency=1`.
 - Files: `tests/contract/` and `tests/acceptance/` of the owning repositories.
 - Exit: tests written and failing for the right reason.
 
 ### Step 4: the service (`pf-ops-billing`)
 
-- [ ] [OP] Create the repository with branch protection and the standard required checks (tests and lint, build and scan, documentation language, documentation links); the organization-level `MAIL_*` secrets are inherited; create the runtime service account, the Secret Manager secret for the password, and the Parameter Manager parameter with the owner's thresholds.
-- [ ] The service: one workload-only trigger route, `GET /health` (with `service` and `uptime_seconds` for the shared smoke test), the BigQuery queries with `maximum_bytes_billed` and a date filter, the report builder, the HTML email by SMTP with STARTTLS, `X-Request-ID`, structured logs with no amounts, `docs/api.md`.
-- [ ] Compensating controls (contract section 6a): `--max-instances=1` and `--concurrency=1` on the service, and a best-effort in-memory minimum interval between runs that do work (value in `recommendation.md`, default 10 minutes; a request inside it returns a counted `429`-class response and sends no email).
+- [x] [OP] (done 2026-12-16: repository, protection, `GCP` environment, secret scanning, Artifact Registry repo with vulnerability scanning disabled, runtime service account, SMTP secret, thresholds parameter) Create the repository with branch protection and the standard required checks (tests and lint, build and scan, documentation language, documentation links); the organization-level `MAIL_*` secrets are inherited; create the runtime service account, the Secret Manager secret for the password, and the Parameter Manager parameter with the owner's thresholds.
+- [x] (written and green locally, not yet committed or reviewed again after the fixes) The service: one workload-only trigger route, `GET /health` (with `service` and `uptime_seconds` for the shared smoke test), the BigQuery queries with `maximum_bytes_billed` and a date filter, the report builder, the HTML email by SMTP with STARTTLS, `X-Request-ID`, structured logs with no amounts, `docs/api.md`.
+- [ ] Compensating controls (contract section 6a; the in-memory interval is in the code, the deploy flags are NOT delivered yet because the shared workflow fixes 2 instances and concurrency 80, so step 5 must add them): `--max-instances=1` and `--concurrency=1` on the service, and a best-effort in-memory minimum interval between runs that do work (value in `recommendation.md`, default 10 minutes; a request inside it returns a counted `429`-class response and sends no email).
 - Files: the new repository, its `AGENTS.md`, README and `docs/api.md`.
 - Exit: step 3 tests pass; first deploy private, with `run.invoker` for the proxy runtime identity and the billing deployer (the shared smoke test needs it); other holders are inventoried and documented.
 
 ### Step 5: shared deploy workflow (`pf-svc-common`), after `IMP-043`
 
-- [ ] `deploy-reusable.yml`: a no-database mode and a generic extra-secret input, replacing the hard-coded per-repository branches where this item touches them. State the effect on every consumer and add a compatibility test.
+- [ ] `deploy-reusable.yml`: a no-database mode, a generic extra-secret input (the service reads `PF_OPS_BILLING_SMTP` from an environment variable, so it must be mounted with `--set-secrets`), inputs for `--max-instances=1` and `--concurrency=1`, and a push trigger in the service `deploy.yml`, replacing replacing the hard-coded per-repository branches where this item touches them. State the effect on every consumer and add a compatibility test.
 - [ ] Update the primary-consumers list in `modules/pf-svc-common/AGENTS.md`.
 - Files: `.github/workflows/deploy-reusable.yml`, its documentation and `AGENTS.md`.
 - Exit: existing services deploy unchanged; the new service deploys through it.
 
 ### Step 6: proxy (`pf-svc-gateway-proxy`)
 
-- [ ] The new backend URL is optional (like `user`); the allowed workload set is exactly `{reference, billing}`; the workload-only service rule as policy data, checked before introspection with the identical 403; the new scope in the catalog with an empty grant; the environment variable and IAM loop in its `deploy.yml`; tests of step 3.
+- [x] (done: proxy PR 49 merged and deployed by the owner, unverified by the agent) The new backend URL is optional (like `user`); the allowed workload set is exactly `{reference, billing}`; the workload-only service rule as policy data, checked before introspection with the identical 403; the new scope in the catalog with an empty grant; the environment variable and IAM loop in its `deploy.yml`; tests of step 3.
 - [ ] Update `modules/pf-svc-gateway-proxy` `AGENTS.md` Contracts and the `workload_policy.py` docstring.
 - Files: `main.py`, `workload_policy.py`, `deploy.yml`, its documentation, operations guide and `AGENTS.md`.
 - Exit: proxy tests pass; no grant yet, so the route returns 403.
@@ -115,3 +115,25 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 - 2026-12-16: read-only investigation recorded in `investigation.md`; the recommendation and the IMP-029 amendment draft added (`recommendation.md`, `contract-amendment-draft.md`); the brief received a dated Amendment 1 for the export range and the invoker holders. The recommendation adds a readiness step (December data present for 7 days) before the runner endpoint step.
 - 2026-12-16 technical and security review of amendment 1: APPROVED WITH CONDITIONS and FINDINGS (no High); the conditions were applied as editorial corrections plus the owner's renewed G5 waiver.
 - 2026-12-16: the service renamed to `pf-ops-billing` and the alert rule changed to the highest crossed threshold, as in the brief; the plan stays `Approved: pending` until the recommendation gate.
+- 2026-12-16: IMP-043 released; the IMP-029 amendment 1 merged (`pf-improvements` PR 115, `pf-base` PR 118); proxy step 6 implemented and reviewed (PR 49, merged by the owner); `pf-ops-billing` repository bootstrapped (PR 1) with `main` protection and the standard checks.
+- 2026-12-16: cloud resources created with the owner's approval (identifiers are not recorded here): Artifact Registry repository with vulnerability scanning disabled (the Container Scanning API stays disabled), runtime service account with `bigquery.jobUser` and read on the billing export dataset, Secret Manager secret `PF_OPS_BILLING_SMTP` (version 1) readable only by that account, and the Parameter Manager parameter `pf-ops-billing-config` (version `v20261216-01`, 17 monthly total thresholds: warnings 2500, 5000, 7500 and criticals 10000 to 100000). The parameter read is granted through a project-level `parameterViewer` binding conditioned on the parameter name, because the API offers no per-parameter IAM; the condition is not yet proven by a real read.
+- 2026-12-16: 301 contract and acceptance tests written first by `pf-tester`; service implemented by `pf-coder`; `pf-reviewer` (CHANGES NEEDED), `pf-security-reviewer` (FINDINGS, no High) and `pf-domain-reviewer` (NEEDS INFORMATION: no financial-rules registry exists, no High or Medium discrepancy against the spec) returned; 34 more tests written for the findings and the fixes applied. Local state: 371 tests pass, `make check` and the documentation check pass. Nothing committed. These agent verdicts are reports, not approvals; the acceptance gates are still to run.
+
+## Progress and pending (written 2026-12-16, to resume on 2026-12-17)
+
+Done: steps 1, 2, 3, 6; step 4 service code (uncommitted in `modules/pf-ops-billing`, branch `main`, 18 changed or new paths).
+
+Next, in order:
+
+1. Re-run `pf-reviewer` and `pf-security-reviewer` on the fixed code (not done after the fixes), then on the owner's command: branch, two commits (tests first, then code), active-run check, push, PR to `main` in `pf-ops-billing`.
+2. Owner decisions pending:
+   - Should a `[critical]` caused only by the provisional yesterday show in the subject?
+   - Should a service scope with no rows be counted as unmatched (needs a new response field)?
+   - Record the added error codes (`query_not_allowed`, `work_budget_exceeded`, `internal_error`) and the counter definitions (`services`, `missing_days`, `provisional_days`) in `recommendation.md`.
+   - `Dockerfile`: track `uv.lock` and install from it, pin the base image by digest (check first whether the ecosystem ignores lockfiles on purpose).
+   - A failed run does not arm the minimum interval, so a send that landed but reported failure can repeat.
+3. Step 5 in `pf-svc-common` (see the updated step), then the first deploy: deployer and builder service accounts and the Workload Identity condition need a separate approval; then set the `BILLING_URL` variable.
+4. Step 7 route map apply (first real apply of IMP-043: record the write-side flags, quota and cost, and remove the "unverified" marks), step 8 after the section 6a IAM items, steps 9 to 11.
+5. Verify in the first real run: the SQL against the real export (correlated subquery inside `SUM`, `_PARTITIONTIME`), the Parameter Manager REST reader and the IAM condition, and SMTP delivery. The SMTP secret reuses the runner's mail account, with host and port taken from the runner's defaults; confirm it.
+6. Dates: 2026-12-17 read the export again (rows, latest usage day); 2026-12-23 owner rule if December data is missing and removal or renewal of the `pf-svc-user` Trivy ignore entry.
+7. Unrelated risk noticed: an untracked `secrets.txt` with live-looking keys sits in the `gcp-scheduler-runner` checkout and is not git-ignored.
