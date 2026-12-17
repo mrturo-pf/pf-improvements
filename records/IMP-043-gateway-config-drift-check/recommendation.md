@@ -213,7 +213,7 @@ Proposed section headings: "Route map", "Who applies", "Naming", "Apply", "Rollb
   1. Record the previous configuration and its service account:
      - `PREV` = the gateway's active configuration;
      - `SA` = `gatewayServiceAccount` of `PREV`, read into a variable, never printed;
-     - write the name `PREV` in the item's evidence;
+     - write `PREV` to a second mode-600 file for the rollback (configuration names carry the real API name, so they stay out of public evidence);
    - check `[[ -n "$PREV" && -n "$SA" ]]` before step 3, because an empty `--backend-auth-service-account` repeats the IMP-021 failure, and resolve `PREV` as a full resource name whose API segment equals `<api>`;
    - write `SA` to the mode-600 file used by the weekly and rollback checks.
   2. Pre-check: `compare` the repository map against `PREV`'s full view. The lines must be exactly the intended change, written in the pull request.
@@ -222,7 +222,7 @@ Proposed section headings: "Route map", "Who applies", "Naming", "Apply", "Rollb
   5. Apply: `gcloud api-gateway gateways update <gateway> --api=<api> --api-config=<new> --location=<region> --project=<project>`.
   6. Post-check: resolve the active configuration again. It must equal the new one, and `compare` must give exit 0.
   7. Call the changed route once through the gateway and record the expected status.
-  8. Record in evidence: the previous and new names, the commit, and the exit codes. No values.
+  8. Record in public evidence only the commit, the date, and the exit codes of each check. No configuration names and no values.
 - **Rollback:**
   - `gateways update` back to `PREV`, then run the check. The difference must equal the intended change, reversed.
   - Open a revert pull request of the route map. After it merges, the check must give exit 0.
@@ -378,12 +378,12 @@ For the tech lead:
 
 ## Implementation checklist
 
-- [ ] Gates passed; owner decisions recorded
-- [ ] `pf-tester`: `tests/contract/test_gateway_route_drift.py` (section 7), failing for the right reason
-- [ ] `pf-coder`: `scripts/gateway_route_drift.py`, `.github/workflows/gateway-route-map.yml`, `AGENTS.md` validation line; local validation (`AGENTS.md:88-94` plus the contract discover)
-- [ ] `pf-coder`: `gateway/README.md` procedure; stale list removed
-- [ ] Reviews: `pf-reviewer` and `pf-security-reviewer`
-- [ ] [OP] Live check and induced differences on a local copy; sanitized evidence
+- [x] Gates passed; owner decisions recorded
+- [x] `pf-tester`: `tests/contract/test_gateway_route_drift.py` (section 7), failing for the right reason
+- [x] `pf-coder`: `scripts/gateway_route_drift.py`, `.github/workflows/gateway-route-map.yml`, `AGENTS.md` validation line; local validation (`AGENTS.md:88-94` plus the contract discover)
+- [x] `pf-coder`: `gateway/README.md` procedure; stale list removed
+- [x] Reviews: `pf-reviewer` and `pf-security-reviewer`
+- [x] [OP] Live check and induced differences on a local copy; sanitized evidence (`evidence/live-compare-2026-12-16.md`)
 - [ ] Roadmap rows and Project updated together; follow-ups handed over
 
 ## 16. Gate results and conditions (2026-12-16)
