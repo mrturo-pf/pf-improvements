@@ -119,22 +119,35 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 - 2026-12-16: cloud resources created with the owner's approval (identifiers are not recorded here): Artifact Registry repository with vulnerability scanning disabled (the Container Scanning API stays disabled), runtime service account with `bigquery.jobUser` and read on the billing export dataset, Secret Manager secret `PF_OPS_BILLING_SMTP` (version 1) readable only by that account, and the Parameter Manager parameter `pf-ops-billing-config` (version `v20261216-01`, 17 monthly total thresholds: warnings 2500, 5000, 7500 and criticals 10000 to 100000). The parameter read is granted through a project-level `parameterViewer` binding conditioned on the parameter name, because the API offers no per-parameter IAM; the condition is not yet proven by a real read.
 - 2026-12-16: 301 contract and acceptance tests written first by `pf-tester`; service implemented by `pf-coder`; `pf-reviewer` (CHANGES NEEDED), `pf-security-reviewer` (FINDINGS, no High) and `pf-domain-reviewer` (NEEDS INFORMATION: no financial-rules registry exists, no High or Medium discrepancy against the spec) returned; 34 more tests written for the findings and the fixes applied. Local state: 371 tests pass, `make check` and the documentation check pass. Nothing committed. These agent verdicts are reports, not approvals; the acceptance gates are still to run.
 - 2026-12-17: owner decision: the minimum interval is armed when the email send is attempted (see `recommendation.md` sections 4, 5, 13 and contract section 6a); the contract test change was approved; the step 5 design and the added error codes and counters are recorded in `recommendation.md` section 8.
+- 2026-12-17 (afternoon and evening): step 5 merged (`pf-svc-common` PR 84, then PR 85 for the gcloud missing-service wording), deployer and Workload Identity condition created with the owner's approval, first deploy of `pf-ops-billing` (PRs 4 to 7), IAM inventory (`iam-inventory-2026-12-17.md`), route map applied (`pf-svc-common` PR 86; `route-map-apply-2026-12-17.md`), `BILLING_URL` set and the proxy redeployed, the `billing.report` grant merged (`pf-svc-gateway-proxy` PR 51), the runner endpoint merged (`gcp-scheduler-runner` PR 17), and the first real runs (`first-real-run-2026-12-17.md`). Steps 7 to 9 done; steps 10 and 11 pending.
 
-## Progress and pending (rewritten 2026-12-17, facts verified that day unless marked)
+## Progress and pending (rewritten 2026-12-17 evening, facts verified that day unless marked)
 
-Done and verified: steps 1, 2, 3, 6; step 4 service merged (`pf-ops-billing` PR 2).
+Done and verified: steps 1 to 9.
 
-Implemented locally, not merged: step 5 in `pf-svc-common`, uncommitted. Also uncommitted: the 100% line and branch coverage requirement added in `pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-sheets` and the `pf-svc-common` scripts.
+- Step 5: `pf-svc-common` PR 84 (no-database mode, `max_instances`, `concurrency`, `allow_first_deploy`) and PR 85 (tolerates the current gcloud "could not be found" wording on a first deploy).
+- Deploy: `pf-ops-billing` deploy caller wired and the real identifiers committed (PRs 4 to 7); `allow_first_deploy` removed after the first deploy; the service is private, max instances 1, concurrency 1.
+- Cloud (owner approval 2026-12-17, run by Claude Code with `gcloud`): `pf-ops-billing-deployer` created with `run.admin` and `artifactregistry.writer` at project level, `serviceAccountUser` on the runtime account only, Workload Identity for the repository; the repository added to the provider attribute condition.
+- IAM inventory (contract section 6a precondition): recorded in `iam-inventory-2026-12-17.md`. The service policy has exactly one binding, `run.invoker` for the proxy runtime account.
+- Step 7: route map applied (`pf-svc-common` PR 86), evidence in `route-map-apply-2026-12-17.md`; the write-side `gcloud` flags verified.
+- Step 8: `BILLING_URL` set in the `GCP` environment of `pf-svc-gateway-proxy` and the proxy redeployed (route returned 403, as expected before the grant); `billing.report` enabled and granted to `scheduler-runner` (`pf-svc-gateway-proxy` PR 51).
+- Step 9: runner endpoint added (`gcp-scheduler-runner` PR 17): same host and workload auth as `reference/sync`, `max_attempts` 1, timeout 120 s, run in parallel with the others.
+- First real runs, from manual runs of the Scheduler job (`first-real-run-2026-12-17.md`): run 1 failed with 503 `config_unavailable`; the cause was the Parameter Manager IAM condition (project number only); fixed by adding the project-ID form; run 2 sent the report (12 services, 0 alerts, 0 critical, `lag_hours=282`, 10 MiB billed).
+- Hardening: 100% line and branch coverage required and merged in `pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-sheets` and the `pf-svc-common` scripts.
+- The `secrets.txt` in the runner checkout was removed by the owner.
 
-Not done: steps 7 to 9 (route map apply, enabling PR, runner endpoint), then 10 and 11.
+Pending, in order:
 
-Pending follow-up: `pf-ops-billing` `deploy.yml` must be wired with the push trigger, the new reusable-workflow SHA (after step 5 merges) and the inputs `database_mode: none`, `allow_first_deploy: true` for the first deploy only (then removed), `max_instances: 1` and `concurrency: 1`, with a caller-side test. The deploy flags of the compensating controls (contract section 6a) are delivered only then.
+1. Stale export data: `lag_hours=282` (about 12 days). Find out whether it is normal export latency or a table problem. The 2026-12-23 owner rule (ship with the "no settled day" label) applies. Confirm in the mailbox how the email shows it.
+2. Confirm the first email arrived and read it (subject, thresholds, provisional yesterday, lag label).
+3. `pf-ops-billing`: log the HTTP status of a failed configuration read (today only `error_type=HTTPError`, which made run 1 hard to diagnose). Small pull request.
+4. Documentation: record the two-form Parameter Manager condition in `pf-ops-billing` `docs/deployment.md` and `docs/operations.md` (the one-time setup and the role grant), and the quota and storage cost of the gateway configurations (not queried yet; IMP-043 Amendment 2).
+5. Step 10: `pf-postman` (contract catalog and negative cases, never in parallel with the IMP-045 Postman change) and `pf-base` (repository map, ownership, documentation contracts, `python3 scripts/update-workspace.py`).
+6. Step 11: `pf-reviewer`, `pf-security-reviewer` and `pf-domain-reviewer` on each diff (the reviews of the service predate the later fixes; re-review is not done); a controlled run with a known-day dataset (criterion 1) and the negative cases (criteria 2 and 3); after 7 days record the measured cost (criterion 11); technical, product and owner acceptance gates.
+7. Open owner decisions: should a `[critical]` caused only by the provisional yesterday show in the subject; should a service scope with no rows count as unmatched (new response field); `Dockerfile` lockfile and base-image digest.
+8. Unexplained: an environment variable `FINANCIAL_DATA_HTTP_PROXY` is present on the `pf-ops-billing` service. Find where it comes from.
+9. Side effects to remember: every manual run of the Scheduler job executes the whole runner (Todoist, `reference/sync`, the runner summary email), not only billing. The scheduled run is daily at 04:30 UTC.
+10. Cleanups outside this improvement: project IAM bindings that name deleted service accounts, and `firebase-adminsdk` holding `serviceAccountTokenCreator` at project level.
+11. Date: 2026-12-23, removal or renewal of the `pf-svc-user` Trivy ignore entry.
 
-Next, in order:
-
-1. Review and merge step 5 (owner command for branch, commits, PR), then wire the caller as above; the first deploy needs the separate approval for the deployer and builder service accounts and the Workload Identity condition; then set `BILLING_URL`.
-2. Step 7 route map apply (first real apply of IMP-043: record the write-side flags, quota and cost, and remove the "unverified" marks), step 8 after the section 6a IAM items, steps 9 to 11.
-3. Not verified yet (first real run): the SQL against the real export (correlated subquery inside `SUM`, `_PARTITIONTIME`), the Parameter Manager REST reader and the IAM condition, and SMTP delivery (the SMTP secret reuses the runner's mail account; confirm host and port).
-4. Open owner decisions: should a `[critical]` caused only by the provisional yesterday show in the subject; should a service scope with no rows count as unmatched (new response field); `Dockerfile` lockfile and base-image digest.
-5. Dates: 2026-12-23 owner rule if December data is missing and removal or renewal of the `pf-svc-user` Trivy ignore entry.
-6. Unrelated risk noticed: an untracked `secrets.txt` with live-looking keys sits in the `gcp-scheduler-runner` checkout and is not git-ignored (not re-verified on 2026-12-17).
+Uncommitted in this checkout: this file and the three evidence files in this folder.
