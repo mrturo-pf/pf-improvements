@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: draft from the design step; owner decisions O1-O6 recorded on 2026-12-12 (section 11); light product check passed with conditions; O7 (policy transport) confirmed by the owner on 2026-12-12. `IMP-045` and `IMP-046` consume it; neither defines its own principal or scope.
+Status: draft from the design step; owner decisions O1-O6 recorded on 2026-12-12 (section 11); light product check passed with conditions; O7 (policy transport) confirmed by the owner on 2026-12-12. `IMP-045` and `IMP-046` consume it; neither defines its own principal or scope. Amended on 2026-12-16 by IMP-056 (amendment 1, section 13): workload-routable services are the closed set {reference, billing}; billing is workload-only; scope billing.report added disabled.
 
 Decisions marked **[OWNER]** belong to the owner. Facts marked **[OP]** must be collected from GCP by the owner and recorded in sanitized form (this repository is public: no real emails, unique IDs, project numbers, or tokens). Facts marked *(inferred)* were not verified.
 
@@ -24,14 +24,14 @@ Decisions marked **[OWNER]** belong to the owner. Facts marked **[OP]** must be 
 
 | Role name | Identity (placeholder) | Real values configured in | Scopes granted by IMP-029 |
 | --- | --- | --- | --- |
-| `scheduler-runner` | `<RUNNER_RUNTIME_SA>` email and unique ID (`sub`) | Proxy GitHub environment `GCP` variables (**[OP]**) | none at the first proxy deploy; `reference.sync` in the separate enabling PR |
+| `scheduler-runner` | `<RUNNER_RUNTIME_SA>` email and unique ID (`sub`) | Proxy GitHub environment `GCP` variables (**[OP]**) | none at the first proxy deploy; `reference.sync` in the IMP-029 enabling PR; `billing.report` in the IMP-056 enabling PR |
 
 Rules:
 
 - A workload principal is a dedicated, user-managed service account. These can never be allowlisted: the proxy runtime service account, the gateway backend service account, any API Gateway service agent, any default compute service account, and any human account.
 - The `scheduler-runner` account has no `run.invoker` grant and no income, user-service, database, or secret role; it needs no role to mint its own ID token.
 - A workload has no `user_id`, no `workspace_id`, no PF user record, and no introspection.
-- **A3.** `IMP-029` leaves user access to every reference route unchanged: `POST /reference/sync` stays reachable by an `ACTIVE` user. No route is workload-only. Any change to user access belongs to `IMP-046`.
+- **A3 (amended by IMP-056).** IMP-029 leaves user access to every reference route unchanged: POST /reference/sync stays reachable by an ACTIVE user, and no reference route is workload-only; any change to user access on reference belongs to IMP-046. A whole service may be workload-only through the user-access table (section 4): every request to it that is not classified as a workload is denied. The only workload-only service is billing (IMP-056).
 - **For `IMP-045` (not decided here).** An Apps Script user token is a human Google token and is not a valid workload principal; `IMP-045` needs a service-account-issued token (for example IAM Credentials `generateIdToken` by impersonation, without a key).
 
 ## 2. Scope catalog
@@ -49,17 +49,19 @@ Methods and paths are as the proxy receives them (`/{service}/{path}`). `{job_id
 | `reference.write` | `POST /reference/exchange-rates/refresh` | IMP-046 |
 | `reference.write` | `POST /reference/economic-indices/refresh` | IMP-046 |
 | `reference.write` | `POST /reference/income-tax-brackets/refresh` | IMP-046 |
+| billing.report | POST /billing/reports/daily | IMP-056 (enabling PR) |
 
 - **Not in any scope (denied to workloads):** every `GET`/`POST` read route of exchange rates, economic indices, income tax brackets, and monetary units. A future item that needs workload reads adds a scope here.
-- **Permanently denied to workloads:** every `/income/*` and `/user/*` route. The service check runs before route matching and the policy loader rejects any route whose service is not `reference`, so no policy can grant them.
+- **Workload-routable services (closed set, G1):** exactly {reference, billing}, a code constant WORKLOAD_SERVICES in the proxy (main.py), never policy data; changing it needs an ADR and an amendment of this contract. **Permanently denied to workloads:** every /income/* and /user/* route; the service check runs before route matching and the loader rejects any route whose service is outside the closed set, so no policy can grant them. Scope names are namespaced (G4): the prefix before the first "." equals the service of every route in the scope; the loader rejects any other combination.
 - **`reference.sync` constraints:** empty query string; body empty or exactly `{}`. The workload therefore gets the defaults (`lookback_days` 365, `forward_days` 35). Backfills beyond the window stay a user (owner) operation until `IMP-046`.
+- **billing.report constraints:** empty query string; body empty or exactly {}. The report date, periods and recipient are never request fields.
 
 ## 3. Token verification (proxy)
 
 Inside `forward`, after the existing request-ID, unknown-service, and `/user/internal/*` checks and **before** `_user_context`:
 
 1. **Read the credential:** `X-Forwarded-Authorization` if present, else `Authorization` (unchanged); remember the source header.
-2. **Classify (exclusive, no fallback).** A `Bearer` JWT from `X-Forwarded-Authorization` whose unverified `iss` is either Google form goes to the workload path (the unverified issuer only routes the token). Everything else goes to the user path, unchanged: no token, malformed, `securetoken` issuer, any other issuer, and any Google token found only in `Authorization`. A workload token that fails verification is never retried on the user path.
+2. **Classify (exclusive, no fallback).** A `Bearer` JWT from `X-Forwarded-Authorization` whose unverified `iss` is either Google form goes to the workload path (the unverified issuer only routes the token). Everything else goes to the user path (unchanged for reference, income and user; a non-workload request to billing is denied by USER_ACCESS, 403): no token, malformed, `securetoken` issuer, any other issuer, and any Google token found only in `Authorization`. A workload token that fails verification is never retried on the user path.
 3. **Gateway-token trap.** When a caller sends no token, API Gateway puts its own Google token (audience = proxy URL) in `Authorization` and sends no `X-Forwarded-Authorization`. That token is never classified as workload; if it were, the audience check and the denylist would still reject it. *(Inferred, strongly: the gateway moves the caller's `Authorization` to `X-Forwarded-Authorization`; today's user path works because of it. If wrong, the workload fails closed.)*
 4. **Verify:** `google.oauth2.id_token.verify_oauth2_token(token, request, audience=WORKLOAD_AUDIENCE)` (signature, `exp`/`iat`, `aud`, issuer), then require `email_verified is True`, `email` and `sub` present, and `(email, sub)` equal to one allowlisted principal.
 5. **`WORKLOAD_AUDIENCE` rules:** non-empty, at most 256 characters, no whitespace or commas, not equal to any backend URL, `IDENTITY_PLATFORM_AUDIENCE`, any `*.run.app` URL, or the proxy `jwt_audience`. Suggested shape: a non-routed path on the gateway host. The value is **[OWNER]/[OP]** (O2).
@@ -69,22 +71,24 @@ Inside `forward`, after the existing request-ID, unknown-service, and `/user/int
 
 **Transport (owner-confirmed, O7):** grants and the route catalog live in a reviewed module in the proxy repository (`workload_policy.py`, a Python literal so packaging cannot omit it). Identities and the audience come from comma-free environment variables (`WORKLOAD_AUDIENCE`, one email and one subject variable per principal) set by `deploy.yml` from the GitHub `GCP` environment variables; the proxy and gateway service accounts for the denylist come from the existing workflow values. A JSON policy in `--set-env-vars` is rejected because that flag splits on commas; the alternatives move grants out of review, so reverting a PR would no longer be a rollback. Secret Manager is rejected: nothing here is secret and it adds cost.
 
-Schema: `version`, `scopes` (routes with service, method, path, query and body constraints), `principals` (role name, email variable, subject variable, granted scopes; empty at the first deploy), and a code constant `ENABLED_SCOPES = {reference.sync}` that `IMP-045` and `IMP-046` extend with tests.
+Schema: version (2), scopes (routes with service, method, path, query and body constraints), principals (role name, email variable, subject variable, granted scopes). ENABLED_SCOPES ({reference.sync}; each item extends it with tests) stays in `workload_policy.py` next to the grants, so enabling and granting remain one reviewed change. WORKLOAD_SERVICES and USER_ACCESS (a map from every backend service name to allowed or denied) are code constants in main.py, outside the policy. The contract also implies two other proxy edits: `_KNOWN_SCOPES` (main.py) gains the new scope, and `_backend_urls` treats `billing` as optional like `user`. USER_ACCESS is a separate failure domain: an invalid policy denies workloads only, and USER_ACCESS never lives in the policy. A new scope enters the catalog disabled: listed in scopes and in the proxy's known-scope set, not in ENABLED_SCOPES, not granted. Enabling is one reviewed PR that adds the scope to ENABLED_SCOPES and to the grant together, because a granted but not enabled scope invalidates the whole policy and would also deny reference.sync.
 
-Loading and validation: lazy, once, never raising at import; **startup never fails**. The whole policy is invalid (all workloads denied, user path unaffected, error logged) when: the version or a scope is unknown, a scope is granted but not enabled, a route has a service other than `reference` or a method other than `GET`/`POST`, an identity variable is missing or malformed, an allowlisted email is on the denylist or the denylist variables are missing, or two principals share an email or subject. An empty grant list is valid and means deny. A missing or invalid `WORKLOAD_AUDIENCE` makes every workload token `401` and leaves the user path working.
+Loading and validation: lazy, once, never raising at import; **startup never fails**. The whole policy is invalid (all workloads denied, user path unaffected, error logged) when: the version or a scope is unknown, a scope is granted but not enabled, the version is not 2, a route has a service outside WORKLOAD_SERVICES or not equal to its scope's prefix, or a method other than GET/POST, an identity variable is missing or malformed, an allowlisted email is on the denylist or the denylist variables are missing, or two principals share an email or subject. An empty grant list is valid and means deny. A missing or invalid `WORKLOAD_AUDIENCE` makes every workload token `401` and leaves the user path working. USER_ACCESS is a module constant, so an invalid policy never changes user access; a unit test asserts that USER_ACCESS names every key of the backend map. An optional backend (user, billing) whose URL is empty is an unknown service (404 Unknown backend service.) before any authentication; a missing BILLING_URL never affects /reference, /income or /user (G6). The proxy deploy grants billing invoke only when BILLING_URL is non-empty.
 
-Matching: deny by default; exact method (so `HEAD` and `OPTIONS` never match); the path is the **same string** used to build the backend target; no case folding, no trailing-slash tolerance, `//` is a different string; the raw request path must equal `/service/path` byte for byte, so any percent-encoding is denied; query and body constraints are checked on the bytes the proxy forwards.
+Matching: A compiled route keeps its service; a route matches only when its service equals the request's service and its method and path match. Deny by default; exact method (so `HEAD` and `OPTIONS` never match); the path is the **same string** used to build the backend target; no case folding, no trailing-slash tolerance, `//` is a different string; the raw request path must equal `/service/path` byte for byte, so any percent-encoding is denied; query and body constraints are checked on the bytes the proxy forwards.
+
+**User access (G3).** For every request not classified as a workload, after the request-ID, unknown-service and /user/internal/* checks and before _user_context, the proxy reads USER_ACCESS[service] in the non-workload branch of forward. Any value other than exactly allowed (missing entry, invalid value, table not a map) denies with 403 {"detail": "Operation not permitted."}, the identical workload-denial body. There is no token verification, no introspection and no user-cache access. This applies to every method, including OPTIONS and HEAD, and to no token, a malformed token, an Identity Platform token, and a Google token found only in Authorization. Values: reference, income, user: allowed; billing: denied. A JWT-shaped Google-issuer token in X-Forwarded-Authorization is classified as a workload, so a bad signature returns 401 on /billing/*; a non-Google or non-JWT token gets the USER_ACCESS 403. The step 3 contract test covers this case. The USER_ACCESS completeness test derives from a code constant of routable services that always includes billing (not from the environment) and asserts that an empty BILLING_URL gives 404 before USER_ACCESS, so a new backend is denied to users until it is listed. Log: user_path_denied with service, method and reason code (workload_only or user_access_invalid), never a header or token. IMP-046 extends USER_ACCESS (per route if it needs to) and does not replace it; A3 keeps reference user access allowed.
 
 | Case | Status | Body |
 | --- | --- | --- |
 | Workload token: bad signature, expired, wrong audience, missing `email_verified`/`email`/`sub`, or invalid `WORKLOAD_AUDIENCE` | `401` | `{"detail": "Invalid workload authentication."}` |
 | Google certificate fetch or transport failure | `502` | `{"detail": "Workload authentication unavailable."}` |
-| Verified token but unknown principal, scope not granted, service not `reference`, route not in catalog, constraint violated, encoded path, or empty/invalid policy | `403` | `{"detail": "Operation not permitted."}`, **identical in every case** (no allowlist enumeration) |
-| Everything on the user path | unchanged | unchanged |
+| Verified token but unknown principal, scope not granted, service outside WORKLOAD_SERVICES, route not in catalog for the request's service, constraint violated, encoded path, or empty/invalid policy; or a non-workload request to a service whose user access is not allowed | `403` | `{"detail": "Operation not permitted."}`, **identical in every case** (no allowlist enumeration) |
+| Everything on the user path | unchanged for reference, income and user; a non-workload request to billing is denied by USER_ACCESS (403) | unchanged |
 
 Logging: one `workload_auth_decision` event with principal type, role name or `unknown`, scope, service, method, path, an outcome (`allowed`, `denied`, `invalid_token`, `config_invalid`, `auth_unavailable`) and a reason code; for unknown principals only a boolean `email_is_service_account`. Never log the token, a raw header, the email of an unknown principal, or the body. The existing `proxy_request_*` events gain `principal_type`.
 
-## 5. Trusted proxy-to-reference context
+## 5. Trusted proxy-to-backend context
 
 | Header | Value | Set by |
 | --- | --- | --- |
@@ -92,7 +96,7 @@ Logging: one `workload_auth_decision` event with principal type, role name or `u
 | `X-PF-Principal` | Role name (never email or `sub`) | Proxy only, workload path only |
 | `X-PF-Scope` | The matched scope | Proxy only, workload path only |
 
-The proxy never forwards caller-supplied `X-PF-*` headers (a test asserts it for these names and for `X-PF-User-*`). The user path does not emit these headers in `IMP-029`. A request carries user headers or principal headers, never both. Backends must not make an authorization decision on these headers until they verify the caller is the proxy runtime identity (section 6); under option (b) reference ignores them.
+The proxy never forwards caller-supplied `X-PF-*` headers (a test asserts it for these names and for `X-PF-User-*`). The user path does not emit these headers in `IMP-029`. A request carries user headers or principal headers, never both. Backends must not make an authorization decision on these headers until they verify the caller is the proxy runtime identity (section 6); under option (b) reference ignores them. pf-ops-billing makes no authorization decision on these headers (section 6a).
 
 ## 6. Reference enforcement: options (decided: option (b), O1)
 
@@ -108,6 +112,19 @@ Residual risk under (b): any principal with `run.invoker` on reference can call 
 
 Recommendation of the design step: **(b)**. Option (a) is not small (a shared workflow every service deploys with), rests on an unverified Cloud Run behavior, and protects only the lowest-impact write route. A header-presence check is not an option under either choice. This contradicts the earlier "(a) if small" expectation only on the size estimate; the owner records the choice.
 
+## 6a. Billing caller verification (IMP-056)
+
+The billing route is protected by Cloud Run IAM alone; no header check applies (presence never counts). `run.invoker` on `pf-ops-billing` is held by the proxy runtime account (proxy deploy loop) and the billing deployer (shared /health smoke test); any other holder is removed or documented.
+
+- **[OP], before the enabling PR:** record the `get-iam-policy` output of the service (sanitized) showing no `allUsers` or `allAuthenticatedUsers` binding.
+- **[OP], before the enabling PR:** inventory every principal that holds invoke, that can grant itself invoker (`setIamPolicy` holders: the proxy deployer's `add-iam-policy-binding` step, project roles Owner, Editor and `run.admin`), or that can mint tokens for or impersonate the billing deployer, including the Workload Identity Federation pool conditions. Record it sanitized.
+
+Residual risk: a holder can call `POST /reports/daily` directly, bypassing the proxy policy. Per call: one email to the fixed recipient, one query capped at 1 GiB, and SMTP quota use. The 200 response carries counts and flags (alerts, critical alerts, services, missing and provisional days, export stale), never amounts; the 500/503 reason codes reveal configuration or export state. The service does not bound the rate itself (no storage, no per-day dedupe), so a loop could flood the recipient's mailbox, get the SMTP account suspended and consume the BigQuery free tier.
+
+Compensating controls required in the service (plan step 4): `--max-instances=1` and `--concurrency=1` on `pf-ops-billing`, and a best-effort in-memory minimum interval between runs that do work. The interval is a value set in `recommendation.md` (default 10 minutes); a request inside it returns a counted `429`-class response and sends no email. One instance makes the memory check meaningful; the residual limit is that a cold start resets it. Owner: IMP-036.
+
+Waiver: G5 waived for IMP-056 by owner decision 2026-12-16, renewed the same day with this corrected text.
+
 ## 7. Runner outbound contract
 
 Typed endpoint configuration replaces the static header; `auth` defaults to none:
@@ -117,6 +134,8 @@ Typed endpoint configuration replaces the static header; `auth` defaults to none
  "auth": {"type": "google_oidc", "audience": "${PF_WORKLOAD_AUDIENCE}"},
  "timeout": 270, "max_attempts": 1}
 ```
+
+IMP-056 endpoint: {"url": "https://<GATEWAY_HOST>/billing/reports/daily", "method": "POST", "auth": {"type": "google_oidc", "audience": "${PF_WORKLOAD_AUDIENCE}"}, "timeout": 120, "max_attempts": 1}. Timeout order: service work budget 60 s < runner 120 s < gateway deadline 150 s < Cloud Run and proxy 300 s. Precondition: the order holds against the 300 s Scheduler attempt deadline only when the runner calls its endpoints in parallel (its default); the sequential worst case would be longer; the Scheduler request body is unverified.
 
 - **Token only for configured PF endpoints:** `google_oidc` is allowed only for an `https` URL whose host is in `WORKLOAD_TOKEN_HOSTS`; endpoints without `auth` (such as the non-PF endpoint) never get a token; a `google_oidc` endpoint is sent without following redirects.
 - **Rejected configurations** (permanent errors, no request sent): unknown `auth.type`, missing audience, any configured `Authorization`, `Proxy-Authorization`, or `X-API-Key` header on such an endpoint, any configured `X-Request-ID`.
@@ -133,7 +152,7 @@ The workload sends no body. The proxy denies with `403` any workload `/sync` req
 ## 9. Rollback facts (condition C2)
 
 - A merge to the proxy's `main` runs `gcloud run deploy --source=.` with `--set-env-vars`: a new revision with exactly the listed variables (manual edits are dropped). If traffic follows the latest revision it gets 100%; if traffic is pinned to a named revision, the new revision gets 0% and the pin stays (documented Cloud Run behavior, **unverified here: [OP] 2**). While pinned, the post-deploy `/health` check hits the old revision, so a green deploy does not prove the new code is serving.
-- **Primary rollback:** revert the enabling PR (grants back to empty); the next workload call gets `403`. **Emergency rollback:** shift traffic to the named previous revision, then restore with `update-traffic --to-latest` before or right after the next merge.
+- **Primary rollback:** revert the enabling PR (grants back to empty; for the IMP-056 enabling PR, grants return to {reference.sync}); the next workload call gets `403`. **Emergency rollback:** shift traffic to the named previous revision, then restore with `update-traffic --to-latest` before or right after the next merge.
 - Commands to record (placeholders; the owner runs them): `gcloud run services describe` (traffic and latest revision), `gcloud run revisions list`, `gcloud run services update-traffic ... --to-revisions=<PREVIOUS_REVISION>=100`, `... --to-latest`, and `gcloud scheduler jobs pause|resume <SCHEDULER_JOB>` (pausing also stops the non-PF endpoint the runner calls).
 - Never roll back with a human token, by restoring `X-API-Key`, or by making a route public.
 
@@ -143,8 +162,9 @@ The workload sends no body. The proxy denies with `403` any workload `/sync` req
 - **`pf-svc-reference`:** `docs/api.md` Authentication (workload access only through the proxy, users unchanged, the option (b) residual risk, proxy-emitted `401`/`403`) and Sync (callers are an `ACTIVE` user or a workload with `reference.sync`, empty workload body, and **fix** the claim that indices use a fixed 12-month window: months = `lookback_days // 30`); the app description wording.
 - **`gcp-scheduler-runner`:** README (outbound OIDC, the `auth` block, `WORKLOAD_TOKEN_HOSTS`, runtime service account, no retry on `401`/`403`, `X-Request-ID`), `.env.example`, and the Cloud Scheduler notes (300 s budget).
 - **`pf-postman`:** `POST /reference/sync` negative cases (no token, malformed bearer, spoofed `X-PF-*` without a token: all `401`; spoofed principal headers with a user token on an income read: unchanged); an optional manual workload request with an empty token variable excluded from automated runs; remove the "gateway validates `X-API-Key`" wording.
-- **`pf-base` root `AGENTS.md`:** one shared rule: `X-PF-User-*` and `X-PF-Principal-*` are set only by the proxy, which strips caller-supplied ones; a backend may decide on them only after verifying the caller is the proxy runtime identity; principals and scopes are defined only in this contract.
+- **`pf-base` root `AGENTS.md`** (superseded by amendment 1, section 13; see the root Trusted caller context rule): one shared rule: `X-PF-User-*` and `X-PF-Principal-*` are set only by the proxy, which strips caller-supplied ones; a backend may decide on them only after verifying the caller is the proxy runtime identity; principals and scopes are defined only in this contract.
 - **`pf-improvements`:** the `IMP-045` and `IMP-046` briefs cite this file (A2).
+- **pf-ops-billing (IMP-056):** docs/api.md (workload-only route, status-and-counts response, error codes); docs/operations.md (caller-verification residual risk, Parameter Manager versioning, SMTP rotation).
 
 ## 11. Owner decisions (recorded 2026-12-12) and open points
 
@@ -187,4 +207,20 @@ The `run.invoker` restriction in section 6 is the condition of option (b) (**[OP
   - **Why the scheduler would not close it:** the sync skips any year that already has at least one bracket row (`pf-svc-reference` `sync_recent_market_data.py:314-318`, per the reader), so 2026 is skipped and Nov-Dec 2026 stay missing even after Phase B. B3 therefore cannot be proven for brackets through `/sync` alone: use the existing bracket refresh route (user path, allowed today) or fix the completeness check in `pf-svc-reference` (separate change, not in `IMP-029`).
 - **Still open:** [OP] 1 and 2 (the proxy revision and the pinned-traffic effect: the proxy now serves revision `00041-llv` at 100% on latest, and the rollback floor is `00041-llv`); [OP] 4 and 5 (store the runner account email and unique ID and the audience as `GCP` variables); [OP] 9 baseline counts (database); [OP] 11 and 12 (after Phase B).
 - **Tax bracket gap closed (2026-12-12):** on the owner's order, the owner ran the existing refresh route for year 2026 (`POST /reference/income-tax-brackets/refresh`, `200`, `upserted: 96`). A read-only check afterwards shows 8 rows for each month from 2026-09 to 2026-12 (each closed by its `valid_to`) and 96 rows over 12 months for both 2025 and 2026, so 2026-11 and 2026-12 now exist. The structural cause (the sync skips years that already have any bracket row) is unchanged and is the subject of a separate `pf-svc-reference` change; until it is fixed, a missing month in a year with existing rows needs this manual refresh.
+
+## 13. Amendment 1 (IMP-056, 2026-12-16)
+
+Approved by the owner on 2026-12-16. It changes this contract so that `pf-ops-billing` can be a workload-only backend:
+
+- Status line and role table: billing.report is enabled in the IMP-056 enabling PR (A3 amended; section 1).
+- Catalog and constraints: the billing.report row, the closed set WORKLOAD_SERVICES = {reference, billing}, scope namespacing (G4) and the billing.report constraints (section 2).
+- Policy: schema version 2, the code constants ENABLED_SCOPES, WORKLOAD_SERVICES and USER_ACCESS, the disabled-first scope rule, the loader clauses, optional-backend handling (G6) and service-aware matching (section 4).
+- User access (G3): USER_ACCESS denies every non-workload request to billing, and the extra 403 case (section 4).
+- Section 5 retitled; billing makes no decision on the context headers.
+- Section 6a: billing caller verification by IAM alone, residual risk, and the G5 waiver.
+- Section 7: the IMP-056 runner endpoint and the timeout order.
+- Section 9: rollback for the IMP-056 enabling PR (grants return to {reference.sync}).
+- Section 10: the pf-ops-billing documentation.
+
+Unchanged: issuer classification, WORKLOAD_AUDIENCE, the 401 and 502 rows, the reference.sync constraints, the runner authentication rules, and the option (b) residual risk for reference.
 

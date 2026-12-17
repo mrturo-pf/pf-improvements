@@ -43,9 +43,9 @@ Defaults proposed to the owner and adopted here: (2) a threshold is crossed at `
 - Proxy deploy: the IAM loop names `pf-svc-reference pf-svc-income pf-svc-user` (`.github/workflows/deploy.yml:123-130`). Backend URLs are in `--set-env-vars` (`:101`), and the loop that clears unsafe variables (`:73-83`) accepts URL characters. Nothing depends on the `pf-svc-` prefix, so a backend named `pf-ops-billing` needs only literal additions.
 - Gateway route map: every path is explicit, with `x-google-backend` pointing at the proxy and `APPEND_PATH_TO_ADDRESS` (`modules/pf-svc-common/gateway/openapi/pf-svc-gateway-proxy.json:27-31`). A `/billing/...` path needs no name handling.
 - Shared deploy (`modules/pf-svc-common/.github/workflows/deploy-reusable.yml`):
-  - `database_secret_name` defaults to income's database secret (`:88-92`). The pre-flight check always checks it (`:432-435`), the deploy always mounts it (`:553-554`), and a Cloud SQL instance is attached from an inherited secret (`:638-644`). Without an explicit no-database mode, `pf-ops-billing` would receive income's database URL.
+  - `database_secret_name` defaults to income's database secret (`:93-97`). The pre-flight check always checks it (`:432-435`), the deploy always mounts it (`:553-554`), and a Cloud SQL instance is attached from an inherited secret (`:638-644`). Without an explicit no-database mode, `pf-ops-billing` would receive income's database URL.
   - The runtime service account defaults to `<repo_name>@<project>` (`:154`), which is valid for `pf-ops-billing`. The per-repository image checks (`:324-339`) are no-ops for other names.
-  - On a brand-new service, `gcloud run services update --remove-secrets` (`:626-631`) runs under `set -eo pipefail` (`:533`). The first deploy of a new service therefore probably fails (inferred, not run).
+  - On a brand-new service, `gcloud run services update --remove-secrets` (about `:632-636`) runs under `set -eo pipefail` (`:533`). The first deploy of a new service therefore probably fails (inferred, not run).
   - The smoke test calls `/health` with a deployer identity token (`:819-827`), so the billing deployer needs invoke permission.
 - Runner: endpoints are written in its own `deploy.yml` (`../gcp-scheduler-runner/.github/workflows/deploy.yml:40`), and `/reference/sync` uses `timeout` 270 and `max_attempts` 1. Execution is parallel by default when the request body has no `parallel` field (`src/app.py:226`). The body Cloud Scheduler sends is unverified.
 - IMP-020 says the project "uses VPC Service Controls" (`implementation-decision.md:4-11`). The project has no parent organization, so no perimeter can apply (inferred). Also, `deploy-reusable.yml` already calls the Cloud Run API from GitHub-hosted runners (`:649-651`), which contradicts the IMP-020 premise.
@@ -90,6 +90,7 @@ Email:
 | 401 | `Invalid workload authentication.` | proxy | no |
 | 403 | `Operation not permitted.` (identical for every denial, including every non-workload request to `billing`) | proxy | no |
 | 404 | `Unknown backend service.` (`BILLING_URL` unset) | proxy | no |
+| 429 | `too_soon` (a run that did work finished less than the minimum interval ago; 10 minutes by default; counted in a log field, never retried by the runner) | backend | no |
 | 500 | `config_invalid`, `currency_mismatch`, `export_schema_invalid` | backend | no |
 | 503 | `config_unavailable`, `export_unavailable`, `smtp_unavailable` | backend | no (an SMTP failure after data was sent to the server may still deliver) |
 | 502 / 504 | backend unavailable / gateway deadline | proxy / gateway | unknown, so a duplicate is possible |
@@ -105,7 +106,11 @@ Proposed: IAM alone. Holders of `run.invoker` on `pf-ops-billing`:
 - the proxy runtime account, granted by the proxy deploy loop;
 - the billing deployer, needed by the shared smoke test at `deploy-reusable.yml:819-827`.
 
-Principals with project-level Cloud Run roles that include invoke permission can also invoke (inferred) and are inventoried as [OP]. The backend makes no decision on `X-PF-*` headers, because header presence never counts. Residual risk: a holder can call the route directly and cause one extra email to the fixed recipient; nothing is returned or written. Owner: `IMP-036`. This does not meet architect guardrail G5, so the owner must waive G5 explicitly (section 12).
+Principals with project-level Cloud Run roles that include invoke permission can also invoke (inferred) and are inventoried as [OP]. The backend makes no decision on `X-PF-*` headers, because header presence never counts. Residual risk: a holder can call the route directly, bypassing the proxy policy. Per call: one email to the fixed recipient, one query capped at 1 GiB, and SMTP quota use. The 200 response carries counts and flags, never amounts; the 500/503 reason codes reveal configuration or export state. The service itself does not bound the rate, so a loop could flood the mailbox, get the SMTP account suspended and consume the BigQuery free tier. Owner: `IMP-036`. This does not meet architect guardrail G5, so the owner must waive G5 explicitly (section 12); the waiver was renewed on 2026-12-16 with the corrected text of contract section 6a.
+
+Compensating controls (required, contract section 6a): `--max-instances=1` and `--concurrency=1` on `pf-ops-billing`, and a best-effort in-memory minimum interval between runs that do work. The interval is set here: 10 minutes by default. A request inside it returns a counted `429`-class response (reason code `too_soon`) and sends no email. One instance makes the memory check meaningful; a cold start resets it (residual limit).
+
+Before the enabling PR (both [OP]): record the `get-iam-policy` output of the service showing no `allUsers` or `allAuthenticatedUsers` binding, and inventory the principals that can invoke, grant themselves invoker (`setIamPolicy` holders) or mint tokens for or impersonate the billing deployer, including the Workload Identity Federation pool conditions.
 
 ## 6. Data and money rules
 
@@ -253,8 +258,11 @@ Cheaper alternatives considered:
   - `/income/*` and `/user/*` stay denied;
   - `reference.sync` is unchanged;
   - an empty `BILLING_URL` gives 404 and leaves the other services working;
-  - the user-access table names every backend.
+  - the user-access table names every backend;
+  - `.`, `..`, `%2e` and `//` forms on `/user/internal` are denied (proxy step 3 test).
 - Service:
+  - a second run inside the minimum interval (10 minutes by default) returns the counted `429`-class response and sends no email; after the interval it runs;
+  - deploy settings: `--max-instances=1` and `--concurrency=1`;
   - currency mismatch;
   - a missing day is never zero;
   - backfill: W is high while a day has no rows;
