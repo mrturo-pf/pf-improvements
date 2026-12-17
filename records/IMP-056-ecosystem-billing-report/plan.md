@@ -85,6 +85,7 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 ### Step 8: enabling pull request (proxy)
 
 - [ ] Precondition [OP]: the IAM items of contract section 6a are recorded (the `get-iam-policy` output with no `allUsers` or `allAuthenticatedUsers` binding, and the holder inventory including `setIamPolicy` holders and token minters or impersonators of the billing deployer).
+- [ ] [OP] Ordering: set the GitHub variable `BILLING_URL` for the proxy deploy only after `pf-ops-billing` exists and the proxy deployer may set its IAM policy; otherwise the IAM step of the proxy deploy fails after the proxy is already deployed with the variable. Proxy pull request 49 (step 6) keeps `BILLING_URL` optional, so merging it changes nothing while the variable is empty.
 - [ ] [OP] Grant the scope to the `scheduler-runner` principal in a separate reviewed pull request; the identity values come from the deployment environment, not from git.
 - Exit: a controlled call as the runner returns 200; the user and no-token cases return 403.
 
