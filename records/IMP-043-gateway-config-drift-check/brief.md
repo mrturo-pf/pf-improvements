@@ -65,3 +65,11 @@ The brief is approved; the acceptance criteria above are read with these changes
 - Comparing other `x-google-backend` keys is out of scope and is recorded as a follow-up.
 - The slice 4 evidence also records the verified `gcloud` flags and the observed configuration quota and storage cost.
 - IMP-043 acceptance does not require the `IMP-056` route; `IMP-056` steps 5 and 7 are the first users of the procedure.
+
+## Amendment 2 (2026-12-16): write-side flags move to the first apply
+
+Decided by the owner during the technical acceptance of 2026-12-16 (option A). The fourth bullet of Amendment 1 is split:
+
+- Done in IMP-043: the read-side `gcloud` calls (gateway listing and `api-configs describe --view=FULL`) are verified and recorded in `evidence/live-compare-2026-12-16.md`.
+- Moved to the first real apply (`IMP-056` step 7): verifying the `create`, `gateways update` and rollback flags, and observing the configuration quota and storage cost. That apply adds the checked flags and the observed quota and cost to the IMP-043 evidence. Until then `gateway/README.md` keeps them marked unverified.
+- Reason: checking them now would create a real configuration in production. A failed `create` leaves the gateway unchanged and apply step 4 verifies the new configuration before switching.
