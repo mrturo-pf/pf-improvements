@@ -118,22 +118,23 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 - 2026-12-16: IMP-043 released; the IMP-029 amendment 1 merged (`pf-improvements` PR 115, `pf-base` PR 118); proxy step 6 implemented and reviewed (PR 49, merged by the owner); `pf-ops-billing` repository bootstrapped (PR 1) with `main` protection and the standard checks.
 - 2026-12-16: cloud resources created with the owner's approval (identifiers are not recorded here): Artifact Registry repository with vulnerability scanning disabled (the Container Scanning API stays disabled), runtime service account with `bigquery.jobUser` and read on the billing export dataset, Secret Manager secret `PF_OPS_BILLING_SMTP` (version 1) readable only by that account, and the Parameter Manager parameter `pf-ops-billing-config` (version `v20261216-01`, 17 monthly total thresholds: warnings 2500, 5000, 7500 and criticals 10000 to 100000). The parameter read is granted through a project-level `parameterViewer` binding conditioned on the parameter name, because the API offers no per-parameter IAM; the condition is not yet proven by a real read.
 - 2026-12-16: 301 contract and acceptance tests written first by `pf-tester`; service implemented by `pf-coder`; `pf-reviewer` (CHANGES NEEDED), `pf-security-reviewer` (FINDINGS, no High) and `pf-domain-reviewer` (NEEDS INFORMATION: no financial-rules registry exists, no High or Medium discrepancy against the spec) returned; 34 more tests written for the findings and the fixes applied. Local state: 371 tests pass, `make check` and the documentation check pass. Nothing committed. These agent verdicts are reports, not approvals; the acceptance gates are still to run.
+- 2026-12-17: owner decision: the minimum interval is armed when the email send is attempted (see `recommendation.md` sections 4, 5, 13 and contract section 6a); the contract test change was approved; the step 5 design and the added error codes and counters are recorded in `recommendation.md` section 8.
 
-## Progress and pending (written 2026-12-16, to resume on 2026-12-17)
+## Progress and pending (rewritten 2026-12-17, facts verified that day unless marked)
 
-Done: steps 1, 2, 3, 6; step 4 service code (uncommitted in `modules/pf-ops-billing`, branch `main`, 18 changed or new paths).
+Done and verified: steps 1, 2, 3, 6; step 4 service merged (`pf-ops-billing` PR 2).
+
+Implemented locally, not merged: step 5 in `pf-svc-common`, uncommitted. Also uncommitted: the 100% line and branch coverage requirement added in `pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-sheets` and the `pf-svc-common` scripts.
+
+Not done: steps 7 to 9 (route map apply, enabling PR, runner endpoint), then 10 and 11.
+
+Pending follow-up: `pf-ops-billing` `deploy.yml` must be wired with the push trigger, the new reusable-workflow SHA (after step 5 merges) and the inputs `database_mode: none`, `allow_first_deploy: true` for the first deploy only (then removed), `max_instances: 1` and `concurrency: 1`, with a caller-side test. The deploy flags of the compensating controls (contract section 6a) are delivered only then.
 
 Next, in order:
 
-1. Re-run `pf-reviewer` and `pf-security-reviewer` on the fixed code (not done after the fixes), then on the owner's command: branch, two commits (tests first, then code), active-run check, push, PR to `main` in `pf-ops-billing`.
-2. Owner decisions pending:
-   - Should a `[critical]` caused only by the provisional yesterday show in the subject?
-   - Should a service scope with no rows be counted as unmatched (needs a new response field)?
-   - Record the added error codes (`query_not_allowed`, `work_budget_exceeded`, `internal_error`) and the counter definitions (`services`, `missing_days`, `provisional_days`) in `recommendation.md`.
-   - `Dockerfile`: track `uv.lock` and install from it, pin the base image by digest (check first whether the ecosystem ignores lockfiles on purpose).
-   - A failed run does not arm the minimum interval, so a send that landed but reported failure can repeat.
-3. Step 5 in `pf-svc-common` (see the updated step), then the first deploy: deployer and builder service accounts and the Workload Identity condition need a separate approval; then set the `BILLING_URL` variable.
-4. Step 7 route map apply (first real apply of IMP-043: record the write-side flags, quota and cost, and remove the "unverified" marks), step 8 after the section 6a IAM items, steps 9 to 11.
-5. Verify in the first real run: the SQL against the real export (correlated subquery inside `SUM`, `_PARTITIONTIME`), the Parameter Manager REST reader and the IAM condition, and SMTP delivery. The SMTP secret reuses the runner's mail account, with host and port taken from the runner's defaults; confirm it.
-6. Dates: 2026-12-17 read the export again (rows, latest usage day); 2026-12-23 owner rule if December data is missing and removal or renewal of the `pf-svc-user` Trivy ignore entry.
-7. Unrelated risk noticed: an untracked `secrets.txt` with live-looking keys sits in the `gcp-scheduler-runner` checkout and is not git-ignored.
+1. Review and merge step 5 (owner command for branch, commits, PR), then wire the caller as above; the first deploy needs the separate approval for the deployer and builder service accounts and the Workload Identity condition; then set `BILLING_URL`.
+2. Step 7 route map apply (first real apply of IMP-043: record the write-side flags, quota and cost, and remove the "unverified" marks), step 8 after the section 6a IAM items, steps 9 to 11.
+3. Not verified yet (first real run): the SQL against the real export (correlated subquery inside `SUM`, `_PARTITIONTIME`), the Parameter Manager REST reader and the IAM condition, and SMTP delivery (the SMTP secret reuses the runner's mail account; confirm host and port).
+4. Open owner decisions: should a `[critical]` caused only by the provisional yesterday show in the subject; should a service scope with no rows count as unmatched (new response field); `Dockerfile` lockfile and base-image digest.
+5. Dates: 2026-12-23 owner rule if December data is missing and removal or renewal of the `pf-svc-user` Trivy ignore entry.
+6. Unrelated risk noticed: an untracked `secrets.txt` with live-looking keys sits in the `gcp-scheduler-runner` checkout and is not git-ignored (not re-verified on 2026-12-17).
