@@ -2,7 +2,7 @@
 
 Date: 2026-12-16
 
-Status: draft, not applied; revised 2026-12-16 after the technical review (security points 2, 3, 5 and 6); needs the owner's approval before any code
+Status: applied on 2026-12-16 to contract.md and the root AGENTS.md; pending technical review
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: The exact replacement and insertion text for `records/IMP-029-scheduler-w
 
 Related artifacts: `recommendation.md` (sections 2, 5 and 8); `brief.md`; `records/IMP-029-scheduler-workload-authentication/contract.md`
 
-Approved: 2026-12-16 by the owner (conversation); still not applied to the contract
+Approved: 2026-12-16 by the owner (conversation); applied to the contract and the root `AGENTS.md` on 2026-12-16. Renewed the same day after the technical and security review: section 6a was rewritten with the real residual risk and the compensating controls (`--max-instances=1`, `--concurrency=1`, a minimum interval between runs), and the G5 waiver was renewed with that corrected text. The applied `contract.md` is authoritative where this draft differs. Line numbers of `deploy-reusable.yml` drifted: `:92` is now `:97`, the token mint is `:827`, and the legacy remove-secrets step is about `:632-636`.
 
 Superseded-by: none
 
@@ -69,5 +69,5 @@ Superseded-by: none
 1. A grant on a second service would also work under `/reference/`: compiled routes lose their service and matching ignores it (`main.py:378-383`, `:600-605`). The amendment requires service-aware matching.
 2. An empty optional backend URL is `""`, not `None`, so `forward` does not return 404 (`main.py:103`, `:702`). It must be fixed for G6.
 3. Granting a scope that is not enabled denies every workload, including `reference.sync` (`main.py:429-433`). The enabling PR must change both in one PR.
-4. `deploy-reusable.yml` defaults `database_secret_name` to income's database secret (`:92`). Without the no-database mode, billing would mount income's database URL. Its first deploy of a new service probably fails at `:626-631` (inferred).
+4. `deploy-reusable.yml` defaults `database_secret_name` to income's database secret (`:97`). Without the no-database mode, billing would mount income's database URL. Its first deploy of a new service probably fails at about `:632-636` (inferred).
 5. "Only the proxy holds `run.invoker`" cannot hold with the shared smoke test (`deploy-reusable.yml:819-827`). The billing deployer is a second holder.

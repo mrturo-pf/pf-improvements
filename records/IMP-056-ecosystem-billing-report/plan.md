@@ -50,7 +50,8 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 ### Step 3: contract and acceptance tests first (`pf-tester`)
 
 - [ ] In the new repository: tests for the report content with a known-day dataset, the threshold ladder including the boundary (equal, one peso below), only the highest crossed threshold per period and scope, `Decimal` and whole pesos, currency assertion, provisional and missing day labels, HTML escaping, fail-closed configuration.
-- [ ] In the proxy: negative tests (valid user token, no token, Google token only in `Authorization`, every method including `OPTIONS` and `HEAD`, `/income` and `/user` still denied, the `reference` workload path unchanged).
+- [ ] In the proxy: negative tests (valid user token, no token, Google token only in `Authorization`, every method including `OPTIONS` and `HEAD`, `/income` and `/user` still denied, the `reference` workload path unchanged; the `.`, `..`, `%2e` and `//` forms on `/user/internal`; a JWT-shaped Google-issuer token with a bad signature on `/billing/*` gives 401).
+- [ ] In `pf-ops-billing`: a second run inside the minimum interval returns the counted `429`-class response and sends no email; deploy settings `--max-instances=1` and `--concurrency=1`.
 - Files: `tests/contract/` and `tests/acceptance/` of the owning repositories.
 - Exit: tests written and failing for the right reason.
 
@@ -58,19 +59,22 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 
 - [ ] [OP] Create the repository with branch protection and the standard required checks (tests and lint, build and scan, documentation language, documentation links); the organization-level `MAIL_*` secrets are inherited; create the runtime service account, the Secret Manager secret for the password, and the Parameter Manager parameter with the owner's thresholds.
 - [ ] The service: one workload-only trigger route, `GET /health` (with `service` and `uptime_seconds` for the shared smoke test), the BigQuery queries with `maximum_bytes_billed` and a date filter, the report builder, the HTML email by SMTP with STARTTLS, `X-Request-ID`, structured logs with no amounts, `docs/api.md`.
+- [ ] Compensating controls (contract section 6a): `--max-instances=1` and `--concurrency=1` on the service, and a best-effort in-memory minimum interval between runs that do work (value in `recommendation.md`, default 10 minutes; a request inside it returns a counted `429`-class response and sends no email).
 - Files: the new repository, its `AGENTS.md`, README and `docs/api.md`.
 - Exit: step 3 tests pass; first deploy private, with `run.invoker` for the proxy runtime identity and the billing deployer (the shared smoke test needs it); other holders are inventoried and documented.
 
 ### Step 5: shared deploy workflow (`pf-svc-common`), after `IMP-043`
 
 - [ ] `deploy-reusable.yml`: a no-database mode and a generic extra-secret input, replacing the hard-coded per-repository branches where this item touches them. State the effect on every consumer and add a compatibility test.
-- Files: `.github/workflows/deploy-reusable.yml` and its documentation.
+- [ ] Update the primary-consumers list in `modules/pf-svc-common/AGENTS.md`.
+- Files: `.github/workflows/deploy-reusable.yml`, its documentation and `AGENTS.md`.
 - Exit: existing services deploy unchanged; the new service deploys through it.
 
 ### Step 6: proxy (`pf-svc-gateway-proxy`)
 
 - [ ] The new backend URL is optional (like `user`); the allowed workload set is exactly `{reference, billing}`; the workload-only service rule as policy data, checked before introspection with the identical 403; the new scope in the catalog with an empty grant; the environment variable and IAM loop in its `deploy.yml`; tests of step 3.
-- Files: `main.py`, `workload_policy.py`, `deploy.yml`, its documentation and operations guide.
+- [ ] Update `modules/pf-svc-gateway-proxy` `AGENTS.md` Contracts and the `workload_policy.py` docstring.
+- Files: `main.py`, `workload_policy.py`, `deploy.yml`, its documentation, operations guide and `AGENTS.md`.
 - Exit: proxy tests pass; no grant yet, so the route returns 403.
 
 ### Step 7: gateway route map (`pf-svc-common`), after `IMP-043`
@@ -80,6 +84,7 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 
 ### Step 8: enabling pull request (proxy)
 
+- [ ] Precondition [OP]: the IAM items of contract section 6a are recorded (the `get-iam-policy` output with no `allUsers` or `allAuthenticatedUsers` binding, and the holder inventory including `setIamPolicy` holders and token minters or impersonators of the billing deployer).
 - [ ] [OP] Grant the scope to the `scheduler-runner` principal in a separate reviewed pull request; the identity values come from the deployment environment, not from git.
 - Exit: a controlled call as the runner returns 200; the user and no-token cases return 403.
 
@@ -107,4 +112,5 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
 - 2026-12-16: the owner approved the brief, plan, recommendation and amendment draft; `IMP-043` goes first in the Project; on 2026-12-23 the fallback is shipping with the "no settled day" label; the missing December data was investigated read-only (`investigation.md`); the runner `main` branch is to be protected by the owner; the free GCP Budget exists (see step 1), the runner `main` branch is protected, and `IMP-043` is rank 1 and this item rank 2 in the Project; the Budget is a backstop, not a replacement for this item.
 - 2026-12-16: product and technical gates returned APPROVED WITH CONDITIONS; step numbering unified with `recommendation.md` (section 9 now uses these numbers); `brief.md` Amendment 2 added; the amendment draft revised; the owner's approval and the free GCP Budget date are pending.
 - 2026-12-16: read-only investigation recorded in `investigation.md`; the recommendation and the IMP-029 amendment draft added (`recommendation.md`, `contract-amendment-draft.md`); the brief received a dated Amendment 1 for the export range and the invoker holders. The recommendation adds a readiness step (December data present for 7 days) before the runner endpoint step.
+- 2026-12-16 technical and security review of amendment 1: APPROVED WITH CONDITIONS and FINDINGS (no High); the conditions were applied as editorial corrections plus the owner's renewed G5 waiver.
 - 2026-12-16: the service renamed to `pf-ops-billing` and the alert rule changed to the highest crossed threshold, as in the brief; the plan stays `Approved: pending` until the recommendation gate.
