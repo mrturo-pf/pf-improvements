@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: in progress (the recommendation and the brief were approved by the owner on 2026-12-18; the seed and the check are in the `pf-db` pull request 55; the merge and the production apply are pending)
+Status: validated (deployed 2026-12-18 by the `pf-db` pull request 55 and read back from production; the repeat read after the next `migrate` run and the decision on stored periods are pending)
 
 Level: L (a money figure, a seed that writes production data on every merge, more than one repository possible)
 
@@ -26,15 +26,24 @@ Effort estimate: 0.5 to 1 day for the seed, the check, and the evidence; the own
 
 ## Slices
 
-- [ ] [OP] Owner confirms the official values per year, with the source, and whether periods before 2024 exist.
-- [ ] `pf-reader`: list the `pf-svc-income` tests that depend on the seeded caps (dates before 2024, assertions on 90.06 or 135.09) and confirm how `pf-svc-reference` tests use the base seed.
-- [ ] Write the recommendation; run the product and technical gates.
-- [ ] [OP] Read-only "before" query and a Neon restore point, with a named operator.
-- [ ] `pf-db`: dated caps in the base seed, the `DELETE` limited to rows outside the list, the caps removed from `04_seed_real.sql`, the CI check, and `docs/tables.md`, in one pull request.
-- [ ] Run the `pf-svc-income` and `pf-svc-reference` suites against the `pf-db` branch; fix fixtures in a separate `pf-svc-income` pull request only if needed.
-- [ ] [OP] Merge `pf-db`, watch the run, run the "after" query, and repeat it after the next `pf-db` merge.
-- [ ] [OP] Read-only identification of the affected stored periods (counts by year-month only); record the owner's decision; open a separate Level L improvement if a recompute is chosen.
-- [ ] Publish sanitized evidence and update the coordination Issue.
+- [x] [OP] Owner confirms the values per year: the section 12 values were approved by the owner on 2026-12-18 (conversation; not verified by any agent against the resolutions). Whether periods before 2024 exist was not determined; the coverage start 2018-01-01 makes it unnecessary for the seed.
+- [x] `pf-reader`: the `pf-svc-income` and `pf-svc-reference` test dependencies on the seeded caps were answered at intake (no DB-backed income test reads a cap value; reference tests load the base seed but never read caps).
+- [x] Write the recommendation; run the product and technical gates (2026-12-14); owner approval of the brief and the recommendation on 2026-12-18.
+- [x] [OP] Read-only "before" query (2026-12-18). The restore point was waived by the owner (recommendation, section 11).
+- [x] `pf-db`: dated caps in the base seed, the `DELETE` limited to rows outside the list, the caps removed from `04_seed_real.sql`, the CI check, and the docs, in one pull request (`pf-db` pull request 55, merged 2026-12-18).
+- [x] Run the `pf-svc-income` (695 tests) and `pf-svc-reference` (303 tests) suites against the `pf-db` branch with a disposable PostgreSQL 16, none skipped; no fixture change was needed. AC4 in its reduced form (the real cap query for ten payment dates).
+- [x] [OP] Merge `pf-db`, watch the run, run the "after" query (2026-12-18, below).
+- [ ] [OP] Repeat the read-only query after the next `pf-db` merge that runs the `migrate` job (docs-only merges skip it): 26 rows, same ranges and values, ids unchanged.
+- [ ] [OP] Read-only identification of the affected stored periods (counts by year-month only); record the owner's decision; open a separate Level L improvement if a recompute is chosen. Not done: results already stored were computed with the old 2018 cap.
+- [ ] Publish sanitized evidence and update the coordination Issue (the evidence is below; the Issue is the owner's).
+
+## Progress and evidence (2026-12-18)
+
+- Before (read-only, production branch): `INC_CNTRB_CAP` held exactly two rows, `pension_health` 90.0600 UF and `unemployment` 135.0900 UF, both valid from 2018-01-01 and open. No foreign key and no view referenced the table. Migration head `0030`. The connection used the database owner role (not a read-only role); only `SELECT` statements ran.
+- Merge and run: `pf-db` pull request 55 merged; the `CI / Deploy migrations to Neon` run on the merge commit succeeded (validation, migration to head, base seed; the production real seed step was skipped, as expected).
+- After (read-only): 26 rows, 12 `pension_health` and 14 `unemployment`; values, dates and closed ranges equal the approved table (compared by eye, not by a tool); the last range of each type closes on 2026-12-31 (90.0000 and 135.2000 UF); the two 2018 rows kept their ids and now end on 2018-12-31 (78.3000 and 117.5000 UF); the other rows have new ids.
+- A payment date after 2026-12-31 fails closed until the 2027 row is added (owner, reminders 2027-01-05, 2027-01-12 and 2027-02-10).
+- Not verified: the deployed `pf-svc-income` computing a real payslip with the new caps (the reduced AC4 ran on a disposable database); step 7 (the table after the next `migrate` run); the effect on stored periods.
 
 ## Follow-ups
 
@@ -44,3 +53,4 @@ Effort estimate: 0.5 to 1 day for the seed, the check, and the evidence; the own
 ## Change log
 
 - 2026-12-13: created after the intake review. Product review: worth doing now, Level L. Technical review: approved with conditions as an intake shape; four blocking conditions (confirmed values, the CI check in the same pull request, income and reference suites green against the branch, a restore point and a "before" query with a named operator). Approval is recorded by the owner.
+- 2026-12-18: owner approved the brief and the recommendation; the seed and the check merged in `pf-db` pull request 55 and were applied to production; evidence recorded above.
