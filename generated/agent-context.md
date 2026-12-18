@@ -600,7 +600,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `cost`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`, `pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-svc-common`, `pf-postman`, `gcp-scheduler-runner`
-- Next action: Approved 2026-12-16. Before any code: enable the free GCP Budget, protect the runner main branch, recheck the export for December data, write the contract tests. IMP-043 goes first in the Project.
+- Next action: Released and accepted 2026-12-18. Only criterion 11 remains: record the 7-day cost (2026-12-18 to 2026-12-24) from 2026-12-25, then close.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-056-ecosystem-billing-report/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/117
 
