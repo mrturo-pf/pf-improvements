@@ -2,11 +2,13 @@
 
 Date: 2026-12-14
 
-Status: designed
+Status: approved
 
-Product-review: pending
+Product-review: approved with conditions on 2026-12-14 (section 11); the conditions are closed or waived by the owner decisions of 2026-12-18 recorded there
 
-Tech-review: pending
+Tech-review: approved with conditions on 2026-12-14 (section 11); the conditions are closed or waived by the owner decisions of 2026-12-18 recorded there
+
+Approved: 2026-12-18 by the owner (conversation)
 
 Level: L
 
@@ -143,7 +145,7 @@ Further owner decisions of 2026-12-18 (conversation, taken as the assistant's re
 
 Still open: the owner's approval of the recommendation and the `Approved:` line of the brief; the merge date and the order for the read-only reads; the follow-up owners of the debt items.
 
-Pending: user approval of the decisions above.
+Approved: the owner approved the recommendation with the decisions above on 2026-12-18 (conversation). This records the owner's statement; no agent approved it.
 
 Out of scope: `pf-svc-income` cap selection, endpoints, product CLI, `PF_ENABLE_PRODUCTION_REAL_SEED`, recompute.
 
