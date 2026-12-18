@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: validated (deployed 2026-12-18 by the `pf-db` pull request 55 and read back from production; the repeat read after the next `migrate` run and the decision on stored periods are pending)
+Status: validated (deployed 2026-12-18 by the `pf-db` pull request 55 and read back from production; the decision on a recompute of stored periods is pending)
 
 Level: L (a money figure, a seed that writes production data on every merge, more than one repository possible)
 
@@ -33,9 +33,9 @@ Effort estimate: 0.5 to 1 day for the seed, the check, and the evidence; the own
 - [x] `pf-db`: dated caps in the base seed, the `DELETE` limited to rows outside the list, the caps removed from `04_seed_real.sql`, the CI check, and the docs, in one pull request (`pf-db` pull request 55, merged 2026-12-18).
 - [x] Run the `pf-svc-income` (695 tests) and `pf-svc-reference` (303 tests) suites against the `pf-db` branch with a disposable PostgreSQL 16, none skipped; no fixture change was needed. AC4 in its reduced form (the real cap query for ten payment dates).
 - [x] [OP] Merge `pf-db`, watch the run, run the "after" query (2026-12-18, below).
-- [ ] [OP] Repeat the read-only query after the next `pf-db` merge that runs the `migrate` job (docs-only merges skip it): 26 rows, same ranges and values, ids unchanged.
-- [ ] [OP] Read-only identification of the affected stored periods (counts by year-month only); record the owner's decision; open a separate Level L improvement if a recompute is chosen. Not done: results already stored were computed with the old 2018 cap.
-- [ ] Publish sanitized evidence and update the coordination Issue (the evidence is below; the Issue is the owner's).
+- [x] [OP] Repeat the read-only query after a second `migrate` run (2026-12-18, by re-running all jobs of the merge run, as the recommendation allows because `pf-db` has no `workflow_dispatch`): 26 rows, same ranges, values and ids (the digest equals the one computed from the first read).
+- [x] [OP] Read-only identification of the stored periods (counts by year and month only, 2026-12-18; results below). The owner's decision on a recompute is still pending; a separate Level L improvement is needed if a recompute is chosen.
+- [x] Publish sanitized evidence (below). No coordination Issue is recorded for this item, so none is updated (owner decision of 2026-12-18).
 
 ## Progress and evidence (2026-12-18)
 
@@ -43,7 +43,10 @@ Effort estimate: 0.5 to 1 day for the seed, the check, and the evidence; the own
 - Merge and run: `pf-db` pull request 55 merged; the `CI / Deploy migrations to Neon` run on the merge commit succeeded (validation, migration to head, base seed; the production real seed step was skipped, as expected).
 - After (read-only): 26 rows, 12 `pension_health` and 14 `unemployment`; values, dates and closed ranges equal the approved table (compared by eye, not by a tool); the last range of each type closes on 2026-12-31 (90.0000 and 135.2000 UF); the two 2018 rows kept their ids and now end on 2018-12-31 (78.3000 and 117.5000 UF); the other rows have new ids.
 - A payment date after 2026-12-31 fails closed until the 2027 row is added (owner, reminders 2027-01-05, 2027-01-12 and 2027-02-10).
-- Not verified: the deployed `pf-svc-income` computing a real payslip with the new caps (the reduced AC4 ran on a disposable database); step 7 (the table after the next `migrate` run); the effect on stored periods.
+- Second run (2026-12-18, owner-authorized re-run of the merge run's jobs): succeeded; the read-only read gave 26 rows, no open range, the two 2018 rows still with their ids, and a digest over id, type, dates and value equal to the digest of the first read. This closes the repeat read (step 7), in the form of a re-run rather than a later merge.
+- Stored periods (read-only counts, no amounts): 25 payroll periods, one per accrual month from 2024-11 to 2026-11 (2 in 2024, 12 in 2025, 11 in 2026), with payment dates from 2024-11-28; none is before 2024, so the 2018 coverage start caused no new missing-cap failure. Each of the 25 has persisted pension, health and unemployment items. Not determined: whether those items were computed by the service (using the cap) or imported as declared, and whether the taxable income of any period exceeds the cap (amounts were not read).
+- Size of the old error by year, from the owner-approved values against the old placeholder (90.06 UF pension and health, 135.09 UF unemployment): 2024 pension and health 84.3 and unemployment 126.6 (old values higher by 5.76 and 8.49 UF); 2025 pension and health 87.8 and unemployment 131.8 or 131.9 (higher by 2.26 and about 3.2 UF); 2026 pension and health 89.9 or 90.0 (higher by 0.16 or 0.06 UF) and unemployment 135.1 or 135.2 (the old value is lower by 0.01 or 0.11 UF). So only the 14 periods of 2024-11 to 2025-12 can differ materially, and only if the income exceeds the cap; the 11 periods of 2026 differ negligibly.
+- Not verified: the deployed `pf-svc-income` computing a real payslip with the new caps (the reduced AC4 ran on a disposable database); the effect on the stored amounts (not computed).
 
 ## Follow-ups
 
