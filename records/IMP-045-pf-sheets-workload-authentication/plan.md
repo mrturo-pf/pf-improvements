@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: not started; provisional until the `IMP-029` design is approved
+Status: not started; the `IMP-029` design is released (2026-12-14); no recommendation yet
 
 Level: L
 

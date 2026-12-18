@@ -35,7 +35,7 @@ Effort estimate: 0.5 to 1 day for the seed, the check, and the evidence; the own
 - [x] [OP] Merge `pf-db`, watch the run, run the "after" query (2026-12-18, below).
 - [x] [OP] Repeat the read-only query after a second `migrate` run (2026-12-18, by re-running all jobs of the merge run, as the recommendation allows because `pf-db` has no `workflow_dispatch`): 26 rows, same ranges, values and ids (the digest equals the one computed from the first read).
 - [x] [OP] Read-only identification of the stored periods (counts by year and month only, 2026-12-18; results below). The owner's decision on a recompute is still pending; a separate Level L improvement is needed if a recompute is chosen.
-- [x] Publish sanitized evidence (below). No coordination Issue is recorded for this item, so none is updated (owner decision of 2026-12-18).
+- [x] Publish sanitized evidence (below). The coordination Issue (`pf-base` #113) was updated on 2026-12-18 with the next action, the recommendation link and the cleared blocker.
 
 ## Progress and evidence (2026-12-18)
 
