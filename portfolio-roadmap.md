@@ -1,7 +1,7 @@
 # PF improvement dependency roadmap
 
 Date: 2026-12-04  
-Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14; `IMP-056` added 2026-12-16
+Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14; `IMP-056` added 2026-12-16; Project Queue rank reordered 2026-12-18
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
@@ -104,6 +104,7 @@ Notes:
 - `IMP-053` and `IMP-054` must never run in parallel: both change `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, and `scripts/sync-agents.py`. The order is `IMP-029`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045` (the owner approved the intake in conversation, 2026-12-14).
 - `IMP-055` cloud operator agent, slice 1a (Scheduler pause, resume, and `RunJob`, and API Gateway), sits at order 3e / Project Queue rank 7, after `IMP-043` (rank 1 since 2026-12-16) and before `IMP-045`, by the owner's decision of 2026-12-15. It restarts only after `IMP-053` is accepted, `IMP-054` is released, and `IMP-043` is released. Slice 1b is unranked. The Project wins on a difference.
 - `IMP-056` ecosystem billing report was set to order 3a / Project Queue rank 1 on 2026-12-16; the same day the owner decided that `IMP-043` goes first (rank 1) and this item follows (the Project holds the rank). Its gateway route map and shared deploy workflow steps wait for `IMP-043`; it never runs in parallel with `IMP-046` (same proxy workload policy); its Postman change never runs in parallel with the `IMP-045` Postman change.
+- Owner decision of 2026-12-18: the Project `Queue rank` order for open items is now `IMP-056`, `IMP-053`, `IMP-054`, `IMP-055`, `IMP-044`, `IMP-032`, `IMP-025` first slice, `IMP-047`, `IMP-033`, `IMP-022`, `IMP-023`, `IMP-045`, then the previous order (`IMP-046`, `IMP-035`, `IMP-031`, `IMP-040`, `IMP-036`, `IMP-028`, `IMP-048`, `IMP-049`, `IMP-038`, `IMP-037`, `IMP-050`, `IMP-041`, `IMP-034`, `IMP-039`, `IMP-024`, `IMP-026`, `IMP-027`). `IMP-044`, `IMP-032`, and the `IMP-025` first slice move ahead of `IMP-047` because its plan lists them as hard dependencies. The Project wins over the order column of the table above where they differ. Accepted residual points: the soft dependencies `IMP-037` (before the `pf-postman` slice of `IMP-047`) and `IMP-049` (before `IMP-047` in the `pf-db` queue) stay behind it, so those slices of `IMP-047` wait for them; the `IMP-047` matrix refresh runs before `IMP-036`; `IMP-033` is no longer deferred and still needs the owner's variable-level decision and authorization; `IMP-022` and `IMP-023` still need authorization and a cost comparison before any gate.
 - The GitHub Project `Queue rank` must be updated by the owner to match this table.
 
 ## Rationale
