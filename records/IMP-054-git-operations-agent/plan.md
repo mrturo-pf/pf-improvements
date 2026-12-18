@@ -84,3 +84,4 @@ None yet.
 ## Change log
 
 - 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.
+- 2026-12-18: the technical gate of `IMP-053` found that the per-machine `.claude/settings.local.json` (gitignored) allows `Bash(gh run *)` and `Bash(gh pr *)` without a prompt, although `docs/agents/hardening-status.md` records `gh run *` as removed on 2026-12-13. `gh pr *` covers `gh pr merge`, which the shared rules reserve to the user. This is the slice 1 check on `settings.local.json`. Owner decision, interim measure on the owner's machine: replace them with `Bash(gh run list *)` and `Bash(gh pr create *)` (the owner applies it); the dedicated git agent makes the interim measure unnecessary.

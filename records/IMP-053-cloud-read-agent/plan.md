@@ -31,7 +31,7 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 
 ### Step 1: contract and live investigation checks (first)
 
-- [ ] [OP] Live checks before the decision gate: PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` and the Postgres version; `pf-db` default privileges for the new role; the service-account key policy; log retention and the expiry date of the logs still needed.
+- [x] [OP] Live checks before the decision gate (done 2026-12-18, recorded in `investigation.md`): PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` and the Postgres version; `pf-db` default privileges for the new role; the service-account key policy; log retention and the expiry date of the logs still needed.
 - [ ] Write the contract of what may be read (verbs, roles, log views, Neon tables) and the `workflow.md` decision: when the agent is used and when Cloud Shell remains the fallback.
 - [x] Decide the write-mode Neon MCP connector: decided 2026-12-18 by the owner, deny it for PF agents (see the brief, blocking condition 7).
 - [ ] [OP] Enforce the denial: a deny rule for the connector's tools in `.claude/settings.json` (guard file), with a live probe that a PF agent cannot call a write tool of the connector. Lands with step 3 or 4 (the guard-file edits), since both need the owner to open the guard.
@@ -99,3 +99,6 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.
 - 2026-12-18: owner decision recorded: the write-mode Neon MCP connector is denied for PF agents (not narrowed to read-only). Enforcement is a guard-file edit [OP], listed in step 1.
 - 2026-12-18: the owner approved and froze the brief in the conversation. The plan stays provisional (`Approved: pending`) until the recommendation is approved.
+- 2026-12-18: step 1 live investigation checks done and recorded in `investigation.md` (PUBLIC grants and schema `CREATE` clean, no `pf_*` default privileges, no key-creation policy, `_Default` logs 30 days). Still open in step 1: the contract of what may be read and the `workflow.md` decision, which the recommendation drafts.
+- 2026-12-18: the product and technical decision gates returned APPROVED WITH CONDITIONS; the owner accepted the scope decisions (see the recommendation and the brief amendments). The plan now covers slice 1 (GCP, core read set) and `pf-base` pull request A first and alone; the Neon steps 6 and 7 wait for a separate owner decision after slice 1.
+- 2026-12-18: the owner approved the recommendation with the gate conditions. The plan stays provisional (`Approved: pending`) until it is revised for slice 1 and `pf-base` pull request A.

@@ -120,3 +120,10 @@ The agent runs as the same OS user as the owner, whose broader credentials exist
 - Same-OS-user credential residual: accepted risk, owner.
 
 Discovered in: `IMP-029` (the B2 and `run.invoker` evidence round-trips), 2026-12-14.
+
+## Amendments
+
+- 2026-12-18 (decision gates; the brief stays frozen, this reads with the criteria above):
+  - Scope of the first delivery: slice 1 (GCP) with the core read set only (Cloud Run, Cloud Scheduler, IAM policies, PF service logs). The tier 2 reads (API Gateway, Artifact Registry, Secret Manager and Parameter Manager metadata) are cut; Admin Activity audit reads are deferred to `IMP-055`; Cloud Shell stays the fallback for both. Slice 2 (Neon) is deferred to a separate owner decision after slice 1 is accepted; the Neon halves of criteria 3 and 4 apply only if it proceeds.
+  - Criterion 3, GCP half: the probe is run by the owner directly against the provider with the agent's own token, and a refusal from the wrapper proves nothing about IAM. It is `testIamPermissions` on the project, one service and the account itself with the whole excluded list (the answer must be empty), plus one harmless real write that the owner's account would succeed at and the agent's token must be denied (updating the description of the new service account itself). The update of a Cloud Run service's labels is dropped because a failed denial would create a revision.
+  - Neon connector (blocking condition 7): the denial is a deny rule in the project settings, shipped in the first `pf-base` pull request with the unknown-agent fix, and probed live (main session, a built-in subagent, a PF agent, and a negative control with another connector). If the rule does not bind a claude.ai connector, the fallback is disconnecting it at account level; the environment setting that disables every claude.ai connector is not used.
