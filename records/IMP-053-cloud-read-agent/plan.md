@@ -40,7 +40,7 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 
 ### Step 2: GCP identity [OP]
 
-- [ ] Snapshot the current IAM policy (sanitized copy kept for rollback).
+- [x] Snapshot the current IAM policy (sanitized copy kept for rollback): done 2026-12-18 in `iam-snapshot.md`, with four findings to resolve before creating the identity.
 - [ ] Create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
 - Exit: effective roles listed in sanitized form; no Basic Viewer, no invoke, no secret access; invoke holders on every PF service do not include the identity.
 
