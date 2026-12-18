@@ -131,7 +131,11 @@ Open user decisions:
 5. AC3 method: "Re-run all jobs" on the merge run or the next non-docs `pf-db` merge.
 6. Follow-up owners, including the yearly cap update (`IMP-051`), the debt items above, and a recompute of stored results if chosen.
 
-Pending: user approval.
+Owner statement of 2026-12-18 (conversation; the owner wrote the approval, not an agent): the values of section 12 are approved, which closes blocking condition 1 for the values. No agent and no PF tool checked any of them against the cited documents (no network); the rows marked * are still the ones the external assistant did not read in the primary resolution. This statement does not approve the recommendation, the brief, the AC4 form, or any operator step; those remain open (list above).
+
+Owner decisions of 2026-12-18 (conversation, taken as the assistant's recommendations): (1) coverage start 2018-01-01; (2) the house two-list pattern for the statement form; (4) a closed last row, so January 2027 fails closed until a 2027 row is added before the first January 2027 payslip. Still open: 3 (AC4 form), 5 (operator, date, restore-point method, retention, remover), 6 (follow-up owners). The closed last row needs an owner and a date for the 2027 row (see the follow-up on January 2027 behaviour).
+
+Pending: user approval of the decisions above.
 
 Out of scope: `pf-svc-income` cap selection, endpoints, product CLI, `PF_ENABLE_PRODUCTION_REAL_SEED`, recompute.
 
