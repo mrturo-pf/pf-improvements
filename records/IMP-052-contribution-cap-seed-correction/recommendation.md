@@ -135,6 +135,14 @@ Owner statement of 2026-12-18 (conversation; the owner wrote the approval, not a
 
 Owner decisions of 2026-12-18 (conversation, taken as the assistant's recommendations): (1) coverage start 2018-01-01; (2) the house two-list pattern for the statement form; (4) a closed last row, so January 2027 fails closed until a 2027 row is added before the first January 2027 payslip. Still open: 3 (AC4 form), 5 (operator, date, restore-point method, retention, remover), 6 (follow-up owners). The closed last row needs an owner and a date for the 2027 row (see the follow-up on January 2027 behaviour).
 
+Further owner decisions of 2026-12-18 (conversation, taken as the assistant's recommendations; they close decisions 3 and 4's follow-up and waive part of condition 3):
+
+- AC4 form (decision 3): the reduced form. The real `pf-svc-income` repository query for the cap in force on a payment date, run on the branch-seeded database for ten dates and both cap types, with expected values typed by hand from the approved table. Done on 2026-12-18 (recorded in the `pf-db` pull request 55): January 2024, 2025 and 2026 and the other dates gave the expected caps, 2027-01-15 failed closed for both types, and the `pf-svc-income` (695 tests) and `pf-svc-reference` (303 tests) suites passed with the branch schema and seed. A full synthetic payslip through the compute use case was not done.
+- Production restore point (condition 3 and rollout step 5): waived for this change. Reasons: the only data change is `INC_CNTRB_CAP` (two rows on 2026-12-13); no foreign key references it and no other repository reads it (searched, not exhaustive); the rollback (revert the pull request, next deploy restores the two 2018 rows with their ids and old values) was exercised locally; a snapshot does not protect against a wrong value. Kept instead: a read-only read of the cap table before the merge and after the run (steps 2 and 6), ordered by the owner for the merge date, and watching the merge run by its SHA. Residual risk: a production row not seen since 2026-12-13 would be deleted by the seed without a snapshot to recover it; the read before the merge is the check for that.
+- January 2027 row (follow-up): the owner adds it. Reminders proposed: 2027-01-05 (check the publication), 2027-01-12 (deadline for the `pf-db` pull request, which changes the seed and the expected list of the check together), and 2027-02-10 (the February resolution can replace the January figure). The reminders are not created yet. Until the row exists, a payment date in 2027 fails closed.
+
+Still open: the owner's approval of the recommendation and the `Approved:` line of the brief; the merge date and the order for the read-only reads; the follow-up owners of the debt items.
+
 Pending: user approval of the decisions above.
 
 Out of scope: `pf-svc-income` cap selection, endpoints, product CLI, `PF_ENABLE_PRODUCTION_REAL_SEED`, recompute.
