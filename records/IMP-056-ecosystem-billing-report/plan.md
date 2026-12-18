@@ -2,7 +2,7 @@
 
 Date: 2026-12-16
 
-Status: in progress (steps 2, 3 and 6 done; step 4 code written, uncommitted; see Progress below)
+Status: released 2026-12-18 (accepted by the owner). Only criterion 11 remains before closing: record the 7-day cost, measured from 2026-12-25 for 2026-12-18 to 2026-12-24 (see Current state below)
 
 Level: L
 
@@ -131,6 +131,14 @@ Each step is sized for one `pf-coder` run unless marked [OP] (owner action). Eac
   - Final acceptance (2026-12-18, owner): IMP-056 is approved with criterion 11 deferred. The 7-day cost is measured from 2026-12-25 and recorded in this change log with the stated limit (upper bound shared with other Cloud Run services); the improvement stays `released`, not `closed`, until then. Deferring it leaves no gate to catch a higher-than-estimated cost before the measurement; the owner accepted that.
   - Intake of 2026-12-18 on the findings of the reviews: (a) lockfile and image digest are decided under `IMP-050` (amended; `pf-ops-billing` added); (b) the `gcp-auth` key fallback and the unpinned checkout are `IMP-057` (new) and `IMP-025` first slice (widened); (d) is the same checkout gap, in `IMP-025`. (c) The minimum interval armed only at send time is accepted by the owner as a residual risk: a failure before the send does not arm it, so a caller allowed to invoke the route can repeat the query. Bound per call: at most 1 GiB billed (`MAX_BYTES_BILLED`) and no email, with max instances 1 and concurrency 1 on the deployed service. The caller-trust part is tracked in `IMP-036` (`pf-ops-billing` added to its scope).
   - Still open for the owner: records for the `gcp-auth` fallback, the lockfile and image digest, and the minimum-interval risk.
+
+## Current state (2026-12-18)
+
+Released and accepted by the owner on 2026-12-18 (technical and product gates APPROVED WITH CONDITIONS, conditions settled in the change log above). **The only thing left to close the improvement is criterion 11:** measure the cost of 7 days of operation (2026-12-18 to 2026-12-24, from 2026-12-25, method in `negative-cases-2026-12-18.md`), state that the figure is an upper bound shared with other Cloud Run services, and record it in the change log. The owner's calendar has an event for 2026-12-25.
+
+Not pending for this improvement, by decision or because they have their own record: the untested cases accepted by the owner (a PF user token, a direct call with a Google token, a no-rows day in production, a controlled known-day dataset run, the live response body); the `gcp-auth` fallback and the legacy keys (`IMP-057`); lockfile and image digest (`IMP-050`); the trust scope of `pf-ops-billing` (`IMP-036`); the minimum-interval residual risk (accepted, change log of 2026-12-18); the `[critical]` subject staying as is. Unowned and outside this improvement: the IAM cleanups of item 10 below, the unused gateway configurations, and the 2026-12-23 Trivy entry of `pf-svc-user`.
+
+The section below is the historical list of 2026-12-17; where it conflicts with this section, this section wins.
 
 ## Progress and pending (rewritten 2026-12-17 evening, facts verified that day unless marked)
 
