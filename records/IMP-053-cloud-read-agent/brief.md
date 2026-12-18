@@ -10,7 +10,7 @@ Scope: A dedicated read-only agent answers GCP and Neon evidence questions with 
 
 Related artifacts: `records/IMP-029-scheduler-workload-authentication/plan.md` (discovered there); `records/IMP-052-contribution-cap-seed-correction/plan.md` (slice 2 follows it); `records/IMP-054-git-operations-agent/brief.md` (serialized in pf-base); `records/IMP-044-migration-downgrade-safety/plan.md` (pf-db lane); `workflow.md` (Cloud Shell scripts section)
 
-Approved: pending
+Approved: 2026-12-18 by the owner (conversation); the brief is frozen from this date: corrections are dated amendments or a superseding brief, not rewrites. The live investigation checks (blocking condition 6) stay open blockers for the recommendation gate.
 
 Superseded-by: none
 
@@ -75,6 +75,7 @@ The recommendation confirms or changes these.
 5. The agent is NOT generated for Code Puppy until enforcement exists there. `scripts/sync-agents.py` generates every role for both runtimes, so a per-runtime exclusion is needed.
 6. Live investigation checks before the decision gate: PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` (Postgres version); `pf-db` default privileges for the new role; the service-account key policy; log retention (the default is probably 30 days, so the 2026-12-05 logs may expire around early January 2027).
 7. The brief must decide what happens to the write-mode Neon MCP connector that agent sessions can see: deny it for PF agents or narrow it to read-only. Owner direction 2026-12-14: restrict it to read-only for PF agents (leaning to deny); the exact setting is verified and decided in plan step 1, since it is today an unguarded mutating path.
+   **Decided 2026-12-18 (owner): deny the write-mode Neon MCP connector for PF agents.** It is not narrowed to read-only; read access to Neon goes only through the dedicated login role of slice 2. The enforcement (a deny rule for the connector's tools in `.claude/settings.json`, a guard file, [OP]) is a step of the plan; until it is applied the connector remains an unguarded mutating path.
 8. Serialize with `IMP-054` in `pf-base`.
 
 ## Acceptance criteria

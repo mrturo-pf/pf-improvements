@@ -33,7 +33,8 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 
 - [ ] [OP] Live checks before the decision gate: PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` and the Postgres version; `pf-db` default privileges for the new role; the service-account key policy; log retention and the expiry date of the logs still needed.
 - [ ] Write the contract of what may be read (verbs, roles, log views, Neon tables) and the `workflow.md` decision: when the agent is used and when Cloud Shell remains the fallback.
-- [ ] Decide the write-mode Neon MCP connector: deny it for PF agents or narrow it to read-only (owner decision).
+- [x] Decide the write-mode Neon MCP connector: decided 2026-12-18 by the owner, deny it for PF agents (see the brief, blocking condition 7).
+- [ ] [OP] Enforce the denial: a deny rule for the connector's tools in `.claude/settings.json` (guard file), with a live probe that a PF agent cannot call a write tool of the connector. Lands with step 3 or 4 (the guard-file edits), since both need the owner to open the guard.
 - Files: `records/IMP-053-cloud-read-agent/` (investigation, recommendation), `workflow.md`.
 - Exit: contract written; checks recorded in sanitized form; open decisions answered by the owner.
 
@@ -96,3 +97,5 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 ## Change log
 
 - 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.
+- 2026-12-18: owner decision recorded: the write-mode Neon MCP connector is denied for PF agents (not narrowed to read-only). Enforcement is a guard-file edit [OP], listed in step 1.
+- 2026-12-18: the owner approved and froze the brief in the conversation. The plan stays provisional (`Approved: pending`) until the recommendation is approved.
