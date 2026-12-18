@@ -115,4 +115,6 @@ Owner decisions: scope (tier 2 cut, Neon slice 2 deferred), the connector denial
 
 Approved: 2026-12-18 by the owner (conversation), with the conditions of both gates.
 
-Open: the checks before IAM changes (live, owner); security finding of the technical gate on a per-machine permission file (owner decision).
+Open: the checks before IAM changes (live, owner).
+
+Moved out of this item (2026-12-18, owner): the technical gate found that the per-machine `.claude/settings.local.json` allows `gh run *` and `gh pr *` without a prompt. It concerns git and `gh` operations, so it belongs to `IMP-054` (its plan, slice 1, already lists that check) and is recorded in its change log.
