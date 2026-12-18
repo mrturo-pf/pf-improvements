@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 
-Status: not started; blocked by the owner's confirmed values; provisional until the recommendation is approved
+Status: in progress (the recommendation and the brief were approved by the owner on 2026-12-18; the seed and the check are in the `pf-db` pull request 55; the merge and the production apply are pending)
 
 Level: L (a money figure, a seed that writes production data on every merge, more than one repository possible)
 

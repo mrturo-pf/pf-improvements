@@ -2,13 +2,15 @@
 
 Date: 2026-12-13
 
-Status: proposed; registered after the intake review of 2026-12-13 (product review and technical review)
+Status: approved by the owner on 2026-12-18 (conversation); registered after the intake review of 2026-12-13 (product review and technical review)
 
 Level: L
 
 Type: data/schema
 
 Scope: Make production hold the correct dated public contribution caps, and make sure the next deploy does not undo them.
+
+Approved: 2026-12-18 by the owner (conversation)
 
 ## Objective
 
