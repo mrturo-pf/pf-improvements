@@ -28,3 +28,7 @@ Level: L
 5. Integrate IMP-027 policy checks and IMP-024 release gates.
 6. Validate existing IMP-007 observability and IMP-011 contract coverage.
 7. Promote to production only after reviewed plans, explicit approval, and rollback evidence.
+
+## Change log
+
+- 2026-12-18: the `IMP-056` and intake reviews confirmed the checkout gap and widened the first slice: pin the `pf-svc-common` checkouts in `deploy-reusable.yml` (deploy, smoke-test, scan and docs jobs), the consumers' `docs-check-reusable.yml@main` references, and the unpinned `pf-svc-common` checkouts in `pf-db`'s own workflows. It is the prerequisite of the `IMP-057` rollout.

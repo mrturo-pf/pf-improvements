@@ -191,3 +191,7 @@ No repository may introduce private keys, WIF tokens, or secret values into Git.
 - GitHub environment owner: existing production reviewers
 - Rollback window: removed by owner instruction
 - Key cleanup evidence: Cloud Shell cleanup archives 08 and 09
+
+## Change log
+
+- 2026-12-18 correction (historical entries above are unchanged): the item recording that the deploy workflow no longer passes `GCP_SA_KEY` and that legacy keys were revoked is contradicted by `pf-svc-common` commits `961e73c` (2026-10-20) and `307e188` (2026-11-29), which re-added a key fallback. Follow-up: `IMP-057`.

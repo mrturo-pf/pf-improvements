@@ -46,3 +46,7 @@ Discovered in: `records/IMP-021-multi-user-workspaces/evidence/income-direct-fai
 3. The chosen control, or an explicitly accepted risk, is implemented or recorded, with tests showing that a non-proxy caller cannot act as an arbitrary user.
 4. Postman, API documentation, and the proxy and service contracts are updated in the same change set.
 5. The irreversible self-deactivation cannot be triggered by a caller other than the proxy acting for the authenticated user, with a test, and the model states what project-level invokers can do.
+
+## Change log
+
+- 2026-12-18 (intake review): add `pf-ops-billing` to the affected repositories and to the trust-model scope of criterion 1 (who may invoke each backend). Related residual risk recorded in `IMP-056`: only the runner principal reaches billing through the proxy, and a project-level invoke holder can call it directly.

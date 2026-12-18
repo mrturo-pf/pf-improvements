@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `66`
+- Items: `67`
 
 ## Improvement references
 
@@ -603,3 +603,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Approved 2026-12-16. Before any code: enable the free GCP Budget, protect the runner main branch, recheck the export for December data, write the contract tests. IMP-043 goes first in the Project.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-056-ecosystem-billing-report/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/117
+
+### IMP-057 — gcp-auth-no-silent-fallback
+
+- Level: `L`; type: `security`
+- Owner: `pf-svc-common`
+- Affected: `pf-svc-common`, `pf-ops-billing`, `pf-svc-user`, `pf-svc-reference`, `pf-svc-income`, `pf-improvements`
+- Next action: Registered 2026-12-18. Owner read-only checks of the key inventory (organization secrets, last use of the two user-managed keys); disable the keys if unused. The code change waits for the IMP-025 first slice.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-057-gcp-auth-no-silent-fallback/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/121
