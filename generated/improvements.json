@@ -1109,6 +1109,25 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/117",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-056-ecosystem-billing-report/plan.md",
       "next_action": "Approved 2026-12-16. Before any code: enable the free GCP Budget, protect the runner main branch, recheck the export for December data, write the contract tests. IMP-043 goes first in the Project."
+    },
+    {
+      "id": "IMP-057",
+      "slug": "gcp-auth-no-silent-fallback",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-svc-common",
+      "affected": [
+        "pf-svc-common",
+        "pf-ops-billing",
+        "pf-svc-user",
+        "pf-svc-reference",
+        "pf-svc-income",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/121",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-057-gcp-auth-no-silent-fallback/plan.md",
+      "next_action": "Registered 2026-12-18. Owner read-only checks of the key inventory (organization secrets, last use of the two user-managed keys); disable the keys if unused. The code change waits for the IMP-025 first slice."
     }
   ]
 }

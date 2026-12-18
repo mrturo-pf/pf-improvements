@@ -25,3 +25,7 @@ Effort estimate: 3 to 4.5 days (reliability medium-low). Rank and order: see `po
 - [ ] `pf-db`: remove `check` on push after `IMP-044` and `IMP-032`; keep `migrate` and its verification; record the residual pin risk.
 - [ ] `pf-sheets`, `pf-postman`, `pf-improvements`: remove the push-time re-runs (the triple `jq` in `pf-postman`, the re-validation in `pf-improvements`).
 - [ ] Record merge-to-production time before and after; update each changed repository's `AGENTS.md` and CI docs; publish sanitized evidence and update the coordination Issue.
+
+## Change log
+
+- 2026-12-18: the step "`pf-svc-common`: install from `uv.lock` in frozen mode" needs committed lockfiles, which no consumer has; it moves to `IMP-050` (first slice) and is dropped from this plan.
