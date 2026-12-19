@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: planned; the brief is frozen 2026-12-18 with the conditions of the product, technical and security reviews applied (see `recommendation.md`, "Gate results"); corrections from here on are dated amendments or a superseding brief, not rewrites
+Status: approved 2026-12-19; the brief is frozen 2026-12-18 with the conditions of the product, technical and security reviews applied (see `recommendation.md`, "Gate results"); corrections from here on are dated amendments or a superseding brief, not rewrites
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: A dedicated agent performs git writes and `gh pr create`, and `pf-coder` 
 
 Related artifacts: `records/IMP-053-cloud-read-agent/brief.md` (serialized in pf-base); `records/IMP-029-scheduler-workload-authentication/plan.md` (discovered there); `docs/agents/hardening-status.md` in `pf-base` (items 8 and 9)
 
-Approved: pending
+Approved: 2026-12-19 by the owner (conversation, "Apruebo"), with the conditions of the product, technical and security reviews recorded in `recommendation.md` ("Gate results") and the amendments of `contract.md` section 11
 
 Superseded-by: none
 
