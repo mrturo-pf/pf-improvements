@@ -1073,7 +1073,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/115",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-054-git-operations-agent/plan.md",
-      "next_action": "Verify branch protection applies to administrators on every repository and write the git contract; start only after IMP-053 is closed or not started."
+      "next_action": "Approved 2026-12-19. Slice 3: the pf-base pull request (role and docs by pf-coder; guard files and tests applied by the owner or the main session after the owner opens the guard), then the live probes of slice 4. Open first: the agent name, the probe repository, the permission mode for publishing, and the owner's settings.local.json cleanup."
     },
     {
       "id": "IMP-055",

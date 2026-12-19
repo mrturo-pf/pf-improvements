@@ -582,7 +582,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`
-- Next action: Verify branch protection applies to administrators on every repository and write the git contract; start only after IMP-053 is closed or not started.
+- Next action: Approved 2026-12-19. Slice 3: the pf-base pull request (role and docs by pf-coder; guard files and tests applied by the owner or the main session after the owner opens the guard), then the live probes of slice 4. Open first: the agent name, the probe repository, the permission mode for publishing, and the owner's settings.local.json cleanup.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-054-git-operations-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/115
 
