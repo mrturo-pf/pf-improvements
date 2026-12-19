@@ -32,7 +32,7 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 ### Step 1: contract and live investigation checks (first)
 
 - [x] [OP] Live checks before the decision gate (done 2026-12-18, recorded in `investigation.md`): PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` and the Postgres version; `pf-db` default privileges for the new role; the service-account key policy; log retention and the expiry date of the logs still needed.
-- [ ] Still open: write the contract of what may be read (verbs, roles, log views, Neon tables) and the `workflow.md` decision: when the agent is used and when Cloud Shell remains the fallback.
+- [x] Contract of what may be read (verbs, roles, log view, Neon tables): `recommendation.md` sections 2 and 3, as amended by the gate conditions and owner decisions of 2026-12-18. The `workflow.md` decision (when the agent is used, Cloud Shell as the fallback) is written in the section "GCP access via Cloud Shell scripts", effective from the release of this item.
 - [x] Decide the write-mode Neon MCP connector: decided 2026-12-18 by the owner, deny it for PF agents (see the brief, blocking condition 7).
 - [x] [OP] Enforce the denial: a deny rule for the connector's tools in `.claude/settings.json` (guard file), with a live probe that a PF agent cannot call a write tool of the connector. Done 2026-12-18 in `pf-base` #123 (rules for `mcp__claude_ai_Neon` and `mcp__plugin_neon_neon`); live probe passed in the main session and in a `general-purpose` subagent, with Todoist as the working control.
 - Files: `records/IMP-053-cloud-read-agent/` (investigation, recommendation), `workflow.md`.
@@ -40,10 +40,11 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 
 ### Step 2: GCP identity [OP]
 
-Status 2026-12-18: snapshot done, creation blocked on finding 1 below.
+Status 2026-12-18: snapshot done and finding 1 resolved; next is creating the identity, which still needs the open checks of the recommendation (custom-role permissions testable, log-view filter excluding `cloudaudit.googleapis.com/*`).
 
 - [x] Snapshot the current IAM policy (sanitized copy kept for rollback): done 2026-12-18 in `iam-snapshot.md`, with four findings to resolve before creating the identity.
-- [ ] Blocked on the owner: first remove or narrow the project-level `roles/iam.serviceAccountTokenCreator` held by a Firebase admin service account (finding 1 of `iam-snapshot.md`). Then create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
+- [x] Finding 1 of `iam-snapshot.md` resolved 2026-12-18: the project-level `roles/iam.serviceAccountTokenCreator` held by a Firebase admin service account was removed (`--condition=None`; read back: no project-level token-creator binding remains; rollback is `add-iam-policy-binding` with the same role and member).
+- [ ] Create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
 - Exit: effective roles listed in sanitized form; no Basic Viewer, no invoke, no secret access; invoke holders on every PF service do not include the identity.
 
 ### Step 3: `pf-base` guard hardening [OP]
@@ -105,3 +106,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: the product and technical decision gates returned APPROVED WITH CONDITIONS; the owner accepted the scope decisions (see the recommendation and the brief amendments). The plan now covers slice 1 (GCP, core read set) and `pf-base` pull request A first and alone; the Neon steps 6 and 7 wait for a separate owner decision after slice 1.
 - 2026-12-18: the owner approved the recommendation with the gate conditions. The plan stays provisional (`Approved: pending`) until it is revised for slice 1 and `pf-base` pull request A.
 - 2026-12-18: step 3 done and the Neon denial of step 1 enforced and probed live (`pf-base` #123, #124, #125). Step 2: sanitized IAM snapshot recorded in `iam-snapshot.md` (`pf-improvements` #136) with four findings; the identity is not created, blocked on the owner resolving the project-level token-creator binding. Remaining: contract and `workflow.md` decision (step 1), identity creation (step 2), steps 4 to 8; Neon steps 6 and 7 wait for a separate owner decision.
+- 2026-12-18: contract and `workflow.md` decision written (step 1 closed). Project-level token-creator binding removed by the main session at the owner's explicit order (step 2 blocker cleared). Next: the live checks before the custom role, then the identity creation [OP].
