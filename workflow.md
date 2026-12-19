@@ -535,6 +535,19 @@ wrapper while the owner holds a valid session token. Cloud Shell scripts stay th
 when the token is expired or cannot be minted, for any read outside the allowlist (Admin
 Activity audit logs, BigQuery, Secret Manager, Artifact Registry), for any mutation, and
 for any read the agent returned as denied. The agent never retries through another path.
+
+Minting the token (owner, once per hour of agent use). The dedicated directory is
+`~/.config/pf-agent-gcloud` (mode 700) and holds three files: `project` (the project ID),
+`project_number`, and `token`. The agent account is the one named in the owner's private notes.
+
+```bash
+umask 077
+gcloud auth print-access-token --impersonate-service-account=<agent-account> > ~/.config/pf-agent-gcloud/token
+```
+
+The wrapper refuses a token older than 55 minutes, one that is not mode 0600 and owned by the
+user, and a directory that holds any stored credential. Do not run `gcloud auth login` or set a
+configuration with `CLOUDSDK_CONFIG` pointing at that directory.
 ### Script location and versioning
 - Runtime Cloud Shell and Neon shell scripts under the ecosystem root `scripts/`
   are ignored by policy; do not add new `imp-*.sh` files to Git.

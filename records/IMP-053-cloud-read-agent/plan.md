@@ -55,13 +55,13 @@ Status 2026-12-18: done (snapshot, finding 1, identity created and verified); se
 
 ### Step 4: `pf-base` agent, wrapper, hook (GCP)
 
-- [ ] Non-guard files (`pf-coder`): role file, wrapper pinning the dedicated configuration directory and token file, verb allowlist, catalog, orchestrator roster, `runtime-boundaries.md`, and a `scripts/sync-agents.py` per-runtime exclusion (no Code Puppy output).
-- [ ] [OP] Guard-file edits: the new hook blocking the listed flags and verbs, `GUARD_FILES` and `coder_guard.py`, `.claude/settings.json` (Read-deny rule), `.claude/agents/pf-coder.md` if touched, and the hook tests; applied by the owner or by the main session after the owner opens the guard for this step. If the wrapper is itself a guard file, it is [OP] too.
+- [x] Done 2026-12-18 (`pf-base` #126, main session at the owner's order): role file, wrapper pinning the dedicated configuration directory and token file, verb allowlist, catalog, orchestrator roster, `runtime-boundaries.md`, and a `scripts/sync-agents.py` per-runtime exclusion (no Code Puppy output).
+- [x] [OP] Done 2026-12-18 in #126: guard-file edits: the new hook blocking the listed flags and verbs, `GUARD_FILES` and `coder_guard.py`, `.claude/settings.json` (Read-deny rule), `.claude/agents/pf-coder.md` if touched, and the hook tests; applied by the owner or by the main session after the owner opens the guard for this step. If the wrapper is itself a guard file, it is [OP] too.
 - Exit: guard-file edits applied under [OP]; unit tests pass; every hook probed live with each agent type; an expired token fails clearly with no fallback.
 
 ### Step 5: GCP probes [OP]
 
-- [ ] Acceptance criteria 1, 2, 3 (labels update returns `PERMISSION_DENIED`), 5, 7, 9.
+- [x] Acceptance criteria 1, 2, 3, 5, 7, 9 probed 2026-12-18; see `probes.md`.
 - Exit: sanitized transcript recorded here.
 
 ### Step 6: `pf-db` role script and matrix (Neon, brief slice 2)
@@ -108,3 +108,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: step 3 done and the Neon denial of step 1 enforced and probed live (`pf-base` #123, #124, #125). Step 2: sanitized IAM snapshot recorded in `iam-snapshot.md` (`pf-improvements` #136) with four findings; the identity is not created, blocked on the owner resolving the project-level token-creator binding. Remaining: contract and `workflow.md` decision (step 1), identity creation (step 2), steps 4 to 8; Neon steps 6 and 7 wait for a separate owner decision.
 - 2026-12-18: contract and `workflow.md` decision written (step 1 closed). Project-level token-creator binding removed by the main session at the owner's explicit order (step 2 blocker cleared). Next: the live checks before the custom role, then the identity creation [OP].
 - 2026-12-18: step 2 done: identity created and verified at the owner's explicit order (`identity-created.md`). Open question for the owner: the log view cannot cover Scheduler job logs or `gcp-scheduler-runner` (filter depth limit 1); a second view would. Next: step 4 (agent, wrapper, hook).
+- 2026-12-18: steps 4 and 5 done: `pf-cloud-reader` and its wrapper merged (`pf-base` #126), two more log views created (Scheduler, `gcp-scheduler-runner`), and the GCP probes recorded in `probes.md`. Remaining: step 8 close-out (docs checklist, coordination Issue, owner acceptance). Neon steps 6 and 7 wait for a separate owner decision.
