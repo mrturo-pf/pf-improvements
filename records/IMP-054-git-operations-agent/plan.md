@@ -18,7 +18,7 @@ Effort estimate: about 0.5 to 1 day (inferred).
 
 ## Dependencies
 
-- Blocked by: `IMP-029` closed and `IMP-053` closed or not started (roadmap position).
+- Blocked by: `IMP-029` closed and `IMP-053` closed or not started (roadmap position). Met 2026-12-18: `IMP-029` is released and `IMP-053` was accepted and closed (both slices), so the serialization in `pf-base` no longer holds this item.
 - Never in parallel with `IMP-053` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
 - Blocks: none registered.
 - Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, the new git guard, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice (as was done for the `IMP-029` runner tests). `pf-coder` does only the non-guard files. This applies to slices 2 and 3.
@@ -38,8 +38,8 @@ Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 ### Slice 2: unknown-agent fail-closed (verify; land only if `IMP-053` did not)
 
-- [ ] Verify that `IMP-053` landed the fail-closed fix for the unknown-agent pass-through in `.claude/hooks/readonly_bash.py`. Only if it did not, land it (or a drift test requiring every Bash-capable agent to carry its own guard) as [OP], since it is a guard file.
-- Exit: fix present; hook tests pass; an unknown agent type is probed live and gets the full check.
+- [x] Verified 2026-12-18 against `pf-base` `main` and by live probes (`touch` denied in `general-purpose` and `Explore`; `pf-coder` unaffected): `IMP-053` landed it in `pf-base` #123 and #124. The design differs from the one this item describes: `readonly_bash.py` now passes only `pf-coder` and `pf-tester`, a drift test (`test_agents_hook_drift.py`) requires every Bash-capable agent to carry a known guard, and the hook is registered session-wide in `.claude/settings.json` (the frontmatter hooks of the `pf-*` agents never fire in built-in subagents), with the plain main thread, which carries neither `agent_id` nor `agent_type`, left unguarded. Re-verify that design when writing the git guard, and `pf-tester` has no live probe. Original wording: only if it did not, land it (or a drift test requiring every Bash-capable agent to carry its own guard) as [OP], since it is a guard file.
+- Exit: fix present; hook tests pass; an unknown agent type is probed live and gets the full check. Met for the existing fix 2026-12-18.
 
 ### Slice 3: one `pf-base` pull request
 
@@ -85,3 +85,4 @@ None yet.
 
 - 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.
 - 2026-12-18: the technical gate of `IMP-053` found that the per-machine `.claude/settings.local.json` (gitignored) allows `Bash(gh run *)` and `Bash(gh pr *)` without a prompt, although `docs/agents/hardening-status.md` records `gh run *` as removed on 2026-12-13. `gh pr *` covers `gh pr merge`, which the shared rules reserve to the user. This is the slice 1 check on `settings.local.json`. Owner decision, interim measure on the owner's machine: replace them with `Bash(gh run list *)` and `Bash(gh pr create *)` (the owner applies it); the dedicated git agent makes the interim measure unnecessary.
+- 2026-12-18: `IMP-053` was accepted and closed; its unknown-agent fail-closed fix (slice 2 here) is verified present and probed live, with a different design than this plan describes (see slice 2). The `Claude-only` exclusion of the Code Puppy adapter now exists in `scripts/sync-agents.py` (`CLAUDE_ONLY`) and can be reused for the git agent. Still open for this item: the `settings.local.json` `gh` permissions check and everything else; nothing else here is done by `IMP-053`.
