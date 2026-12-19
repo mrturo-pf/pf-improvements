@@ -90,3 +90,6 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 - The guard only exits 0, asks, or exits 2; it never emits `allow`.
 - (Implementation review, 2026-12-19) The push check reads every path of every outgoing commit (`origin/main..<branch>`), not the net diff, and also refuses `.github/**`, `*.mk` and `.gitattributes`; `fetch` and `pull` require `origin` to be the only remote and an `mrturo-pf` URL; commit and push also require `core.hooksPath` unset or `.githooks` and the shared hook scripts clean.
 
+## 12. Amendment (2026-12-19): issue operations move to IMP-058
+
+In section 1, the row "`gh pr merge`, every other `gh` command, creating issues | the user" and the sentence "never creates issues" in section 7 are superseded, once `records/IMP-058-pf-git-issue-operations/` is accepted, for the allowlisted `gh issue` verbs (create, edit, comment, close, reopen, pin, unpin, lock, unlock; labels) on `mrturo-pf/pf-base` only: those verbs leave that row. `gh pr merge`, every other `gh` command, delete and transfer stay with the user. Until then the text above stands. Nothing above was rewritten.
