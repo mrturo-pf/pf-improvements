@@ -79,7 +79,7 @@ Rollout: one `pf-base` pull request adds the git agent and removes git from `pf-
 
 ## Probe transcript
 
-None yet.
+See [`slice4-probes.md`](slice4-probes.md). Outcome: the refusals, the `pf-coder` rejections and the draft pull request #153 passed; the `ask` answer is unresolved.
 
 ## Change log
 
@@ -94,4 +94,5 @@ None yet.
 - 2026-12-18: the brief was frozen with the gate conditions applied: criterion 6 reworded, criteria 10 to 13 added (orchestrator verification, what the separation does not cover, probe rules, the scope-check text), effort and the squash and rank checks recorded. The `.claude/hooks` shadowing gap (security High 2) was fixed directly in `pf-base` by the owner's order, without a new improvement or Issue (hook run with `python3 -I`; every adapter and every module next to the hooks is now a guard file). Next: the owner's approval, then slices 3 and 4.
 - 2026-12-19: the owner approved the item ("Apruebo"). Still open before slice 3 starts: the name `pf-git` (working name), the probe repository for the draft pull request, the permission mode for publishing, accepting the inherited-environment residual, and the owner's cleanup of `settings.local.json`. Slice 3b guard-file edits are applied by the owner or by the main session after the owner opens the guard for that slice.
 - 2026-12-19: slice 3 implemented in `pf-base` pull request #129 (non-guard files by `pf-coder`; guard files by the main session at the owner's order). Reviews: `pf-reviewer` APPROVE WITH COMMENTS; `pf-security-reviewer` twice (first review: 3 High, 4 Medium, several Low, all fixed; second review: no High, one Medium and Low items fixed). Notable finding older than this item: `shlex` read a `#` inside a word as a comment, so every hook tokenized `ls a#; rm -rf x` as `ls a`; fixed in all tokenizers with tests. Decisions recorded: the agent is `pf-git`; the probe repository for the draft pull request is `pf-improvements`; publishing moves outside auto mode if probe a shows the classifier answers the `ask`; the inherited-environment residual is accepted. Accepted trade-off (reviewer Medium 1): the shared `pf-coder` role no longer carries git text, so Code Puppy has no publishing path until it has hooks (follow-up owner `pf-base`). Side effect: `pf-coder` can no longer edit any test under `.claude/hooks`. Next: merge, restart the session, then the live probes of slice 4 (criteria 1, 2, 3, 6, 12) on the owner's explicit command, with the draft pull request in `pf-improvements` closed by the owner.
+- 2026-12-19: slice 4 run on the owner's explicit command after #129 merged and the session restarted; draft pull request #153 closed by the owner without merging; the `ask` answer is unresolved; Code Puppy git limits stay text-only (follow-up `pf-base`, owner).
 

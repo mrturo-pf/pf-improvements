@@ -1,6 +1,6 @@
 # IMP-054 slice 4: live probes (2026-12-19)
 
-This file is also the content of the real draft pull request probe (criterion 12), which the owner closes without merging.
+This file started as the content of the real draft pull request probe (criterion 12). That pull request was closed by the owner without merging; this record is delivered in a later pull request.
 
 Probes ran after merging pf-base #129 and restarting the session.
 
@@ -49,9 +49,10 @@ Sandbox note: a preliminary `touch /tmp/...` (pf-git) and `gh --version` (pf-cod
 ## Draft pull request and ask probe
 
 - Before the probes the owner removed the `git checkout *`, `gh pr create *` and `gh run list *` allow rules from the local settings, so the hook `ask` is not pre-empted.
-- [ ] push asked, or was answered by the auto-mode classifier (to be filled)
-- [ ] draft pull request URL (to be filled)
-- [ ] owner closed it
+- [x] The real draft pull request was pf-improvements #153 (https://github.com/mrturo-pf/pf-improvements/pull/153), created by pf-git through `git add`, `commit`, `push -u` and `gh pr create --draft`; none was refused.
+- [x] The owner closed it without merging on 2026-12-19.
+- [ ] Ask result UNRESOLVED: no confirmation prompt reached the pf-git agent for the commit, the push or `gh pr create`, and the agent cannot tell whether the hook prompted and the auto-mode classifier answered or no prompt appeared. Per the conditional decision in `plan.md`, publishing runs outside auto mode until the ask is re-probed. Criterion 6 is not met.
+- [ ] Follow-up for the owner: re-probe the ask outside auto mode.
 
 ## Code Puppy
 
