@@ -2,7 +2,7 @@
 
 Date: 2026-12-18
 
-Status: draft; not approved. Written from the brief, the plan and a read of the current `pf-coder` guard (`.claude/hooks/coder_guard.py`) and role (`.agents/roles/pf-coder.md`). It is the slice 1 contract of the plan. Nothing here is implemented, and no guard file is changed by it.
+Status: draft; the owner agreed on five proposals (section 9), but the contract as a whole is not approved. Written from the brief, the plan and a read of the current `pf-coder` guard (`.claude/hooks/coder_guard.py`) and role (`.agents/roles/pf-coder.md`). It is the slice 1 contract of the plan. Nothing here is implemented, and no guard file is changed by it.
 
 ## 1. Who may do what
 
@@ -66,10 +66,15 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 - Claude only: no Code Puppy output until enforcement exists there (`CLAUDE_ONLY` in `scripts/sync-agents.py`).
 - `pf-coder`'s guard loses the git writes and `gh pr create` in the same pull request; the hook suite passes on the new tree and on the reverted tree.
 
-## 9. Open questions for the owner
+## 9. Owner decisions (2026-12-18, conversation: "Estoy de acuerdo" with the five proposals)
 
-1. `git checkout *` and `git add *` are allowed without a prompt in the owner's `settings.local.json`; narrow them, or accept them while the git agent is not in place?
-2. Should the git agent run `git fetch`/`git pull --ff-only` to sync a branch, or does that stay with the user?
-3. Is `--amend` of an unpushed commit worth allowing, or is a new commit always required?
-4. Does the confirmation prompt on `git commit` and `git push` exist? If not, is the user's quoted command in the brief enough, or should the hook ask for these as it does for `gh pr create`?
-5. The item has no recommendation and no gates yet: who runs the product and technical gates, and when (IMP-053 closed, so the serialization no longer blocks it).
+1. `settings.local.json`: remove `git checkout *` (it can discard uncommitted work and has no guard behind it; use `git switch *` to change branch); keep `git add *`. The owner applies it on the owner's machine; no agent edits that file.
+2. Sync: the git agent may run `git fetch` (no quoted command needed, it does not change the working tree) and `git pull --ff-only` (only with a clean tree; it fails and does nothing if it is not a fast-forward). Any other `pull` form is refused.
+3. `--amend` is refused always: a new commit every time, because an amend changes content the reviewer already saw and forces the guard to know what is pushed. Extra commits are squashed at merge where the repository allows it.
+4. Prompts: the confirmation prompt is not assumed from the harness (today `pf-coder`'s hook lets `commit` and `push` through without asking; only `gh pr create` asks). The git agent's hook must ask on every `push` and every `gh pr create`; `commit` relies on the quoted user command and the staged-set rule. The live probe of today's behavior is still to run (slice 1), on the owner's explicit command and in a probe repository.
+5. Gates: the orchestrator runs them with `pf-product-owner` and `pf-tech-lead` (Level L), after a `pf-thinker` recommendation, with `pf-security-reviewer` on the design (it touches guard files). They run now, once PR #146 and PR #147 are merged so the gates read the current contract. The owner records the approval; no agent writes it. Slices 3 and 4 wait for that approval.
+
+## 10. Still open
+
+- The live probe of the confirmation prompt for `git commit`, `git push` and `gh pr create` (needs the owner's command and a probe repository).
+- The rulesets of the organization and whether every repository requires the same checks (not read on 2026-12-18).
