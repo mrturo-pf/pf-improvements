@@ -78,8 +78,8 @@ Status 2026-12-18: done (snapshot, finding 1, identity created and verified); se
 
 ### Step 8: close-out
 
-- [ ] Docs checklist: `workflow.md`, `.agents/shared/runtime-boundaries.md`, `.agents/roles/pf-orchestrator.md` ("Evidence and access" bullet: it describes Cloud Shell as the only route and "no implicit mutation authority"), and one documentation line on the `IMP-029` contract (control plane only, never in `workload_policy`, never holding invoke, never sending `X-PF-*`).
-- [ ] Update the coordination Issue; the owner records the acceptance.
+- [x] Docs checklist, done 2026-12-18: `workflow.md` (decision and mint command), `.agents/shared/runtime-boundaries.md` and the orchestrator roster and "Evidence and access" bullet (`pf-base` #126), and the `IMP-029` contract line (section 14 of its `contract.md`). Original list: `workflow.md`, `.agents/shared/runtime-boundaries.md`, `.agents/roles/pf-orchestrator.md` ("Evidence and access" bullet: it describes Cloud Shell as the only route and "no implicit mutation authority"), and one documentation line on the `IMP-029` contract (control plane only, never in `workload_policy`, never holding invoke, never sending `X-PF-*`).
+- [ ] Update the coordination Issue (pf-base#114) and record the owner's acceptance. Both stay with the owner: agents do not touch Issues, and an `Approved:` line is the owner's record. Neon slice (steps 6 and 7) is a separate owner decision.
 
 ## Rollout and rollback
 
@@ -109,3 +109,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: contract and `workflow.md` decision written (step 1 closed). Project-level token-creator binding removed by the main session at the owner's explicit order (step 2 blocker cleared). Next: the live checks before the custom role, then the identity creation [OP].
 - 2026-12-18: step 2 done: identity created and verified at the owner's explicit order (`identity-created.md`). Open question for the owner: the log view cannot cover Scheduler job logs or `gcp-scheduler-runner` (filter depth limit 1); a second view would. Next: step 4 (agent, wrapper, hook).
 - 2026-12-18: steps 4 and 5 done: `pf-cloud-reader` and its wrapper merged (`pf-base` #126), two more log views created (Scheduler, `gcp-scheduler-runner`), and the GCP probes recorded in `probes.md`. Remaining: step 8 close-out (docs checklist, coordination Issue, owner acceptance). Neon steps 6 and 7 wait for a separate owner decision.
+- 2026-12-18: step 8 docs checklist done (the `IMP-029` contract line is section 14 of its `contract.md`). Left for the owner: the coordination Issue update and the acceptance.
