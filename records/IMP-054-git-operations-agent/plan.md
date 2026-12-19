@@ -10,7 +10,7 @@ Scope: Ordered slices to move git writes and `gh pr create` from `pf-coder` to a
 
 Related artifacts: `brief.md`; `records/IMP-053-cloud-read-agent/plan.md`
 
-Approved: pending
+Approved: pending (the brief is frozen 2026-12-18; the owner records the approval)
 
 Superseded-by: none
 
@@ -91,4 +91,4 @@ None yet.
 - 2026-12-18: the owner agreed on the five proposals of `contract.md` section 9: remove `git checkout *` from the local settings, allow `fetch` and `pull --ff-only` only, refuse `--amend`, make the git agent's hook ask on every `push` and `gh pr create`, and run the gates now through the orchestrator after the recommendation. Next: merge #146 and #147, then the `pf-thinker` recommendation.
 - 2026-12-18: `recommendation.md` drafted by `pf-thinker` (draft for the gates, not approved): recommends a separate `git_guard.py` called from `readonly_bash.py` for the agent type `pf-git`, one `pf-base` pull request, and lists 7 product and 12 technical gate questions. Next: the product and technical gates, then the owner's approval.
 - 2026-12-18: the product, technical and security reviews of the recommendation returned (see its "Gate results"): product and technical APPROVED WITH CONDITIONS, security FINDINGS (3 High, 6 Medium, 6 Low). `contract.md` section 11 records the amendments. Effort re-estimated to 1 to 1.5 days. Approved remains pending: the owner records it after the conditions are written into the brief (criteria 6 and 9, the main-thread statement, squash-at-merge check, Queue rank check). The `.claude/hooks` shadowing gap (High 2) predates this item and is to be registered separately on the owner's order.
-
+- 2026-12-18: the brief was frozen with the gate conditions applied: criterion 6 reworded, criteria 10 to 13 added (orchestrator verification, what the separation does not cover, probe rules, the scope-check text), effort and the squash and rank checks recorded. The `.claude/hooks` shadowing gap (security High 2) was fixed directly in `pf-base` by the owner's order, without a new improvement or Issue (hook run with `python3 -I`; every adapter and every module next to the hooks is now a guard file). Next: the owner's approval, then slices 3 and 4.
