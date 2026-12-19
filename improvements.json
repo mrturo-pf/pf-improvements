@@ -1059,7 +1059,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/114",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md",
-      "next_action": "Slices 1 (GCP) and 2 (Neon) delivered and probed live 2026-12-18; slice 1 accepted. Left for the owner: record the acceptance of slice 2, then close. Follow-up: IMP-055 intake restarts once IMP-054 is released."
+      "next_action": "Closed 2026-12-18: both slices accepted by the owner. Follow-up: IMP-055 restarts its intake once IMP-054 is released."
     },
     {
       "id": "IMP-054",

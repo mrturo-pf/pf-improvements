@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: slices 1 (GCP) and 2 (Neon) delivered and probed live 2026-12-18; slice 1 accepted by the owner; the owner records the acceptance of slice 2
+Status: accepted by the owner 2026-12-18 (slices 1 and 2); closed
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: Ordered slices to deliver the read-only cloud agent; provisional until th
 
 Related artifacts: `brief.md`; `records/IMP-054-git-operations-agent/plan.md`
 
-Approved: 2026-12-18 by the owner (conversation): slice 1 accepted ("Lo apruebo"); the Neon slice proceeds under the same approval
+Approved: 2026-12-18 by the owner (conversation): slice 1 accepted ("Lo apruebo"); slice 2 (Neon) accepted ("Lo Acepto")
 
 Superseded-by: none
 
@@ -81,7 +81,7 @@ Status 2026-12-18: the script, the verification SQL, the drift check (`make agen
 ### Step 8: close-out
 
 - [x] Docs checklist, done 2026-12-18: `workflow.md` (decision and mint command), `.agents/shared/runtime-boundaries.md` and the orchestrator roster and "Evidence and access" bullet (`pf-base` #126), and the `IMP-029` contract line (section 14 of its `contract.md`). Original list: `workflow.md`, `.agents/shared/runtime-boundaries.md`, `.agents/roles/pf-orchestrator.md` ("Evidence and access" bullet: it describes Cloud Shell as the only route and "no implicit mutation authority"), and one documentation line on the `IMP-029` contract (control plane only, never in `workload_policy`, never holding invoke, never sending `X-PF-*`).
-- [ ] Update the coordination Issue (pf-base#114) and record the owner's acceptance. Both stay with the owner: agents do not touch Issues, and an `Approved:` line is the owner's record. Neon slice (steps 6 and 7) is a separate owner decision.
+- [x] Done 2026-12-18: the coordination Issue (pf-base#114) was updated at the owner's order, and the owner accepted both slices. Original item: Update the coordination Issue (pf-base#114) and record the owner's acceptance. Both stay with the owner: agents do not touch Issues, and an `Approved:` line is the owner's record. Neon slice (steps 6 and 7) is a separate owner decision.
 
 ## Rollout and rollback
 
@@ -114,3 +114,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: step 8 docs checklist done (the `IMP-029` contract line is section 14 of its `contract.md`). Left for the owner: the coordination Issue update and the acceptance.
 - 2026-12-18: the owner accepted slice 1 ("Lo apruebo") and ordered the Neon slice to start, since `IMP-052` is deployed and `IMP-044` has not started. The coordination Issue (pf-base#114) was updated at the owner's order. Step 6 written in `pf-db`.
 - 2026-12-18: the Neon slice is delivered: `pf-db` #56 to #59 (role script, matrix, drift check, grants on the owner's connection) and `pf-base` #127 (five fixed queries). Incidents on the way, recorded for the process: the first grant run was a silent no-op because the administrative user does not own the tables; the second attempt printed the schema owner's connection string through a `psql` error, so that password was rotated by the owner; the script now hides connection strings and never silences errors. Evidence in `probes.md`. Left for the owner: the acceptance of slice 2.
+- 2026-12-18: the owner accepted slice 2 (Neon) ("Lo Acepto") and confirmed that the rotation of the schema owner's password left its dependents working. IMP-053 is closed. Follow-ups: `IMP-055` restarts its intake once `IMP-054` is released; the Neon grant matrix needs an explicit decision for every new reference table.

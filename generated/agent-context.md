@@ -573,7 +573,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`, `pf-db`
-- Next action: Slices 1 (GCP) and 2 (Neon) delivered and probed live 2026-12-18; slice 1 accepted. Left for the owner: record the acceptance of slice 2, then close. Follow-up: IMP-055 intake restarts once IMP-054 is released.
+- Next action: Closed 2026-12-18: both slices accepted by the owner. Follow-up: IMP-055 restarts its intake once IMP-054 is released.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/114
 
