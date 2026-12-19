@@ -526,6 +526,15 @@ cannot do so directly because of network, VPC Service Controls, or equivalent
 restrictions, the agent must not assume results or ask the user for loose commands.
 It must prepare a Cloud Shell `.sh` script and give the user one controlled entry
 point.
+
+**Read-only cloud agent (`IMP-053`; applies from its release).** For GCP reads covered by
+the allowlist in `records/IMP-053-cloud-read-agent/recommendation.md` (sections 2 and 3:
+Cloud Run services, revisions, jobs and their IAM policies, Scheduler jobs, project and
+service-account IAM policies, and the filtered PF log view), the agent reads through its
+wrapper while the owner holds a valid session token. Cloud Shell scripts stay the route
+when the token is expired or cannot be minted, for any read outside the allowlist (Admin
+Activity audit logs, BigQuery, Secret Manager, Artifact Registry), for any mutation, and
+for any read the agent returned as denied. The agent never retries through another path.
 ### Script location and versioning
 - Runtime Cloud Shell and Neon shell scripts under the ecosystem root `scripts/`
   are ignored by policy; do not add new `imp-*.sh` files to Git.
