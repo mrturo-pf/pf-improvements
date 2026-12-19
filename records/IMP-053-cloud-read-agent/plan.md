@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: slice 1 (GCP) released and accepted by the owner 2026-12-18; slice 2 (Neon, steps 6 and 7) in progress
+Status: slices 1 (GCP) and 2 (Neon) delivered and probed live 2026-12-18; slice 1 accepted by the owner; the owner records the acceptance of slice 2
 
 Level: L
 
@@ -68,14 +68,14 @@ Status 2026-12-18: done (snapshot, finding 1, identity created and verified); se
 
 Status 2026-12-18: the script, the verification SQL, the drift check (`make agent-role-check`) and `docs/agent-read-role.md` are written in `pf-db` (pull request pending). The owner runs the script and the check next. `REF_EXPORT_JOB` is excluded on purpose (job tracking, not reference data); the readable set is the four rate tables and `alembic_version`.
 
-- [ ] Login role script following the runtime role script precedent: no superuser, create-db, create-role, or bypass-RLS; connection limit 1 to 2; statement timeout; `CONNECT` plus `SELECT` on reference-domain tables and `alembic_version` only; matrix and docs updated; a drift check that no payroll table is granted.
-- [ ] [OP] The owner runs it and checks effective privileges.
+- [x] Done 2026-12-18 (`pf-db` #56 to #59): login role script following the runtime role script precedent: no superuser, create-db, create-role, or bypass-RLS; connection limit 1 to 2; statement timeout; `CONNECT` plus `SELECT` on reference-domain tables and `alembic_version` only; matrix and docs updated; a drift check that no payroll table is granted.
+- [x] [OP] The owner ran it 2026-12-18 (the role grants mode exited 0); effective privileges checked with the role's own credential, see `probes.md`.
 - Exit: `pf-db` validation passes; privileges listed in sanitized form.
 
 ### Step 7: Neon wrapper and probes
 
-- [ ] Neon wrapper and pre-approved query files (second layer); approximate counts from `pg_stat_user_tables`.
-- [ ] Probes: `INSERT` into an existing reference table denied; `SELECT` on an existing payroll table denied; privilege check across all tables.
+- [x] Done 2026-12-18 (`pf-base` #127): five fixed queries in the wrapper instead of query files, so no SQL comes from the agent. Original item: Neon wrapper and pre-approved query files (second layer); approximate counts from `pg_stat_user_tables`.
+- [x] Probes done 2026-12-18, see `probes.md`: `INSERT` into an existing reference table denied; `SELECT` on an existing payroll table denied; privilege check across all tables.
 - Exit: acceptance criteria 1, 3, 4, 5 for Neon met with sanitized evidence.
 
 ### Step 8: close-out
@@ -113,3 +113,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: steps 4 and 5 done: `pf-cloud-reader` and its wrapper merged (`pf-base` #126), two more log views created (Scheduler, `gcp-scheduler-runner`), and the GCP probes recorded in `probes.md`. Remaining: step 8 close-out (docs checklist, coordination Issue, owner acceptance). Neon steps 6 and 7 wait for a separate owner decision.
 - 2026-12-18: step 8 docs checklist done (the `IMP-029` contract line is section 14 of its `contract.md`). Left for the owner: the coordination Issue update and the acceptance.
 - 2026-12-18: the owner accepted slice 1 ("Lo apruebo") and ordered the Neon slice to start, since `IMP-052` is deployed and `IMP-044` has not started. The coordination Issue (pf-base#114) was updated at the owner's order. Step 6 written in `pf-db`.
+- 2026-12-18: the Neon slice is delivered: `pf-db` #56 to #59 (role script, matrix, drift check, grants on the owner's connection) and `pf-base` #127 (five fixed queries). Incidents on the way, recorded for the process: the first grant run was a silent no-op because the administrative user does not own the tables; the second attempt printed the schema owner's connection string through a `psql` error, so that password was rotated by the owner; the script now hides connection strings and never silences errors. Evidence in `probes.md`. Left for the owner: the acceptance of slice 2.

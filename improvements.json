@@ -1059,7 +1059,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/114",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md",
-      "next_action": "Slice 1 (GCP) released and accepted 2026-12-18. Neon slice in progress: the pf-db role script and matrix are in review; the owner then runs the script and the effective-privilege check, then the wrapper Neon verbs and probes (plan steps 6 and 7)."
+      "next_action": "Slices 1 (GCP) and 2 (Neon) delivered and probed live 2026-12-18; slice 1 accepted. Left for the owner: record the acceptance of slice 2, then close. Follow-up: IMP-055 intake restarts once IMP-054 is released."
     },
     {
       "id": "IMP-054",
