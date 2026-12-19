@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: planned
+Status: planned; the brief is frozen 2026-12-18 with the conditions of the product, technical and security reviews applied (see `recommendation.md`, "Gate results"); corrections from here on are dated amendments or a superseding brief, not rewrites
 
 Level: L
 
@@ -59,6 +59,8 @@ A dedicated git agent performs git writes (stage, commit, branch, push to a feat
 - Guard files (`.claude/hooks/readonly_bash.py`, `coder_guard.py`, `.claude/settings.json`, `.claude/agents/pf-coder.md`, the new git guard, and the hook tests) cannot be written by `pf-coder` (`docs/agents/hardening-status.md`). Those edits are marked [OP]: the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice (as was done for the `IMP-029` runner tests). `pf-coder` does only the non-guard files.
 - Code Puppy: the git agent is NOT generated for Code Puppy until enforcement exists there (same rule as `IMP-053`): a new unguarded publisher agent would add a gap. `pf-coder` keeps its current Code Puppy text-only git rules until then.
 - Public repository: no credentials, tokens, or account identifiers in any artifact or transcript.
+- Effort: 1 to 1.5 days (re-estimated at the gates from 0.5 to 1 day), still $0 of infrastructure.
+- Checked 2026-12-18 with read-only `gh api`: squash merge is enabled on all 11 PF repositories, so the extra commits that refusing `--amend` produces can be squashed at merge. Queue position: rank 3 in the open-issues report of 2026-12-18; the Project field is the source and was not read here.
 
 ## Blocking conditions
 
@@ -75,10 +77,14 @@ A dedicated git agent performs git writes (stage, commit, branch, push to a feat
 3. It refuses the same operations without an explicit user command, and refuses force-push, deletion, and any push to `main`.
 4. No document says `pf-coder` runs git or pull request operations.
 5. The hook test suite passes on the new tree and on the reverted tree.
-6. The confirmation prompt for `git commit`, `git push`, and `gh pr create` is probed live, or the "not verified" wording stays.
+6. The confirmation prompt for `git push` and `gh pr create` by the git agent is probed live under the permission mode the owner uses (auto mode included), and whether `git commit` prompts is recorded; until then the docs keep the "not verified" wording. The probe of today's `pf-coder` prompt is dropped: after this item that behavior no longer exists.
 7. Write probes follow the validation rule: they must target something that would otherwise succeed.
 8. The acceptance text states that the Code Puppy git limits stay text-only and names the follow-up owner.
 9. `scripts/sync-agents.py` produces no Code Puppy output for the git agent, and `pf-coder` keeps its current Code Puppy text-only git rules.
+10. After every publish by the git agent, the orchestrator verifies the result (`git status`, `git log`, `git show --stat` against the brief's files; for a pull request the repository, head, base and draft state) before it tells the user the work is done.
+11. The acceptance text states what the separation does and does not do: it guards against accidents and prompt injection at the command level in subagents; the plain main thread is outside this guard (only the `settings.json` `ask` rules apply to it), `pf-coder` can still reach `git` or `gh` through `python3 -c` or `make`, and the staged-set rule is procedural for the agent and mechanical only for the paths the hook checks. The hard controls are branch protection on the server and the hook checks of the contract.
+12. The probes of slice 4 refuse `main`, force, delete and the missing quoted command on a local bare `origin` inside the workspace, and run one real draft pull request on a low-stakes `mrturo-pf` repository chosen by the owner on an explicit owner command, closed by the owner; transcripts are sanitized.
+13. `docs/agents/scope-check-proposal.md` no longer assumes that `pf-coder` runs `git checkout`.
 
 ## Rollout and rollback
 
