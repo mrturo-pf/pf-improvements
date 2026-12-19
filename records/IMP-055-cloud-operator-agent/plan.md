@@ -18,7 +18,7 @@ Effort estimate: about 4 to 5.5 days of engineering plus about 5 hours of owner 
 
 ## Dependencies
 
-- Blocked by: `IMP-053` accepted (the wrapper pattern, the post-state verification, and the unknown-agent fail-closed fix), `IMP-054` released, `IMP-029` released (true; the `RunJob` target surface), and `IMP-043` released for the API Gateway class only. If `IMP-043` slips, steps 6 and 7 wait and steps 2 to 5 may ship first (the Scheduler part).
+- Blocked by: `IMP-053` accepted (the wrapper pattern, the post-state verification, and the unknown-agent fail-closed fix; met 2026-12-18), `IMP-054` released (still open), `IMP-029` released (true; the `RunJob` target surface), and `IMP-043` released for the API Gateway class only. If `IMP-043` slips, steps 6 and 7 wait and steps 2 to 5 may ship first (the Scheduler part).
 - Blocks: slice 1b and any later class (each needs its own intake).
 - Position: Queue rank 7 (owner order of 2026-12-15: `IMP-052`, `IMP-053`, `IMP-054`, `IMP-043`, `IMP-055`, `IMP-045`). `IMP-043` precedes this item, so the gateway part is not blocked by order; it still needs `IMP-043` released.
 - Never in parallel with `IMP-053` or `IMP-054` (same `pf-base` files: `.claude/hooks/readonly_bash.py`, `.claude/settings.json`, `.agents/catalog.yaml`, the orchestrator roster, `runtime-boundaries.md`, `scripts/sync-agents.py`).
@@ -46,7 +46,7 @@ Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part
 
 ### Step 3: `pf-base` guard prerequisite [OP]
 
-- [ ] Verify that `IMP-053` landed the unknown-agent fail-closed fix in `.claude/hooks/readonly_bash.py` (`IMP-054` verified it too). If it is missing, stop; this agent cannot ship without it.
+- [x] Verified 2026-12-18: `IMP-053` landed the unknown-agent fail-closed fix (`pf-base` #123 and #124) and probed it live; see `IMP-054` plan slice 2 for the design, which differs from the original wording (hook registered session-wide, an explicit pass set, a drift test, the main thread unguarded). Original item: verify that `IMP-053` landed the unknown-agent fail-closed fix in `.claude/hooks/readonly_bash.py` (`IMP-054` verified it too). If it is missing, stop; this agent cannot ship without it.
 - Exit: fix present; an unknown agent type probed live and getting the full check.
 
 ### Step 4: `pf-base` agent, wrapper, hook (Scheduler)
@@ -103,6 +103,15 @@ Rollback: revert the `pf-base` pull request (the hook suite must pass on the rev
 
 - 2026-12-15: plan created after intake round 4 (product and technical: APPROVE WITH CONDITIONS to rank slice 1a only, Queue rank 23). Approved remains pending.
 - 2026-12-15: position set by the owner at Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`; the gateway dependency on `IMP-043` is satisfied by the order.
+- 2026-12-18: `IMP-053` was accepted and closed; its unknown-agent fail-closed fix is verified (step 3) and the prerequisite "`IMP-053` accepted" is met. See "Prerequisites update" below. Everything else stays open.
+
+## Prerequisites update (2026-12-18)
+
+`IMP-053` was accepted and closed. For this item that settles the "`IMP-053` accepted" prerequisite and the unknown-agent fail-closed check of step 3. Still open: `IMP-054` released, `IMP-043` released for the API Gateway class, the pre-gate checks, and the owner's decisions 3 and 4. Facts from `IMP-053` to use when this item restarts its intake:
+
+- The read agent exists (`pf-cloud-reader`, with a token the owner mints for under 55 minutes) and can confirm Cloud Run, Scheduler and IAM state after an operation; Scheduler job logs are readable through its own log view.
+- A project-level `roles/iam.serviceAccountTokenCreator` held by a Firebase admin service account, which let it mint tokens for any service account in the project, was removed on 2026-12-18. The kill switch of this item (the owner's token-creator binding on its dedicated account) must be re-checked against the current IAM policy: pre-gate check 3 should list every holder of token-creator and `serviceAccountUser` first.
+- This item needs its own wrapper, hook rule and agent type; the `IMP-053` ones are not reused (`pf_cloud_read.py` allows reads only).
 
 ## Probe transcript
 
