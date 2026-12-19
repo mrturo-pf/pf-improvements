@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: planned
+Status: in progress (steps 1 partly, 2 partly, 3 done; steps 4 to 8 not started)
 
 Level: L
 
@@ -32,23 +32,25 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 ### Step 1: contract and live investigation checks (first)
 
 - [x] [OP] Live checks before the decision gate (done 2026-12-18, recorded in `investigation.md`): PUBLIC grants on tables; PUBLIC `CREATE` on schema `public` and the Postgres version; `pf-db` default privileges for the new role; the service-account key policy; log retention and the expiry date of the logs still needed.
-- [ ] Write the contract of what may be read (verbs, roles, log views, Neon tables) and the `workflow.md` decision: when the agent is used and when Cloud Shell remains the fallback.
+- [ ] Still open: write the contract of what may be read (verbs, roles, log views, Neon tables) and the `workflow.md` decision: when the agent is used and when Cloud Shell remains the fallback.
 - [x] Decide the write-mode Neon MCP connector: decided 2026-12-18 by the owner, deny it for PF agents (see the brief, blocking condition 7).
-- [ ] [OP] Enforce the denial: a deny rule for the connector's tools in `.claude/settings.json` (guard file), with a live probe that a PF agent cannot call a write tool of the connector. Lands with step 3 or 4 (the guard-file edits), since both need the owner to open the guard.
+- [x] [OP] Enforce the denial: a deny rule for the connector's tools in `.claude/settings.json` (guard file), with a live probe that a PF agent cannot call a write tool of the connector. Done 2026-12-18 in `pf-base` #123 (rules for `mcp__claude_ai_Neon` and `mcp__plugin_neon_neon`); live probe passed in the main session and in a `general-purpose` subagent, with Todoist as the working control.
 - Files: `records/IMP-053-cloud-read-agent/` (investigation, recommendation), `workflow.md`.
 - Exit: contract written; checks recorded in sanitized form; open decisions answered by the owner.
 
 ### Step 2: GCP identity [OP]
 
+Status 2026-12-18: snapshot done, creation blocked on finding 1 below.
+
 - [x] Snapshot the current IAM policy (sanitized copy kept for rollback): done 2026-12-18 in `iam-snapshot.md`, with four findings to resolve before creating the identity.
-- [ ] Create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
+- [ ] Blocked on the owner: first remove or narrow the project-level `roles/iam.serviceAccountTokenCreator` held by a Firebase admin service account (finding 1 of `iam-snapshot.md`). Then create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
 - Exit: effective roles listed in sanitized form; no Basic Viewer, no invoke, no secret access; invoke holders on every PF service do not include the identity.
 
 ### Step 3: `pf-base` guard hardening [OP]
 
-- [ ] Make the unknown-agent pass-through in `.claude/hooks/readonly_bash.py` fail closed, or add a drift test requiring every Bash-capable agent to carry its own guard. `IMP-053` always lands this fix and it goes first; `IMP-054` only verifies it.
+- [x] Make the unknown-agent pass-through in `.claude/hooks/readonly_bash.py` fail closed, or add a drift test requiring every Bash-capable agent to carry its own guard. `IMP-053` always lands this fix and it goes first; `IMP-054` only verifies it. Done 2026-12-18: `pf-base` #123 (fail closed for unknown types, drift test `test_agents_hook_drift.py`) and #124 (live probe showed #123 alone had no effect in built-in subagents, because the hook was registered only in `pf-*` frontmatter; it is now registered session-wide in `.claude/settings.json`). Live probes after #124 passed: `touch` denied in `general-purpose` and `Explore`, main session and `pf-coder` unaffected. Not probed live: `pf-tester`.
 - Files: `.claude/hooks/readonly_bash.py`, its tests, `GUARD_FILES` in `coder_guard.py` (all guard files: [OP], applied by the owner or by the main session after the owner opens the guard for this step).
-- Exit: guard-file edits applied under [OP]; hook tests pass; an unknown agent type is probed live and gets the full check.
+- Exit: guard-file edits applied under [OP]; hook tests pass; an unknown agent type is probed live and gets the full check. Met 2026-12-18 (hook suite 1002 passed).
 
 ### Step 4: `pf-base` agent, wrapper, hook (GCP)
 
@@ -102,3 +104,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: step 1 live investigation checks done and recorded in `investigation.md` (PUBLIC grants and schema `CREATE` clean, no `pf_*` default privileges, no key-creation policy, `_Default` logs 30 days). Still open in step 1: the contract of what may be read and the `workflow.md` decision, which the recommendation drafts.
 - 2026-12-18: the product and technical decision gates returned APPROVED WITH CONDITIONS; the owner accepted the scope decisions (see the recommendation and the brief amendments). The plan now covers slice 1 (GCP, core read set) and `pf-base` pull request A first and alone; the Neon steps 6 and 7 wait for a separate owner decision after slice 1.
 - 2026-12-18: the owner approved the recommendation with the gate conditions. The plan stays provisional (`Approved: pending`) until it is revised for slice 1 and `pf-base` pull request A.
+- 2026-12-18: step 3 done and the Neon denial of step 1 enforced and probed live (`pf-base` #123, #124, #125). Step 2: sanitized IAM snapshot recorded in `iam-snapshot.md` (`pf-improvements` #136) with four findings; the identity is not created, blocked on the owner resolving the project-level token-creator binding. Remaining: contract and `workflow.md` decision (step 1), identity creation (step 2), steps 4 to 8; Neon steps 6 and 7 wait for a separate owner decision.
