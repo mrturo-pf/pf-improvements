@@ -84,7 +84,9 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 - Every write shape takes one mandatory, absolute `-C` that resolves inside the workspace (never the runner sibling) and is a repository top level; `add` paths resolve against it.
 - The shape list is an exact-shape allowlist only; abbreviated long options (`--forc`) are not accepted by construction.
 - Push: `git push [-u] origin refs/heads/<b>:refs/heads/<b>`, `<b>` starting with `feat/`, `fix/`, `docs/` or `chore/`; no `heads/`, `tags/` or `remotes/` segments; the same branch pattern for `gh pr create --head`.
-- The hook itself reads the staged set at `commit` and the outgoing diff at `push`, and refuses credential names, guard paths, `.github/workflows/**`, `.claude/**`, `.githooks`, `.gitmodules`; the file list goes in the `ask` text of `push` and of `gh pr create`.
+- The hook itself reads the staged set at `commit` and the outgoing diff at `push`, and refuses credential names, guard paths, `.github/workflows/**`, `.claude/**`, `.githooks`, `.gitmodules`; the file list goes in the `ask` text of `push`; the `ask` text of `gh pr create` names the repository, the head branch and the draft state (that line has no repository path, so it cannot list files).
 - Before `commit` and `push` the paths `.githooks`, `scripts/quality`, `Makefile` and `.git/hooks` must be clean; otherwise the agent stops and asks the owner. The same-user residual is recorded in `hardening-status.md`.
 - `pull` is limited to `origin main` or the upstream branch with `--ff-only` and a clean tree.
 - The guard only exits 0, asks, or exits 2; it never emits `allow`.
+- (Implementation review, 2026-12-19) The push check reads every path of every outgoing commit (`origin/main..<branch>`), not the net diff, and also refuses `.github/**`, `*.mk` and `.gitattributes`; `fetch` and `pull` require `origin` to be the only remote and an `mrturo-pf` URL; commit and push also require `core.hooksPath` unset or `.githooks` and the shared hook scripts clean.
+
