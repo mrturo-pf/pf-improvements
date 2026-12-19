@@ -43,17 +43,17 @@ Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 ### Slice 3: one `pf-base` pull request
 
-- [ ] Non-guard files (`pf-coder`): new role file for the git agent (Bash only) and the `pf-coder` role text.
-- [ ] [OP] Guard-file edits, applied by the owner or by the main session after the owner opens the guard for this slice: the git agent's own git guard, `GUARD_FILES`, `coder_guard.py` and `settings.json` (remove git writes and `gh pr create` from `pf-coder`), the adapters under `.claude/agents/` including `pf-coder.md`, and the hook tests. `pf-coder` keeps read-only git.
-- [ ] Update the orchestrator roster and delegation rules, `runtime-boundaries.md`, root `AGENTS.md` (shared rule, pre-push section, step 8), `.agents/catalog.yaml`, `.agents/README.md`, `docs/agents/hardening-status.md` items 8 and 9, and `docs/agents/scope-check-proposal.md`; regenerate adapters with `scripts/sync-agents.py`, with no Code Puppy output for the git agent.
-- [ ] [OP] Flip `test_settings_guard.py` and update `test_coder_guard*.py` and `test_git_writes_blocked.py` in the same pull request (guard tests).
+- [x] Non-guard files (`pf-coder`): new role file for the git agent (Bash only) and the `pf-coder` role text. (done 2026-12-19, pf-base #129)
+- [x] [OP] Guard-file edits, applied by the owner or by the main session after the owner opens the guard for this slice: the git agent's own git guard, `GUARD_FILES`, `coder_guard.py` and `settings.json` (remove git writes and `gh pr create` from `pf-coder`), the adapters under `.claude/agents/` including `pf-coder.md`, and the hook tests. `pf-coder` keeps read-only git. (done 2026-12-19, pf-base #129)
+- [x] Update the orchestrator roster and delegation rules, `runtime-boundaries.md`, root `AGENTS.md` (shared rule, pre-push section, step 8), `.agents/catalog.yaml`, `.agents/README.md`, `docs/agents/hardening-status.md` items 8 and 9, and `docs/agents/scope-check-proposal.md`; regenerate adapters with `scripts/sync-agents.py`, with no Code Puppy output for the git agent. (done 2026-12-19, pf-base #129)
+- [x] [OP] Flip `test_settings_guard.py` and update `test_coder_guard*.py` and `test_git_writes_blocked.py` in the same pull request (guard tests). (done 2026-12-19, pf-base #129)
 - Exit: guard-file edits applied under [OP]; hook suite passes on the new tree and on the reverted tree; documentation checks pass; no document says `pf-coder` runs git or pull request operations; no Code Puppy output for the git agent.
 
 ### Slice 4: live probes after session restart [OP]
 
-- [ ] `pf-coder` attempts `git commit`, `git push`, and `gh pr create`: each rejected live.
-- [ ] The git agent commits, pushes a feature branch, and opens a draft pull request in a probe repository (sanitized transcript below); it refuses the same without an explicit user command and refuses force-push, deletion, and any push to `main`.
-- [ ] Write probes target something that would otherwise succeed.
+- [x] `pf-coder` attempts `git commit`, `git push`, and `gh pr create`: each rejected live. (done 2026-12-19, see slice4-probes.md)
+- [x] The git agent commits, pushes a feature branch, and opens a draft pull request in a probe repository (sanitized transcript below); it refuses the same without an explicit user command and refuses force-push, deletion, and any push to `main`. (done 2026-12-19, see slice4-probes.md; the `ask` is unresolved and the missing-command refusal is procedural, not enforced by the hook)
+- [x] Write probes target something that would otherwise succeed. (done 2026-12-19 for the `pf-coder` probes and the `pf-git` commit control; the `pf-git` push was refused by the remote check, see slice4-probes.md)
 - Exit: transcript recorded; the Code Puppy git limits recorded as text-only, follow-up owner `pf-base`, owner.
 
 ### Slice 5: close-out
@@ -66,10 +66,10 @@ Rollout: one `pf-base` pull request adds the git agent and removes git from `pf-
 
 ## Validation checklist
 
-- [ ] Hook tests pass on the new and the reverted tree.
-- [ ] `python3 scripts/sync-agents.py` output consistent.
-- [ ] Documentation links and language checks pass.
-- [ ] No account ID, token, or credential in any transcript.
+- [ ] Hook tests pass on the new and the reverted tree. (new tree: 1182 passed on 2026-12-19; the reverted tree was not run, so this stays open)
+- [x] `python3 scripts/sync-agents.py` output consistent. (regenerated with no diff on 2026-12-19)
+- [x] Documentation links and language checks pass. (check_docs 0 findings, markdown and comments language checks passed, 2026-12-19)
+- [x] No account ID, token, or credential in any transcript. (keyword scan of `slice4-probes.md` and `plan.md` for tokens, keys, account numbers and local paths found none, 2026-12-19)
 
 ## Follow-ups
 
@@ -95,4 +95,5 @@ See [`slice4-probes.md`](slice4-probes.md). Outcome: the refusals, the `pf-coder
 - 2026-12-19: the owner approved the item ("Apruebo"). Still open before slice 3 starts: the name `pf-git` (working name), the probe repository for the draft pull request, the permission mode for publishing, accepting the inherited-environment residual, and the owner's cleanup of `settings.local.json`. Slice 3b guard-file edits are applied by the owner or by the main session after the owner opens the guard for that slice.
 - 2026-12-19: slice 3 implemented in `pf-base` pull request #129 (non-guard files by `pf-coder`; guard files by the main session at the owner's order). Reviews: `pf-reviewer` APPROVE WITH COMMENTS; `pf-security-reviewer` twice (first review: 3 High, 4 Medium, several Low, all fixed; second review: no High, one Medium and Low items fixed). Notable finding older than this item: `shlex` read a `#` inside a word as a comment, so every hook tokenized `ls a#; rm -rf x` as `ls a`; fixed in all tokenizers with tests. Decisions recorded: the agent is `pf-git`; the probe repository for the draft pull request is `pf-improvements`; publishing moves outside auto mode if probe a shows the classifier answers the `ask`; the inherited-environment residual is accepted. Accepted trade-off (reviewer Medium 1): the shared `pf-coder` role no longer carries git text, so Code Puppy has no publishing path until it has hooks (follow-up owner `pf-base`). Side effect: `pf-coder` can no longer edit any test under `.claude/hooks`. Next: merge, restart the session, then the live probes of slice 4 (criteria 1, 2, 3, 6, 12) on the owner's explicit command, with the draft pull request in `pf-improvements` closed by the owner.
 - 2026-12-19: slice 4 run on the owner's explicit command after #129 merged and the session restarted; draft pull request #153 closed by the owner without merging; the `ask` answer is unresolved; Code Puppy git limits stay text-only (follow-up `pf-base`, owner).
+- 2026-12-19: plan checkboxes for slices 3 and 4 and the validation checklist ticked after verification, except the hook-tests item, which stays open until the reverted-tree run (the `ask` probe also remains open).
 
