@@ -45,7 +45,7 @@ The author of a change cannot publish it: `pf-coder` writes and the git agent pu
 
 ## 6. Branches
 
-The git agent may create and switch branches with `git switch -c <name>` or `git checkout -b <name>` (plain names, from `main` or the current feature branch). It does not delete branches (`branch -d`, `-D`, `--delete`), rename or force-move them (`-m`, `-M`, `-f`), and does not run `reset --hard`, `clean`, `rebase`, `merge` or `cherry-pick` unless the brief quotes the command and the form is added to the guard in a later item. This is narrower than today's `pf-coder` allowlist on purpose.
+The git agent may create and switch branches with `git switch -c <name>` (plain names, from `main` or the current feature branch); `git checkout -b` is not allowed (decision of the gates, 2026-12-18). It does not delete branches (`branch -d`, `-D`, `--delete`), rename or force-move them (`-m`, `-M`, `-f`), and does not run `reset --hard`, `clean`, `rebase`, `merge` or `cherry-pick` unless the brief quotes the command and the form is added to the guard in a later item. This is narrower than today's `pf-coder` allowlist on purpose.
 
 ## 7. Pull request
 
@@ -53,7 +53,7 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 
 `[unset HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY http_proxy https_proxy all_proxy no_proxy &&] gh pr create --repo mrturo-pf/<name> --head <branch> --base main --title "<title>" --body "<body>" [--draft]`
 
-- Long flags only, each once, no positionals, no redirections, no path to `gh`, no wrapper.
+- Long flags only, each once, no positionals, no redirections, no path to `gh`, no wrapper. Deliberate deviation from "unchanged": `--head` uses the same branch pattern as `push` and refuses `main` and `HEAD`, so the form gets strictly narrower.
 - `--base main` only; `--head` a plain branch name; title and body a single line without `@`.
 - The hook answers with an "ask", so the user is prompted every time (whether the prompt appears for `git commit` and `git push` as well is a slice 1 probe, not assumed).
 - It never merges, approves, closes, edits or comments (`gh pr merge|review|close|edit|comment` stay with the user), and never creates issues.
@@ -78,3 +78,13 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 
 - The live probe of the confirmation prompt for `git commit`, `git push` and `gh pr create` (needs the owner's command and a probe repository).
 - The rulesets of the organization and whether every repository requires the same checks (not read on 2026-12-18).
+
+## 11. Amendments from the gates (2026-12-18, proposals pending the owner's approval of the item)
+
+- Every write shape takes one mandatory, absolute `-C` that resolves inside the workspace (never the runner sibling) and is a repository top level; `add` paths resolve against it.
+- The shape list is an exact-shape allowlist only; abbreviated long options (`--forc`) are not accepted by construction.
+- Push: `git push [-u] origin refs/heads/<b>:refs/heads/<b>`, `<b>` starting with `feat/`, `fix/`, `docs/` or `chore/`; no `heads/`, `tags/` or `remotes/` segments; the same branch pattern for `gh pr create --head`.
+- The hook itself reads the staged set at `commit` and the outgoing diff at `push`, and refuses credential names, guard paths, `.github/workflows/**`, `.claude/**`, `.githooks`, `.gitmodules`; the file list goes in the `ask` text of `push` and of `gh pr create`.
+- Before `commit` and `push` the paths `.githooks`, `scripts/quality`, `Makefile` and `.git/hooks` must be clean; otherwise the agent stops and asks the owner. The same-user residual is recorded in `hardening-status.md`.
+- `pull` is limited to `origin main` or the upstream branch with `--ff-only` and a clean tree.
+- The guard only exits 0, asks, or exits 2; it never emits `allow`.
