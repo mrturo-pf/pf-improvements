@@ -32,7 +32,7 @@ Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 - [ ] [OP] Verify whether branch protection on `main` also applies to administrators on every PF repository.
 - [ ] Check that the per-machine `settings.local.json` does not re-grant `git` or `gh`.
-- [ ] Write the contract: allowed git subcommands per agent, the refusal list for push, the staged-set rule, and the `gh pr create` form.
+- [~] Drafted 2026-12-18 in `contract.md` (not approved; five open questions for the owner). Original item: write the contract: allowed git subcommands per agent, the refusal list for push, the staged-set rule, and the `gh pr create` form.
 - [ ] Probe whether the confirmation prompt appears for `git commit`, `git push`, and `gh pr create`; otherwise keep the "not verified" wording.
 - Exit: findings recorded in sanitized form; contract written.
 
@@ -86,3 +86,4 @@ None yet.
 - 2026-12-14: registered after intake review; owner approved the intake in conversation; Approved remains pending until the brief is frozen.
 - 2026-12-18: the technical gate of `IMP-053` found that the per-machine `.claude/settings.local.json` (gitignored) allows `Bash(gh run *)` and `Bash(gh pr *)` without a prompt, although `docs/agents/hardening-status.md` records `gh run *` as removed on 2026-12-13. `gh pr *` covers `gh pr merge`, which the shared rules reserve to the user. This is the slice 1 check on `settings.local.json`. Owner decision, interim measure on the owner's machine: replace them with `Bash(gh run list *)` and `Bash(gh pr create *)` (the owner applies it); the dedicated git agent makes the interim measure unnecessary.
 - 2026-12-18: `IMP-053` was accepted and closed; its unknown-agent fail-closed fix (slice 2 here) is verified present and probed live, with a different design than this plan describes (see slice 2). The `Claude-only` exclusion of the Code Puppy adapter now exists in `scripts/sync-agents.py` (`CLAUDE_ONLY`) and can be reused for the git agent. Still open for this item: the `settings.local.json` `gh` permissions check and everything else; nothing else here is done by `IMP-053`.
+- 2026-12-18: `contract.md` drafted (slice 1). It finds that the current `pf-coder` hook does not block `git push origin main` locally, so only branch protection stops it; the new guard must. Still open: the confirmation-prompt probe, the owner's answers, the recommendation and the gates.
