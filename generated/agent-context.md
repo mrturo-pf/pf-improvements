@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `67`
+- Items: `68`
 
 ## Improvement references
 
@@ -612,3 +612,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-18. Owner read-only checks of the key inventory (organization secrets, last use of the two user-managed keys); disable the keys if unused. The code change waits for the IMP-025 first slice.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-057-gcp-auth-no-silent-fallback/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/121
+
+### IMP-058 — pf-git-issue-operations
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-19. Waits for the IMP-054 acceptance (slice 5); then slice 1 (guard implementation, the owner opens the guard).
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-058-pf-git-issue-operations/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/130

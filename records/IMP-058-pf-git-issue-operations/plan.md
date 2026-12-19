@@ -26,7 +26,7 @@ Effort estimate: about 1 to 1.5 days (inferred).
 
 ## Registration
 
-The coordination Issue does not exist yet: the owner creates it. The manifest entry, `index.md`, the roadmap row and the generated files wait for its URL and are not part of this change. `python3 scripts/validate-improvements.py` may complain about the missing manifest entry until then.
+The coordination Issue is [#130](https://github.com/mrturo-pf/pf-base/issues/130). The manifest entry, `index.md`, the roadmap row (3c2) and the generated files are done (2026-12-19). The Project fields and the `Queue rank` remain the owner's. Queue rank (proposed): 4, directly after `IMP-054` and before `IMP-055`; the owner sets the Project field.
 
 ## Slices
 
