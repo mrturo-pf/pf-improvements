@@ -106,3 +106,7 @@ $0 infrastructure; effort about 0.5 to 1 day (inferred). Cheaper alternative con
 - Replace the broad `gh` token with a fine-grained one: owner.
 
 Discovered in: `IMP-029` (the implementation and publish flow), 2026-12-14.
+
+## Amendment (2026-12-19)
+
+The brief's objective and non-objectives are scoped to git writes and `gh pr create`, and stay unchanged. The text superseded for issue operations lives in `contract.md` section 1 (row "`gh pr merge`, every other `gh` command, creating issues | the user") and section 7, and only for the allowlisted `gh issue` operations on `mrturo-pf/pf-base`, once `records/IMP-058-pf-git-issue-operations/brief.md` is accepted. Nothing above was rewritten.
