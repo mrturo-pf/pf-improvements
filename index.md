@@ -80,6 +80,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-055` | `cloud-operator-agent` | [Issue](https://github.com/mrturo-pf/pf-base/issues/116) | [artifact](records/IMP-055-cloud-operator-agent/brief.md) |
 | `IMP-056` | `ecosystem-billing-report` | [Issue](https://github.com/mrturo-pf/pf-base/issues/117) | [artifact](records/IMP-056-ecosystem-billing-report/brief.md) |
 | `IMP-057` | `gcp-auth-no-silent-fallback` | [Issue](https://github.com/mrturo-pf/pf-base/issues/121) | [artifact](records/IMP-057-gcp-auth-no-silent-fallback/brief.md) |
+| `IMP-058` | `pf-git-issue-operations` | [Issue](https://github.com/mrturo-pf/pf-base/issues/130) | [artifact](records/IMP-058-pf-git-issue-operations/brief.md) |
 
 ## Source-of-truth rules
 
