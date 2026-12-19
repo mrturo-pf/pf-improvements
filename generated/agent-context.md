@@ -573,7 +573,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`, `pf-db`
-- Next action: Run the live investigation checks (PUBLIC grants, schema public CREATE, default privileges, service-account key policy, log retention) and write the contract of what may be read.
+- Next action: Slice 1 (GCP) released and accepted 2026-12-18. Neon slice in progress: the pf-db role script and matrix are in review; the owner then runs the script and the effective-privilege check, then the wrapper Neon verbs and probes (plan steps 6 and 7).
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-053-cloud-read-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/114
 

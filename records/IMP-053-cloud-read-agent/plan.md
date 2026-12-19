@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: in progress (steps 1 partly, 2 partly, 3 done; steps 4 to 8 not started)
+Status: slice 1 (GCP) released and accepted by the owner 2026-12-18; slice 2 (Neon, steps 6 and 7) in progress
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: Ordered slices to deliver the read-only cloud agent; provisional until th
 
 Related artifacts: `brief.md`; `records/IMP-054-git-operations-agent/plan.md`
 
-Approved: pending
+Approved: 2026-12-18 by the owner (conversation): slice 1 accepted ("Lo apruebo"); the Neon slice proceeds under the same approval
 
 Superseded-by: none
 
@@ -66,6 +66,8 @@ Status 2026-12-18: done (snapshot, finding 1, identity created and verified); se
 
 ### Step 6: `pf-db` role script and matrix (Neon, brief slice 2)
 
+Status 2026-12-18: the script, the verification SQL, the drift check (`make agent-role-check`) and `docs/agent-read-role.md` are written in `pf-db` (pull request pending). The owner runs the script and the check next. `REF_EXPORT_JOB` is excluded on purpose (job tracking, not reference data); the readable set is the four rate tables and `alembic_version`.
+
 - [ ] Login role script following the runtime role script precedent: no superuser, create-db, create-role, or bypass-RLS; connection limit 1 to 2; statement timeout; `CONNECT` plus `SELECT` on reference-domain tables and `alembic_version` only; matrix and docs updated; a drift check that no payroll table is granted.
 - [ ] [OP] The owner runs it and checks effective privileges.
 - Exit: `pf-db` validation passes; privileges listed in sanitized form.
@@ -110,3 +112,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: step 2 done: identity created and verified at the owner's explicit order (`identity-created.md`). Open question for the owner: the log view cannot cover Scheduler job logs or `gcp-scheduler-runner` (filter depth limit 1); a second view would. Next: step 4 (agent, wrapper, hook).
 - 2026-12-18: steps 4 and 5 done: `pf-cloud-reader` and its wrapper merged (`pf-base` #126), two more log views created (Scheduler, `gcp-scheduler-runner`), and the GCP probes recorded in `probes.md`. Remaining: step 8 close-out (docs checklist, coordination Issue, owner acceptance). Neon steps 6 and 7 wait for a separate owner decision.
 - 2026-12-18: step 8 docs checklist done (the `IMP-029` contract line is section 14 of its `contract.md`). Left for the owner: the coordination Issue update and the acceptance.
+- 2026-12-18: the owner accepted slice 1 ("Lo apruebo") and ordered the Neon slice to start, since `IMP-052` is deployed and `IMP-044` has not started. The coordination Issue (pf-base#114) was updated at the owner's order. Step 6 written in `pf-db`.
