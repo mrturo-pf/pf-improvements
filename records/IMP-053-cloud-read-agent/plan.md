@@ -40,11 +40,11 @@ Order: step 1 contract and checks; brief slice 1 (GCP) is steps 2 to 5; brief sl
 
 ### Step 2: GCP identity [OP]
 
-Status 2026-12-18: snapshot done and finding 1 resolved; next is creating the identity, which still needs the open checks of the recommendation (custom-role permissions testable, log-view filter excluding `cloudaudit.googleapis.com/*`).
+Status 2026-12-18: done (snapshot, finding 1, identity created and verified); see `identity-created.md`.
 
 - [x] Snapshot the current IAM policy (sanitized copy kept for rollback): done 2026-12-18 in `iam-snapshot.md`, with four findings to resolve before creating the identity.
 - [x] Finding 1 of `iam-snapshot.md` resolved 2026-12-18: the project-level `roles/iam.serviceAccountTokenCreator` held by a Firebase admin service account was removed (`--condition=None`; read back: no project-level token-creator binding remains; rollback is `add-iam-policy-binding` with the same role and member).
-- [ ] Create the dedicated service account, with token-creator held only by the owner; bind the narrow predefined roles; set the log view.
+- [x] Create the dedicated service account, with token-creator held only by the owner; bind the custom role; set the log view. Done 2026-12-18, evidence in `identity-created.md` (one log-view filter limit found there).
 - Exit: effective roles listed in sanitized form; no Basic Viewer, no invoke, no secret access; invoke holders on every PF service do not include the identity.
 
 ### Step 3: `pf-base` guard hardening [OP]
@@ -107,3 +107,4 @@ Rollout follows the step order: contract and `workflow.md` decision, live invest
 - 2026-12-18: the owner approved the recommendation with the gate conditions. The plan stays provisional (`Approved: pending`) until it is revised for slice 1 and `pf-base` pull request A.
 - 2026-12-18: step 3 done and the Neon denial of step 1 enforced and probed live (`pf-base` #123, #124, #125). Step 2: sanitized IAM snapshot recorded in `iam-snapshot.md` (`pf-improvements` #136) with four findings; the identity is not created, blocked on the owner resolving the project-level token-creator binding. Remaining: contract and `workflow.md` decision (step 1), identity creation (step 2), steps 4 to 8; Neon steps 6 and 7 wait for a separate owner decision.
 - 2026-12-18: contract and `workflow.md` decision written (step 1 closed). Project-level token-creator binding removed by the main session at the owner's explicit order (step 2 blocker cleared). Next: the live checks before the custom role, then the identity creation [OP].
+- 2026-12-18: step 2 done: identity created and verified at the owner's explicit order (`identity-created.md`). Open question for the owner: the log view cannot cover Scheduler job logs or `gcp-scheduler-runner` (filter depth limit 1); a second view would. Next: step 4 (agent, wrapper, hook).
