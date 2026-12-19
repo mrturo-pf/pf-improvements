@@ -66,7 +66,7 @@ Rollout: one `pf-base` pull request adds the git agent and removes git from `pf-
 
 ## Validation checklist
 
-- [ ] Hook tests pass on the new and the reverted tree. (new tree: 1182 passed on 2026-12-19; the reverted tree was not run, so this stays open)
+- [x] Hook tests pass on the new and the reverted tree. (new tree: 1182 passed; reverted tree, the `pf-base` tree before #129 exported with `git archive`: 1086 passed; both 2026-12-19)
 - [x] `python3 scripts/sync-agents.py` output consistent. (regenerated with no diff on 2026-12-19)
 - [x] Documentation links and language checks pass. (check_docs 0 findings, markdown and comments language checks passed, 2026-12-19)
 - [x] No account ID, token, or credential in any transcript. (keyword scan of `slice4-probes.md` and `plan.md` for tokens, keys, account numbers and local paths found none, 2026-12-19)
@@ -96,4 +96,4 @@ See [`slice4-probes.md`](slice4-probes.md). Outcome: the refusals, the `pf-coder
 - 2026-12-19: slice 3 implemented in `pf-base` pull request #129 (non-guard files by `pf-coder`; guard files by the main session at the owner's order). Reviews: `pf-reviewer` APPROVE WITH COMMENTS; `pf-security-reviewer` twice (first review: 3 High, 4 Medium, several Low, all fixed; second review: no High, one Medium and Low items fixed). Notable finding older than this item: `shlex` read a `#` inside a word as a comment, so every hook tokenized `ls a#; rm -rf x` as `ls a`; fixed in all tokenizers with tests. Decisions recorded: the agent is `pf-git`; the probe repository for the draft pull request is `pf-improvements`; publishing moves outside auto mode if probe a shows the classifier answers the `ask`; the inherited-environment residual is accepted. Accepted trade-off (reviewer Medium 1): the shared `pf-coder` role no longer carries git text, so Code Puppy has no publishing path until it has hooks (follow-up owner `pf-base`). Side effect: `pf-coder` can no longer edit any test under `.claude/hooks`. Next: merge, restart the session, then the live probes of slice 4 (criteria 1, 2, 3, 6, 12) on the owner's explicit command, with the draft pull request in `pf-improvements` closed by the owner.
 - 2026-12-19: slice 4 run on the owner's explicit command after #129 merged and the session restarted; draft pull request #153 closed by the owner without merging; the `ask` answer is unresolved; Code Puppy git limits stay text-only (follow-up `pf-base`, owner).
 - 2026-12-19: plan checkboxes for slices 3 and 4 and the validation checklist ticked after verification, except the hook-tests item, which stays open until the reverted-tree run (the `ask` probe also remains open).
-
+- 2026-12-19: the hook suite ran on the reverted tree (the first parent of the #129 merge, `8f720ff`): 1086 passed. The hook-tests validation check is ticked; the `ask` probe and slice 5 remain open.
