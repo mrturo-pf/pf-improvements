@@ -1157,7 +1157,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/134",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-059-code-puppy-enforcement/plan.md",
-      "next_action": "Registered 2026-12-20. Waits for the owner to approve the brief; then slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a."
+      "next_action": "Registered 2026-12-20; ordered after IMP-055 by owner order. Waits for the owner to approve the brief; then slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a."
     }
   ]
 }

@@ -56,10 +56,10 @@ Level L (technical gate, 2026-12-20): it decides how a second runtime enforces w
 
 ## Cost
 
-$0 infrastructure; effort about half a day for the inventory and the table (inferred); implementation depends on the outcome. Cheaper alternative considered: keep the text-only limits; this is not a cost-free option, because it needs the owner's explicit acceptance of a residual against the shared policy (`runtime-boundaries.md` lines 3 and 4). Until this lands, a Code Puppy `pf-coder` can commit, push and use `gh` with the stored token.
+$0 infrastructure; effort about half a day for the inventory and the table (inferred); implementation depends on the outcome. Cheaper alternative considered: keep the text-only limits (the current state, which the owner accepts until this lands); this is not a cost-free option, because it needs the owner's explicit acceptance of a residual against the shared policy (`runtime-boundaries.md` lines 3 and 4). Until this lands, a Code Puppy `pf-coder` can commit, push and use `gh` with the stored token.
 
 ## Debt with owners
 
 - Discovered in `IMP-054` (its slice 5 close-out), 2026-12-20; owner `pf-base`.
-- Order: it touches `scripts/sync-agents.py`, `runtime-boundaries.md` and `hardening-status.md`, the same files as `IMP-058` and `IMP-055` slice 1a, so it never runs in parallel with them; proposed queue position after both, the owner decides the rank. Slice 1 (the inventory) is read-only and can run earlier.
-- Open for the owner: whether to stop generating the shell-capable Code Puppy adapters now as containment while the inventory runs, and whether Code Puppy is used at all in this workspace (if not, the smallest outcome is to keep only adapters without a shell, or none).
+- Order: it touches `scripts/sync-agents.py`, `runtime-boundaries.md` and `hardening-status.md`, the same files as `IMP-058` and `IMP-055` slice 1a, so it never runs in parallel with them. Owner decision 2026-12-20: Project `Queue rank` 7, directly after `IMP-055`. Slice 1 (the inventory) is read-only and can run earlier.
+- Owner decisions 2026-12-20: (1) the shell-capable Code Puppy adapters are NOT stopped now; the interim exposure is accepted until this item lands. (2) Code Puppy is not the normal runtime, but it is the contingency when Claude Code is unavailable, so the adapters must stay available and prepared: "not generated for Code Puppy" is acceptable only for an agent the contingency does not need; every agent the contingency needs must be either enforced or an accepted, dated text-only residual.
