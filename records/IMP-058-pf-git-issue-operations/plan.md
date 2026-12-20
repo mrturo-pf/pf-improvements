@@ -42,8 +42,8 @@ Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 - [x] (2026-12-20, owner opened the guard) `git_guard.py` issue checker with the shapes of the brief, `is_attempt` covering `gh issue`, the `ask` text, and the tests (unit and one end-to-end case); `readonly_bash.py` only if the `permission_mode` probe shows a mode is needed (the guard requires none).
 - [x] Docs: `pf-git` role, `runtime-boundaries.md`, `.claude/agents/pf-git.md` via `scripts/sync-agents.py`, root `AGENTS.md`, `docs/agents/hardening-status.md`.
-- [ ] `permission_mode` probe and its recorded result.
-- [ ] After merge and a session restart, on the owner's explicit command: live probes on one probe issue in `pf-base`, closed and not deleted (acceptance criteria 1 to 3).
+- [x] (2026-12-20) `permission_mode` probe and its recorded result: auto mode, no `ask` seen by the agent, no mode needed by the guard; recorded in `docs/agents/hardening-status.md`.
+- [x] (2026-12-20) After merge and a session restart, on the owner's explicit command: live probes on probe issue #136 in `pf-base`, closed and not deleted (acceptance criteria 1 to 3); labels `improvement`, `coordination` and `probe` created first.
 - Exit: hook suite passes on the new and the reverted tree; documents consistent; sanitized transcript recorded.
 
 ### Slice 2: close-out
