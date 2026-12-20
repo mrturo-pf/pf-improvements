@@ -171,3 +171,16 @@ Impersonation is performed with the owner's own credential, so the service accou
 - Neon mutation (slice 2), Cloud Run deploys and traffic changes (slice 1b needs its own intake), label changes, Scheduler `UpdateJob`, `CreateJob` and `DeleteJob`, Secret Manager writes, `setIamPolicy`, service accounts and keys, and any class the intake does not approve.
 
 Discovered in: `IMP-053` intake review, 2026-12-14. Registered 2026-12-14 at the owner's request; reopened as an agent on 2026-12-14.
+
+## Owner decisions recorded (2026-12-20)
+
+Answered by the owner in conversation, accepting the proposals made to him:
+
+- 2 Credential source: option (b), a named configuration in the default directory, no copy.
+- 3 Residual risk: re-accepted in writing with the boundary wording of "Risks" above, unchanged (impersonation uses the owner's own credential; a bypass of the wrapper or hook acts with the owner's permissions; the machine as a whole is not protected).
+- 4 Cost: slice 1a is cut to the Scheduler part only (about 1.5 to 3 days); the API Gateway class becomes a separate slice with its own intake, after `IMP-043` has a procedure.
+- 5 Project-wide grant: decided after the pre-gate count of non-PF Scheduler jobs; default is not to accept it.
+- 7 Permission mode: normal mode with a per-command confirmation (not auto); acceptance criterion 12 is probed in that mode.
+- 8 Token-creator Data Access logs: enabled; the cost is measured in the pre-gate and the logs are turned off if it is not small.
+- 9 `RunJob` minimum interval: 5 minutes.
+- 10 Slice 1b waits for `IMP-048` and `IMP-036`.
