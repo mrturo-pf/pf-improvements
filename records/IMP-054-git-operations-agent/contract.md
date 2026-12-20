@@ -1,8 +1,8 @@
-# IMP-054: git operations contract (draft)
+# IMP-054: git operations contract
 
 Date: 2026-12-18
 
-Status: draft; the owner agreed on five proposals (section 9), but the contract as a whole is not approved. Written from the brief, the plan and a read of the current `pf-coder` guard (`.claude/hooks/coder_guard.py`) and role (`.agents/roles/pf-coder.md`). It is the slice 1 contract of the plan. Nothing here is implemented, and no guard file is changed by it.
+Status: approved 2026-12-19 with the section 11 amendments; implemented in pf-base #129. Original status (2026-12-18): draft; the owner agreed on five proposals (section 9), but the contract as a whole was not approved. Written from the brief, the plan and a read of the current `pf-coder` guard (`.claude/hooks/coder_guard.py`) and role (`.agents/roles/pf-coder.md`). It is the slice 1 contract of the plan.
 
 ## 1. Who may do what
 
@@ -55,7 +55,7 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 
 - Long flags only, each once, no positionals, no redirections, no path to `gh`, no wrapper. Deliberate deviation from "unchanged": `--head` uses the same branch pattern as `push` and refuses `main` and `HEAD`, so the form gets strictly narrower.
 - `--base main` only; `--head` a plain branch name; title and body a single line without `@`.
-- The hook answers with an "ask", so the user is prompted every time (whether the prompt appears for `git commit` and `git push` as well is a slice 1 probe, not assumed).
+- The hook answers with an "ask", so the user is prompted every time (whether the prompt appears for `git commit` and `git push` as well is a slice 1 probe, not assumed). (2026-12-19: probed outside auto mode, commit, push and `gh pr create` each prompted and the owner denied them; auto mode unresolved, owner follow-up; see slice4-probes.md)
 - It never merges, approves, closes, edits or comments (`gh pr merge|review|close|edit|comment` stay with the user), and never creates issues.
 
 ## 8. Guard design constraints
@@ -71,15 +71,15 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 1. `settings.local.json`: remove `git checkout *` (it can discard uncommitted work and has no guard behind it; use `git switch *` to change branch); keep `git add *`. The owner applies it on the owner's machine; no agent edits that file.
 2. Sync: the git agent may run `git fetch` (no quoted command needed, it does not change the working tree) and `git pull --ff-only` (only with a clean tree; it fails and does nothing if it is not a fast-forward). Any other `pull` form is refused.
 3. `--amend` is refused always: a new commit every time, because an amend changes content the reviewer already saw and forces the guard to know what is pushed. Extra commits are squashed at merge where the repository allows it.
-4. Prompts: the confirmation prompt is not assumed from the harness (today `pf-coder`'s hook lets `commit` and `push` through without asking; only `gh pr create` asks). The git agent's hook must ask on every `push` and every `gh pr create`; `commit` relies on the quoted user command and the staged-set rule. The live probe of today's behavior is still to run (slice 1), on the owner's explicit command and in a probe repository.
+4. Prompts: the confirmation prompt is not assumed from the harness (today `pf-coder`'s hook lets `commit` and `push` through without asking; only `gh pr create` asks). The git agent's hook must ask on every `push` and every `gh pr create`; `commit` relies on the quoted user command and the staged-set rule. The live probe of today's behavior is still to run (slice 1), on the owner's explicit command and in a probe repository. (2026-12-19: probed outside auto mode, commit, push and `gh pr create` each prompted and the owner denied them; auto mode unresolved, owner follow-up; see slice4-probes.md)
 5. Gates: the orchestrator runs them with `pf-product-owner` and `pf-tech-lead` (Level L), after a `pf-thinker` recommendation, with `pf-security-reviewer` on the design (it touches guard files). They run now, once PR #146 and PR #147 are merged so the gates read the current contract. The owner records the approval; no agent writes it. Slices 3 and 4 wait for that approval.
 
 ## 10. Still open
 
-- The live probe of the confirmation prompt for `git commit`, `git push` and `gh pr create` (needs the owner's command and a probe repository).
-- The rulesets of the organization and whether every repository requires the same checks (not read on 2026-12-18).
+- The live probe of the confirmation prompt for `git commit`, `git push` and `gh pr create` (needs the owner's command and a probe repository). (2026-12-19: probed outside auto mode, commit, push and `gh pr create` each prompted and the owner denied them; auto mode unresolved, owner follow-up; see slice4-probes.md)
+- The rulesets of the organization and whether every repository requires the same checks (not read on 2026-12-18; done 2026-12-20, see the 2026-12-20 entry of `plan.md`).
 
-## 11. Amendments from the gates (2026-12-18, proposals pending the owner's approval of the item)
+## 11. Amendments from the gates (2026-12-18, proposals pending the owner's approval of the item; approved 2026-12-19)
 
 - Every write shape takes one mandatory, absolute `-C` that resolves inside the workspace (never the runner sibling) and is a repository top level; `add` paths resolve against it.
 - The shape list is an exact-shape allowlist only; abbreviated long options (`--forc`) are not accepted by construction.
@@ -93,3 +93,16 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 ## 12. Amendment (2026-12-19): issue operations move to IMP-058
 
 In section 1, the row "`gh pr merge`, every other `gh` command, creating issues | the user" and the sentence "never creates issues" in section 7 are superseded, once `records/IMP-058-pf-git-issue-operations/` is accepted, for the allowlisted `gh issue` verbs (create, edit, comment, close, reopen, pin, unpin, lock, unlock; labels) on `mrturo-pf/pf-base` only: those verbs leave that row. `gh pr merge`, every other `gh` command, delete and transfer stay with the user. Until then the text above stands. Nothing above was rewritten.
+
+## 13. Close-out (2026-12-19)
+
+The contract was approved with the section 11 amendments and implemented in pf-base #129. Slice 4 probed the prompts outside auto mode (see `slice4-probes.md`): `commit`, `push` and `gh pr create` each prompted and the owner denied them. Auto mode is unresolved and stays an owner follow-up, as do the organization rulesets and the `gh run list` pre-push check.
+
+The plan change log of 2026-12-19 records the acceptances below.
+
+- Technical acceptance: ACCEPTED WITH CONDITIONS.
+- Product acceptance: ACCEPTED WITH CONDITIONS.
+- The owner accepted the criterion 6 shortfall (the `ask` was reported by the owner outside auto mode only) and the criterion 9 deviation.
+- The owner owns the follow-ups (the `ask` inside auto mode and the `gh run list` pre-push check; the organization rulesets check was done 2026-12-20) and accepted slice 5.
+- Decision (owner, 2026-12-19, replaces the earlier policy "publish only outside auto mode"): `pf-git` also works in auto mode. In auto mode the classifier may answer the `ask` (likely, not proven), so the human confirmation is not guaranteed there; the owner accepts this residual. Remaining controls: the owner's quoted command, the hook's command and branch checks, branch protection and the reviewers. The `ask` probe inside auto mode stays with the owner.
+- Update 2026-12-20: slice 5 closed by the owner's order (Project status Released); the organization rulesets check is done (see `plan.md`).
