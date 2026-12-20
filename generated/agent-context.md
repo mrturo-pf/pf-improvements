@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `68`
+- Items: `69`
 
 ## Improvement references
 
@@ -621,3 +621,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-19. Waits for the IMP-054 acceptance (slice 5); then slice 1 (guard implementation, the owner opens the guard).
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-058-pf-git-issue-operations/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/130
+
+### IMP-059 — code-puppy-enforcement
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-20. Waits for the owner to approve the brief; then slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-059-code-puppy-enforcement/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/134

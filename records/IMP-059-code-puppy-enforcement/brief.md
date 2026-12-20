@@ -1,0 +1,65 @@
+# Brief: Code Puppy enforcement of the agent limits
+
+Date: 2026-12-20
+
+Status: intake gates returned 2026-12-20 (product: approved with conditions; technical: approved with conditions, re-levelled to L); conditions applied; not yet approved by the owner
+
+Level: L
+
+Scope: Decide and, if approved, implement how the agent limits that Claude Code enforces with hooks are enforced, or explicitly not offered, in Code Puppy (`.wibey`).
+
+Related artifacts: `records/IMP-054-git-operations-agent/brief.md`; `records/IMP-054-git-operations-agent/contract.md`; `pf-base` `.agents/shared/runtime-boundaries.md`
+
+Approved: pending (the owner records it)
+
+Superseded-by: none
+
+Type: security
+
+## Objective
+
+Close the gap that Code Puppy has no hook for any agent: today its read-only, no-git and guard-file limits are text in the role, not enforcement. Choose one outcome per agent: enforced by a Code Puppy mechanism, or not generated for Code Puppy at all.
+
+## Level rationale
+
+Level L (technical gate, 2026-12-20): it decides how a second runtime enforces what each agent may do, which `.agents/shared/change-levels.md` treats as a security control, and `scripts/sync-agents.py` is a guard file. The product gate proposed M; the technical level stands.
+
+## Non-objectives
+
+- No change to the Claude Code hooks or roles.
+- No new hook or permission mechanism in this item: if the inventory shows one is needed, register a separate L item. Guard-file edits (`scripts/sync-agents.py`) happen only at the owner's order.
+- No new agent and no widening of any agent's authority.
+- No product-facing command.
+
+## Affected repositories
+
+`pf-base` (the adapters in `.agents/`, `scripts/sync-agents.py`, `.agents/shared/runtime-boundaries.md`).
+
+## Scope
+
+1. Inventory what Code Puppy can enforce (the `tools:` allowlist, `permissionMode`, hooks if any) from its own documentation (source and version recorded), not from memory. Live probes can only be run by the owner (Code Puppy has no runtime here) and are marked [OP].
+2. A table with one row per agent, `pf-coder`'s no-git limit and each read-only agent individually: enforced (documentation source plus one live probe result; documentation alone counts as text-only), text-only residual (owner acceptance, with date), or not generated for Code Puppy (explicit owner consent per agent).
+3. Apply the outcome, only after the owner approves the table in writing: `scripts/sync-agents.py`, the shared boundaries text, deletion of any stale `.wibey/agents/*.md`, and a check that the `pf-orchestrator` role and the root `AGENTS.md` delegation text still hold for a reduced Code Puppy roster.
+
+## Constraints
+
+- Public repository: no credentials or account identifiers in any artifact.
+- Guard files are edited only at the owner's order.
+- Do not claim enforcement that was not probed live.
+
+## Acceptance criteria
+
+1. The table of agents against Code Puppy enforcement (enforced, text-only, not generated) is recorded with its evidence: a documentation source and version for each mechanism, plus one live probe per "enforced" cell.
+2. Every agent whose limit cannot be enforced in Code Puppy is either not generated there (owner consent) or documented as text-only with the owner's dated acceptance, as a residual against `runtime-boundaries.md` lines 3 and 4 ("prompts are not a substitute for enforcement").
+3. `python3 scripts/sync-agents.py` exits 0 and a second run leaves `git status` clean; the Code Puppy roster equals the expected roster minus the Claude-only agents and matches the table; the hook suite passes (`uv run --no-project --with pytest python -m pytest -q .claude/hooks/tests`), including `test_agents_hook_drift.py`.
+4. The result is recorded in `docs/agents/hardening-status.md`, and `runtime-boundaries.md` states the Code Puppy outcome and accepted residual per agent, with no line claiming enforcement that was not probed.
+
+## Cost
+
+$0 infrastructure; effort about half a day for the inventory and the table (inferred); implementation depends on the outcome. Cheaper alternative considered: keep the text-only limits; this is not a cost-free option, because it needs the owner's explicit acceptance of a residual against the shared policy (`runtime-boundaries.md` lines 3 and 4). Until this lands, a Code Puppy `pf-coder` can commit, push and use `gh` with the stored token.
+
+## Debt with owners
+
+- Discovered in `IMP-054` (its slice 5 close-out), 2026-12-20; owner `pf-base`.
+- Order: it touches `scripts/sync-agents.py`, `runtime-boundaries.md` and `hardening-status.md`, the same files as `IMP-058` and `IMP-055` slice 1a, so it never runs in parallel with them; proposed queue position after both, the owner decides the rank. Slice 1 (the inventory) is read-only and can run earlier.
+- Open for the owner: whether to stop generating the shell-capable Code Puppy adapters now as containment while the inventory runs, and whether Code Puppy is used at all in this workspace (if not, the smallest outcome is to keep only adapters without a shell, or none).
