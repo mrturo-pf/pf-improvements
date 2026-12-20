@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 
-Status: intake approved by the owner 2026-12-19; the brief is not yet frozen
+Status: approved 2026-12-20; the brief is frozen 2026-12-20; corrections from here on are dated amendments or a superseding brief, not rewrites
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: On the owner's quoted explicit command, `pf-git` runs a fixed allowlist o
 
 Related artifacts: `records/IMP-054-git-operations-agent/brief.md`; `records/IMP-054-git-operations-agent/contract.md` (sections 1 and 7, amended 2026-12-19); `docs/agents/hardening-status.md` in `pf-base`
 
-Approved: pending (the owner records it when the brief is frozen)
+Approved: 2026-12-20 by the owner (conversation, "Lo apruebo, registra tu como tal"), with the conditions of the intake gates of 2026-12-19
 
 Superseded-by: none
 
@@ -74,7 +74,7 @@ The `ask` text must show the verb, the repository, the issue number, the full ti
 
 ## Constraints
 
-- Blocked by the acceptance of `IMP-054` (its slice 5).
+- Blocked by the acceptance of `IMP-054` (its slice 5): released 2026-12-20, no longer blocking.
 - Never in parallel with `IMP-055` slice 1a or any other change to `.claude/hooks`, `settings.json` or the roster.
 - Proposed Queue rank: right after `IMP-054` and before `IMP-055` (it delays `IMP-055` by 1 to 2 days, inferred); roadmap position "3c2". The Project rank is set by the owner.
 - Public repository: no credentials, tokens or account identifiers in any artifact or transcript.
