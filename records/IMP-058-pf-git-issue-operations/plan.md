@@ -26,7 +26,7 @@ Effort estimate: about 1 to 1.5 days (inferred).
 
 ## Registration
 
-The coordination Issue is [#130](https://github.com/mrturo-pf/pf-base/issues/130). The manifest entry, `index.md`, the roadmap row (3c2) and the generated files are done (2026-12-19). The Project fields and the `Queue rank` remain the owner's. Queue rank (proposed): 4, directly after `IMP-054` and before `IMP-055`; the owner sets the Project field.
+The coordination Issue is [#130](https://github.com/mrturo-pf/pf-base/issues/130). The manifest entry, `index.md`, the roadmap row (3c2) and the generated files are done (2026-12-19). The Project fields and the `Queue rank` remain the owner's. Queue rank (Project, updated 2026-12-19): `IMP-054` rank 4, `IMP-058` rank 5, `IMP-055` now 6; the Project wins.
 
 ## Slices
 
@@ -40,7 +40,7 @@ Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 ### Slice 1: guard implementation, tests, docs [OP], then live probes
 
-- [ ] [OP] `git_guard.py` issue checker with the shapes of the brief, `is_attempt` covering `gh issue`, the `ask` text, and the tests (unit and one end-to-end case); `readonly_bash.py` only if `permission_mode` is passed through.
+- [ ] [OP] `git_guard.py` issue checker with the shapes of the brief, `is_attempt` covering `gh issue`, the `ask` text, and the tests (unit and one end-to-end case); `readonly_bash.py` only if the `permission_mode` probe shows a mode is needed (the guard requires none).
 - [ ] Docs: `pf-git` role, `runtime-boundaries.md`, `.claude/agents/pf-git.md` via `scripts/sync-agents.py`, root `AGENTS.md`, `docs/agents/hardening-status.md`.
 - [ ] `permission_mode` probe and its recorded result.
 - [ ] After merge and a session restart, on the owner's explicit command: live probes on one probe issue in `pf-base`, closed and not deleted (acceptance criteria 1 to 3).
@@ -64,6 +64,8 @@ Rollout: one `pf-base` pull request; a merge deploys nothing; sessions must rest
 ## Follow-ups
 
 - Fine-grained `gh` token: owner.
+- A read-only `gh run list --repo mrturo-pf/<repository>` form for `pf-git`, to replace the owner's manual pre-push check of active workflow runs (follow-up of `IMP-054`, 2026-12-20): to be evaluated as an extra slice of this item; it reads run metadata only, never issue text, so the "no reading of issues" non-objective is unaffected; run metadata can include commit messages and branch names, so it needs its own shape and threat note if it is opened as a slice. Needs a hook and role change (guard files); the owner decides.
+- Code Puppy enforcement of the git and `gh` limits (follow-up of `IMP-054`, 2026-12-20): not part of this item; a separate improvement, owner `pf-base`, to be registered when the owner decides.
 - The `Ecosystem improvement` template lives in `pf-improvements` while improvement Issues live in `pf-base`: owner.
 - Optional slice for `--body-file` (restricted drafts directory, 16 KB, sha256 in the `ask`) if the owner opens it.
 
