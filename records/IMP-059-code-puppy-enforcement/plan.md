@@ -1,0 +1,43 @@
+# Plan: Code Puppy enforcement of the agent limits
+
+Date: 2026-12-20
+
+Status: intake gates returned 2026-12-20; conditions applied; not yet approved by the owner
+
+Level: L
+
+Scope: Ordered slices to inventory and settle Code Puppy enforcement of the agent limits.
+
+Related artifacts: `brief.md`; `records/IMP-054-git-operations-agent/brief.md`
+
+Approved: pending (the owner records it)
+
+## Dependencies
+
+- Blocked by: the `IMP-054` close-out and the merge of pf-base pull request #133 (`gh run list`); never in parallel with `IMP-058` or `IMP-055` slice 1a (same files).
+- Blocks: none.
+
+## Slices
+
+### Slice 1: inventory and decision table
+
+- [ ] Read Code Puppy's own documentation for the `tools:` allowlist, `permissionMode` and hooks; record the source and version.
+- [ ] [OP] Live probes in Code Puppy, run by the owner: one per cell claimed as enforced. Documentation alone counts as text-only.
+- [ ] Table: each agent individually (including `pf-coder`'s no-git limit) against enforced, text-only (owner acceptance, dated) or not generated (owner consent).
+- [ ] Stop: slice 2 starts only after the owner approves the table in writing. If a new hook or permission mechanism is needed, register a separate L item.
+
+### Slice 2: apply [OP]
+
+- [ ] The owner opens the guard files. Update `scripts/sync-agents.py` and `.agents/shared/runtime-boundaries.md` per the table; delete any stale `.wibey/agents/*.md`.
+- [ ] Check that the `pf-orchestrator` role and the root `AGENTS.md` delegation text hold for the reduced Code Puppy roster.
+- [ ] `sync-agents.py` exits 0 and a second run is clean; hook suite passes; record the result in `docs/agents/hardening-status.md`. The acceptance gate closes the item (no separate close-out slice).
+
+## Validation checklist
+
+- [ ] Every claim of enforcement was probed live (owner-run).
+- [ ] Acceptance criteria 1 to 4 of the brief checked.
+- [ ] Documentation links and language checks pass.
+
+## Change log
+
+- 2026-12-20: intake draft from the `IMP-054` close-out follow-ups. Product gate: APPROVED WITH CONDITIONS (slice 1 ends in a table and a stop; no new mechanism; `pf-coder` and each read-only agent in the table; live probe for any "enforced"; owner consent to drop an agent; place after `IMP-058` and `IMP-055`). Technical gate: APPROVED WITH CONDITIONS and re-levelled to L (acceptance criteria rewritten as checkable, probes marked [OP], dependencies fixed, orchestrator and `AGENTS.md` delegation check and stale-adapter deletion added, the text-only alternative restated as an owner-accepted residual). All applied.
