@@ -31,7 +31,7 @@ Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part
 
 ### Step 1: decisions and pre-gate checks (first)
 
-- [ ] The owner records, in writing, decision 3 (re-acceptance of the residual risk with the boundary wording of the brief) and decision 4 (cost cap for slice 1a, or a cut to the Scheduler part), and answers decisions 2 (credential source, recommended option b), 5 (project-wide grant), 7 (permission mode), 8 (Data Access logs), 9 (`RunJob` minimum interval), and 10 (whether 1b waits for `IMP-048` and `IMP-036`).
+- [x] (2026-12-20, see "Owner decisions recorded" in the brief; decision 5 stays open until the pre-gate count) The owner records, in writing, decision 3 (re-acceptance of the residual risk with the boundary wording of the brief) and decision 4 (cost cap for slice 1a, or a cut to the Scheduler part), and answers decisions 2 (credential source, recommended option b), 5 (project-wide grant), 7 (permission mode), 8 (Data Access logs), 9 (`RunJob` minimum interval), and 10 (whether 1b waits for `IMP-048` and `IMP-036`).
 - [ ] [OP] Scheduler pre-gate script, prepared by `pf-coder` under the `workflow.md` script flow: throwaway service account and custom role (pause, resume, `RunJob`, no `jobs.update`), `testIamPermissions`, a resource-name condition with two probe jobs, a sanitized count of non-PF Scheduler jobs, and the check of whether the owner's own role already includes `iam.serviceAccounts.getAccessToken`.
 - [ ] [OP] API Gateway pre-gate probes (after `IMP-043` has a procedure): gateway permission set, resource-level binding on a probe API and gateway with denial on a second API, whether `actAs` is required, and a config create plus rollback on the probe.
 - [ ] [OP] Whether the default ADC can be revoked or impersonated.
@@ -104,6 +104,8 @@ Rollback: revert the `pf-base` pull request (the hook suite must pass on the rev
 - 2026-12-15: plan created after intake round 4 (product and technical: APPROVE WITH CONDITIONS to rank slice 1a only, Queue rank 23). Approved remains pending.
 - 2026-12-15: position set by the owner at Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`; the gateway dependency on `IMP-043` is satisfied by the order.
 - 2026-12-18: `IMP-053` was accepted and closed; its unknown-agent fail-closed fix is verified (step 3) and the prerequisite "`IMP-053` accepted" is met. See "Prerequisites update" below. Everything else stays open.
+
+- 2026-12-20: the owner decided 2, 3, 4, 7, 8, 9 and 10 (brief, "Owner decisions recorded"): slice 1a is cut to the Scheduler part; the gateway class moves to its own slice. Steps 6 and 7 (API Gateway) are therefore out of 1a until a new intake. Next: the Scheduler pre-gate script.
 
 ## Prerequisites update (2026-12-18)
 
