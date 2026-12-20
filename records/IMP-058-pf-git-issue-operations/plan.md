@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 
-Status: intake approved 2026-12-19; provisional until the brief is frozen
+Status: approved 2026-12-20; the brief is frozen; slice 1 code written and reviewed, live probes pending
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: Ordered slices to let `pf-git` run a fixed allowlist of `gh issue` operat
 
 Related artifacts: `brief.md`; `records/IMP-054-git-operations-agent/contract.md`
 
-Approved: pending (the owner records it when the brief is frozen)
+Approved: 2026-12-20 by the owner (conversation, "Lo apruebo, registra tu como tal")
 
 Superseded-by: none
 
@@ -18,7 +18,7 @@ Effort estimate: about 1 to 1.5 days (inferred).
 
 ## Dependencies
 
-- Blocked by: acceptance of `IMP-054` (its slice 5).
+- Blocked by: none (`IMP-054` released 2026-12-20).
 - Never in parallel with `IMP-055` slice 1a or any other change to `.claude/hooks`, `settings.json` or the roster.
 - Proposed Queue rank: right after `IMP-054`, before `IMP-055` (delays `IMP-055` by 1 to 2 days, inferred); roadmap position "3c2"; the Project rank is set by the owner.
 - Guard files are [OP]: `pf-coder` cannot write them; the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice.
@@ -40,8 +40,8 @@ Each slice is sized for one `pf-coder` run unless marked [OP] (owner action).
 
 ### Slice 1: guard implementation, tests, docs [OP], then live probes
 
-- [ ] [OP] `git_guard.py` issue checker with the shapes of the brief, `is_attempt` covering `gh issue`, the `ask` text, and the tests (unit and one end-to-end case); `readonly_bash.py` only if the `permission_mode` probe shows a mode is needed (the guard requires none).
-- [ ] Docs: `pf-git` role, `runtime-boundaries.md`, `.claude/agents/pf-git.md` via `scripts/sync-agents.py`, root `AGENTS.md`, `docs/agents/hardening-status.md`.
+- [x] (2026-12-20, owner opened the guard) `git_guard.py` issue checker with the shapes of the brief, `is_attempt` covering `gh issue`, the `ask` text, and the tests (unit and one end-to-end case); `readonly_bash.py` only if the `permission_mode` probe shows a mode is needed (the guard requires none).
+- [x] Docs: `pf-git` role, `runtime-boundaries.md`, `.claude/agents/pf-git.md` via `scripts/sync-agents.py`, root `AGENTS.md`, `docs/agents/hardening-status.md`.
 - [ ] `permission_mode` probe and its recorded result.
 - [ ] After merge and a session restart, on the owner's explicit command: live probes on one probe issue in `pf-base`, closed and not deleted (acceptance criteria 1 to 3).
 - Exit: hook suite passes on the new and the reverted tree; documents consistent; sanitized transcript recorded.
@@ -70,5 +70,7 @@ Rollout: one `pf-base` pull request; a merge deploys nothing; sessions must rest
 - Optional slice for `--body-file` (restricted drafts directory, 16 KB, sha256 in the `ask`) if the owner opens it.
 
 ## Change log
+
+- 2026-12-20: the owner approved and froze the brief. Slice 1 code, tests (hook suite 1189 passed) and documents written; reviewers run; commit and pull request on the owner's explicit authorization. Still owed by the owner after merge and a session restart: the `permission_mode` probe and the live probes (acceptance criteria 1 to 3).
 
 - 2026-12-19: intake. Product role APPROVED WITH CONDITIONS (Level M); technical role APPROVED WITH CONDITIONS and re-levelled to L. Owner decisions: transfer and delete excluded, `pf-base` only, one-line forms first, no assignees, no `settings.json` ask rule, before `IMP-055`, the six labels. Approved remains pending until the brief is frozen.

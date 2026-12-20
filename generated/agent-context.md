@@ -618,7 +618,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-19. Waits for the IMP-054 acceptance (slice 5); then slice 1 (guard implementation, the owner opens the guard).
+- Next action: Brief approved 2026-12-20; slice 1 code and docs delivered in a pf-base pull request. After merge and a session restart: the permission_mode probe and the live probes on one probe issue (owner), then close-out.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-058-pf-git-issue-operations/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/130
 
