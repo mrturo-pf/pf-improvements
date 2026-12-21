@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `70`
+- Items: `71`
 
 ## Improvement references
 
@@ -639,3 +639,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Approved 2026-12-20 for the reduced cut (checkpoint, follow-up, reminder proposals, scope-change control, release checklist, one-line retrospective). Waits for IMP-055 slice 1a; the owner sets the Project Queue rank (directly after IMP-055, before IMP-059). Not in parallel with IMP-055, IMP-058 or IMP-059.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-060-orchestrator-project-management/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/138
+
+### IMP-061 — agent-naming
+
+- Level: `L`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`, `pf-svc-gateway-proxy`, `pf-db`
+- Next action: Intake gates approved with conditions 2026-12-21 (conditions applied in the brief). Ordered directly after IMP-060 and before IMP-059 (the owner sets the Project Queue rank). The plan is drafted and awaits the owner's review. Starts only after IMP-055 slice 1a and IMP-060 are released; phase 1 (prefix) ships alone, then phase 2 (new names). Not in parallel with IMP-055, IMP-058, IMP-059 or IMP-060.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-061-agent-naming/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/139
