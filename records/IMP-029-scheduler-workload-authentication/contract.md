@@ -231,3 +231,5 @@ Unchanged: issuer classification, WORKLOAD_AUDIENCE, the 401 and 502 rows, the r
 ## 14. Amendment 2 (IMP-053, 2026-12-18)
 
 A documentation line only; no contract behavior changes. The read-only cloud identity of `IMP-053` is control plane only: it is never a workload principal, never appears in `workload_policy`, never holds Cloud Run invoke on any PF service, and never sends `X-PF-*` headers. Its only access is the read permissions of its custom role, through the `pf-cloud-reader` wrapper.
+
+The Scheduler operator (`pf-cloud-operator`, `IMP-055`) is likewise a control-plane identity only: it is never in `workload_policy`, never holds invoke permission on any PF service, and never sends `X-PF-*` headers. This is a documentation line only; no contract behavior changes.
