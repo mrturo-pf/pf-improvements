@@ -103,7 +103,7 @@ Criterion 14 (`IMP-043` drift check on gateway apply) is out of 1a.
 
 ## 7. Still open
 
-- **Default ADC check [OP]:** an owner follow-up before the acceptance gate: whether the default ADC can be revoked or impersonated, to narrow the bypass in section 3. It may change the residual wording. Needs an owner-run script.
+- **Default ADC check: DECIDED 2026-12-21, not narrowed.** The owner confirmed a default ADC file exists on the machine and decided not to revoke it nor to make it impersonate a limited account; the residual in section 3 (a program that reads the default ADC acts with the owner's permissions) is accepted as written.
 - **Data Access log cost:** measured in Billing after enabling, with the log view named (decision 8).
 - **Idempotency of each hard-coded `RunJob` target:** checked, or the owner's acceptance recorded, before the first live `RunJob`; whether missed runs are replayed stays unverified [U].
 - **`resume` after an incident pause:** `resume` would undo a pause the owner made during an incident. `workflow.md` must say that the owner confirms the job is not held for an incident before a resume.
@@ -129,7 +129,7 @@ Gate status: **reviewed, conditions open** (2026-12-21, section 9). The boxes be
 - [ ] Is normal permission mode plus the per-command `ask` enough, and how is it probed in a subagent (hardening-status item 9)?
 - [ ] Token-creator Data Access logs: keep them on, and which log view the read agent uses to attribute the human?
 - [ ] 5 minute `RunJob` interval measured against the last attempt time: where is that attempt time read, and does it survive a wrapper restart?
-- [ ] Order against `IMP-054` (shared `pf-base` files) and the default-ADC check before step 4.
+- [ ] Order against `IMP-054` (shared `pf-base` files) before step 4; the default-ADC check is decided (not narrowed, residual accepted).
 
 ## 9. Gate reviews and owner decisions (2026-12-21)
 

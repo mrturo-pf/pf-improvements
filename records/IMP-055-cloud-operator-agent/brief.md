@@ -104,7 +104,7 @@ Before the decision gate, the owner runs one reviewed Cloud Shell script prepare
 2. (Extended) Record a sanitized count of non-PF Scheduler jobs in the project, so decision 5 is made with the facts. A project-level binding with a condition on `resource.name`, two paused probe jobs with a harmless target, and a pause or resume probe on each: the allowed job succeeds, the other returns `PERMISSION_DENIED`. If conditions are unsupported, record that the grant is project-wide.
 3. Repeat with the owner's token-creator binding removed, to check whether the owner's own role already includes `iam.serviceAccounts.getAccessToken` (if it does, criterion 4 cannot pass as written).
 4. Gateway probes: `testIamPermissions` for the gateway permission set, a resource-level binding on a probe API and gateway with denial on a second API, whether `actAs` is required, and a config create plus rollback on the probe.
-5. Whether the default ADC can be revoked or impersonated to narrow the bypass noted in the residual risk.
+5. Whether the default ADC can be revoked or impersonated to narrow the bypass noted in the residual risk. ANSWERED 2026-12-21: a default ADC exists; the owner decided not to narrow it and accepted the residual as written.
 
 ## Revisit and start conditions
 
