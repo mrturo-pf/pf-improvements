@@ -1088,7 +1088,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/116",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md",
-      "next_action": "Slice 1a closed with owner waivers on 2026-12-21; the owner deletes the probe job and removes its alias (pending)."
+      "next_action": "Slice 1a is closed with owner waivers (2026-12-21); the probe job deletion and alias removal are done (owner-reported); the docs checklist and the coordination Issue update remain."
     },
     {
       "id": "IMP-056",
