@@ -87,7 +87,7 @@ Product (`pf-product-owner`):
 
 ## Owner decisions (2026-12-21, conversation)
 
-- Order: directly after `IMP-060` and before `IMP-059` (Project rank 8; `IMP-059` moves to 9). The owner sets the Project rank. Starts only after `IMP-055` slice 1a and `IMP-060` are released.
+- Order: directly after `IMP-060` and before `IMP-059` (Project rank 8; `IMP-059` moves to 9). The owner sets the Project rank. Starts only after `IMP-060` is released (`IMP-055` slice 1a closed 2026-12-21, with owner waivers).
 - Equivalence table: in `.agents/README.md` first; if that does not fit, in the plan.
 - Code Puppy: renaming the agents for Code Puppy is in scope of `IMP-061` (the `.wibey/agents` adapters and any Code Puppy configuration that names an agent); `IMP-059` builds its enforcement on the final names. The plan must locate the configuration that lives outside the repository, which this review could not verify.
 - Phase 1 is released on its own as a first release (own pull request, own acceptance); phase 2 follows without other agent-configuration work in between.

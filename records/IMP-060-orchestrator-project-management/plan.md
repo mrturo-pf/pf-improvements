@@ -14,7 +14,7 @@ Approved: 2026-12-20 by the owner (conversation)
 
 ## Dependencies
 
-- Blocked by: `IMP-055` slice 1a released or closed (same role file, adapters and `sync-agents.py`; the release checklist labels its allowlist).
+- Blocked by: `IMP-055` slice 1a released or closed (satisfied: closed 2026-12-21, with owner waivers) (same role file, adapters and `sync-agents.py`; the release checklist labels its allowlist).
 - Never in parallel with `IMP-055`, `IMP-058` or `IMP-059`. Owner order: after `IMP-055`, before `IMP-059`; it does not run first if `IMP-055` stalls.
 - Blocks: none.
 

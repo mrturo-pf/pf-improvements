@@ -12,7 +12,7 @@ Related artifacts: `brief.md` (name map, conditions 1 to 12); `records/IMP-059-c
 
 ## Dependencies
 
-- Blocked by: `IMP-055` slice 1a and `IMP-060` released or closed.
+- Blocked by: `IMP-060` released or closed (`IMP-055` slice 1a closed 2026-12-21, with owner waivers).
 - Never in parallel with `IMP-055`, `IMP-058`, `IMP-059` or `IMP-060`. Owner order: directly after `IMP-060`, before `IMP-059`.
 - Blocks: `IMP-059` (it builds Code Puppy enforcement on the final names).
 

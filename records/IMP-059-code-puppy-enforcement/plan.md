@@ -14,7 +14,7 @@ Approved: pending (the owner records it)
 
 ## Dependencies
 
-- Blocked by: the `IMP-054` close-out and the merge of pf-base pull request #133 (`gh run list`); never in parallel with `IMP-058` or `IMP-055` slice 1a (same files).
+- Blocked by: the `IMP-054` close-out and the merge of pf-base pull request #133 (`gh run list`); never in parallel with `IMP-058` or `IMP-055` slice 1a (closed 2026-12-21; same files).
 - Blocks: none.
 
 ## Slices

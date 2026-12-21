@@ -75,7 +75,7 @@ The `ask` text must show the verb, the repository, the issue number, the full ti
 ## Constraints
 
 - Blocked by the acceptance of `IMP-054` (its slice 5): released 2026-12-20, no longer blocking.
-- Never in parallel with `IMP-055` slice 1a or any other change to `.claude/hooks`, `settings.json` or the roster.
+- Never in parallel with `IMP-055` slice 1a (closed 2026-12-21) or any other change to `.claude/hooks`, `settings.json` or the roster.
 - Proposed Queue rank: right after `IMP-054` and before `IMP-055` (it delays `IMP-055` by 1 to 2 days, inferred); roadmap position "3c2". The Project rank is set by the owner.
 - Public repository: no credentials, tokens or account identifiers in any artifact or transcript.
 - `settings.local.json` must hold no `gh issue` allow rule (the owner checks).
