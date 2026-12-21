@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 
-Status: proposed; intake round 4 (2026-12-15) returned APPROVE WITH CONDITIONS to rank slice 1a only; the owner set its position at Queue rank 7, after `IMP-043` and before `IMP-045` (2026-12-15); slice 1b is not ranked. Superseded for slice 1a (2026-12-21): all open decisions are answered (D20-2 to D20-10, D21-1 to D21-5, see "Owner decisions recorded"); 1a is cut to Cloud Scheduler `pause`, `resume` and `RunJob`; gate status: reviewed; conditions applied in the record; owner approval pending (see `recommendation.md`)
+Status: approved 2026-12-21 for slice 1a only (Scheduler pause, resume, RunJob); history: intake round 4 (2026-12-15) returned APPROVE WITH CONDITIONS to rank slice 1a only; the owner set its position at Queue rank 7, after `IMP-043` and before `IMP-045` (2026-12-15); slice 1b is not ranked. Superseded for slice 1a (2026-12-21): all open decisions are answered (D20-2 to D20-10, D21-1 to D21-5, see "Owner decisions recorded"); 1a is cut to Cloud Scheduler `pause`, `resume` and `RunJob`; gate status: reviewed; conditions applied in the record; owner approved 2026-12-21 (see `recommendation.md`)
 
 Decision ids: the owner decisions are cited by date-prefixed ids to stop numbering collisions: `D20-n` for the 2026-12-20 list and `D21-n` for the 2026-12-21 list (the old numbers 1 to 10 of "Open owner decisions" keep their number as `n`). Wherever this record says "slice 1a" below the 2026-12-21 cut applies: sections written before it describe the gateway-inclusive 1a and are marked "Superseded for slice 1a (2026-12-21)" or "deferred".
 
@@ -12,7 +12,7 @@ Scope: A dedicated agent performs mutating GCP operations with `gcloud` through 
 
 Related artifacts: `plan.md`; `records/IMP-053-cloud-read-agent/brief.md` (the read-only agent; its wrapper pattern and post-state verification are reused, not its wrapper); `records/IMP-054-git-operations-agent/brief.md` (same pf-base files, serialized); `workflow.md` (Cloud Shell scripts section, the current manual flow and fallback)
 
-Approved: pending
+Approved: 2026-12-21 by the owner (conversation, "Aprueba"), slice 1a (Cloud Scheduler pause, resume, RunJob) only, with the conditions of the product, technical and security reviews recorded in `recommendation.md` (sections 7 and 9). Slice 1b and the API Gateway class are not approved.
 
 Superseded-by: none
 
@@ -191,7 +191,7 @@ Answered by the owner in conversation, accepting the proposals made to him:
 
 ## Owner decisions recorded (2026-12-21)
 
-After the three gate reviews of the draft recommendation (reviewed; conditions applied in the record; owner approval pending; no approval):
+After the three gate reviews of the draft recommendation (reviewed; conditions applied in the record; owner approved 2026-12-21):
 
 - D21-1 Enforce normal mode: the operator's guard denies the wrapper line unless the hook payload `permission_mode` is the default mode (deny when the field is missing) and returns `ask` showing verb, job alias and location; the step-4 probe confirms the payload carries `permission_mode` inside a subagent.
 - D21-2 Criterion 10 N: at least 10 `RunJob` operations over 30 days, and at least 2 pause and 2 resume exercised on purpose.

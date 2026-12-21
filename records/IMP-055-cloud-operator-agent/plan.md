@@ -10,7 +10,7 @@ Scope: Ordered steps to deliver the mutating cloud operator agent for slice 1a, 
 
 Related artifacts: `brief.md`; `records/IMP-053-cloud-read-agent/plan.md`; `records/IMP-054-git-operations-agent/plan.md`; `records/IMP-043-gateway-config-drift-check/plan.md`; `scripts/imp-055-gcp-01.sh` (the read-only 90-day count, not versioned)
 
-Approved: pending
+Approved: 2026-12-21 by the owner (conversation, "Aprueba"), slice 1a (Cloud Scheduler pause, resume, RunJob) only, with the conditions of the product, technical and security reviews recorded in `recommendation.md` (sections 7 and 9). Slice 1b and the API Gateway class are not approved.
 
 Superseded-by: none
 
@@ -38,7 +38,7 @@ Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part
 - [x] (2026-12-21) [OP] Default ADC: decided 2026-12-21, not narrowed, residual accepted (D20-3 wording); it exists on the owner's machine and is not revoked.
 - [x] (2026-12-21) D21-5 answered: project-wide grant accepted (option A). Gate reviews of 2026-12-21 and owner decisions D21-1 to D21-4 are recorded in the recommendation, section 9.
 - Files: `records/IMP-055-cloud-operator-agent/` (results in sanitized form, the recommendation).
-- Exit: results recorded; D20-3 and D20-4 in writing; the recommendation drafted and reviewed (gate status: reviewed; conditions applied in the record; owner approval pending).
+- Exit: results recorded; D20-3 and D20-4 in writing; the recommendation drafted and reviewed (gate status: reviewed; conditions applied in the record; owner approved 2026-12-21).
 
 ### Step 2: GCP identity [OP]
 
@@ -124,6 +124,7 @@ Rollback: revert the `pf-base` pull request (the hook suite must pass on the rev
 - 2026-12-21: three gate reviews (recommendation section 9) and owner decisions D21-1 to D21-3 applied: scope and effort set to the Scheduler-only 1a, steps 6 and 7 deferred, `IMP-054` recorded as released 2026-12-20, `IMP-043` not needed for 1a, D21-5 answered, step 2 one project-wide role, and new steps in 2, 4 and 5. Approved remains pending.
 - 2026-12-21: independent review fixes applied: D21-4 (normal mode only) recorded; guard files (adapter, wrapper, hook, `scripts/sync-agents.py`) moved to [OP] and `GUARD_FILES` wording corrected; `CLOUDSDK_ACTIVE_CONFIG_NAME` replaces `CLOUDSDK_CONFIG`; throwaway probe job step added; stop-rule probe added; read-agent `jobs.get` prerequisite added; decision ids switched to `D20-n` and `D21-n`.
 - 2026-12-21: step 2 (IAM identity) applied by the owner with the owner-run script and verified by the script's own checks (brief, "Step 2 applied"). D20-8 adjusted (owner decision A): the audit config is on the whole IAM service, cost not measured, capture of token generation not verified; both added as follow-ups to step 2. Approved remains pending.
+- 2026-12-21: the owner approved slice 1a only (conversation, "Aprueba"), with the conditions open in `recommendation.md` section 7; the `Approved:` lines of the brief and the plan are set. This supersedes the "Approved remains pending" in the entries above. Slice 1b and the API Gateway class are not approved.
 - 2026-12-21: process notes (script revisions, real `gcloud` texts, policy version 3) are kept in the brief, section "Process notes".
 
 ## Prerequisites update (2026-12-18; status refreshed 2026-12-21)
