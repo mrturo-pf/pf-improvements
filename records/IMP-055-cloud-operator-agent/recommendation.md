@@ -28,7 +28,7 @@ Design [V brief, "Design decisions" and "Owner decisions recorded"]:
 - **`RunJob` limit (D20-9):** a minimum interval of 5 minutes and a job never taken as a free argument. Interval state: a 0600 file outside the workspace, under a lock, written before the call; a corrupt or unreadable file means refuse; a timeout counts as an attempt and is reported as "outcome unknown"; only the owner resets it.
 - **Permission mode (D20-7, D21-1, D21-4):** normal mode is enforced, not assumed. The operator's guard denies the wrapper line unless the hook payload `permission_mode` is the default mode (deny when the field is missing) and otherwise returns `ask` showing the verb, the job alias and the location. The plan's step-4 probe must confirm the payload carries `permission_mode` inside a subagent. The owner ACCEPTED on 2026-12-21 (D21-4) that the agent works only in normal permission mode, not in auto-mode sessions, and re-accepts the consequence: the agent is unusable in the owner's usual auto sessions, and the owner starts a normal-mode session for operations.
 - **Per-operation authority (D21-3):** every operation requires an owner-quoted command naming the job alias and the verb (as `pf-git`), verified afterwards with `scheduler-jobs-describe` only (fixed fields), never with `logs-read`.
-- **Audit (D20-8):** token-creator Data Access logs enabled so the human who triggered an operation is attributed; the cost is measured in Billing with the log view named, and the setting is turned off if it is not small. The wrapper also keeps an append-only local invocation log. The owner is the caller of the impersonation, so the logs cannot separate a bypass from the owner acting; this is stated in criteria 5 and 10.
+- **Audit (D20-8):** Data Access logs on the IAM service (the whole service; capture of token generation not verified; see the brief, "Adjustment to D20-8") enabled so the human who triggered an operation is attributed; the cost is measured in Billing with the log view named, and the setting is turned off if it is not small. The wrapper also keeps an append-only local invocation log. The owner is the caller of the impersonation, so the logs cannot separate a bypass from the owner acting; this is stated in criteria 5 and 10.
 - **Verification:** `scheduler-jobs-describe` with fixed fields, after every operation (D21-3), by the `IMP-053` read agent. Its service account must hold `cloudscheduler.jobs.get` (the operator role must not), the owner mints its token for each check, and the fixed-field describe is not verified to be implemented yet: it is an open step (plan step 2 and section 7).
 - **Kill switch limits:** it works only for the wrapper path. A misbehaving agent is stopped by removing the agent and its hook entry. IAM propagation has a delay. Nothing auto-resumes a paused job.
 - **Code Puppy:** no generated adapter until enforcement exists there (same rule as `IMP-053` and `IMP-054`).
@@ -64,7 +64,7 @@ Consequence: **IAM cannot isolate one Scheduler job. The per-job limit lives in 
 
 ## 4. Alternatives considered and cost
 
-Cost: **$0 recurring** (a service account and a custom role). Token-creator Data Access logs may add a small logging cost, not measured [U]. Effort: the owner cut 1a to the Scheduler part, about 1.5 to 3 days of engineering [V brief, D20-4], plus owner time for IAM setup and live probes (the brief's earlier estimate was about 1 hour of setup and 2 to 3 hours of probes, API Gateway part included [I]).
+Cost: **$0 recurring** (a service account and a custom role). Data Access logs on the IAM service (the whole service; capture of token generation not verified) may add a small logging cost, not measured [U]. Effort: the owner cut 1a to the Scheduler part, about 1.5 to 3 days of engineering [V brief, D20-4], plus owner time for IAM setup and live probes (the brief's earlier estimate was about 1 hour of setup and 2 to 3 hours of probes, API Gateway part included [I]).
 
 | Alternative | Verdict |
 | --- | --- |
@@ -106,7 +106,8 @@ Criterion 14 (`IMP-043` drift check on gateway apply) is out of 1a.
 ## 7. Still open
 
 - **Default ADC: decided 2026-12-21, not narrowed, residual accepted.** The owner confirmed a default ADC file exists on the machine and decided not to revoke it nor to make it impersonate a limited account; the residual in section 3 (a program that reads the default ADC acts with the owner's permissions) is accepted as written. Not an open item; listed only so the status is the same everywhere.
-- **Data Access log cost:** measured in Billing after enabling, with the log view named (D20-8).
+- **Step 2 applied (2026-12-21):** the identity, the custom role and the bindings exist and were verified by the owner-run script's own checks (brief, "Step 2 applied"). Not an approval.
+- **Data Access log cost and coverage (D20-8, adjusted 2026-12-21):** the service-level config for token creation was rejected by Google, so Data Access logs (`DATA_READ`, `DATA_WRITE`) are enabled on the whole IAM service. Cost not measured: the owner reads Billing 2026-12-24 to 2026-12-28, names the log view and turns it off if the cost is not small. Not verified: that it captures token generation events; check it in the step 5 live probes.
 - **Read agent for the post-state check:** its service account must hold `cloudscheduler.jobs.get` (the operator role must not), the owner mints its token for each check, and the fixed-field `scheduler-jobs-describe` is not verified as implemented; settle before the probes (plan step 2).
 - **Throwaway probe job:** the owner creates it, it is added to the wrapper allowlist for the probe period only, and both are removed at close-out (plan step 5); the on-purpose pauses and resumes run there, the 10 `RunJob` are real operations on PF jobs.
 - **Guard-file steps:** the adapter, wrapper, hook, `.claude/settings.json` and `scripts/sync-agents.py` are [OP] steps (plan step 4), not yet applied.
@@ -132,7 +133,7 @@ Gate status: **reviewed; conditions applied in the record; owner approval pendin
 - [ ] Is a wrapper-only per-job limit, with a project-wide role, acceptable for `pause`, `resume` and `RunJob`?
 - [ ] Does the impersonation flag plus effective-account check close the bypass for this agent's own Bash, and is the machine-wide residual acceptable?
 - [ ] Is normal permission mode plus the per-command `ask` enough, and how is it probed in a subagent (hardening-status item 9)?
-- [ ] Token-creator Data Access logs: keep them on, and which log view the read agent uses to attribute the human?
+- [ ] Data Access logs on the IAM service (the whole service; capture of token generation not verified): keep them on, and which log view the read agent uses to attribute the human?
 - [ ] 5 minute `RunJob` interval measured against the last attempt time: where is that attempt time read, and does it survive a wrapper restart?
 - [ ] Order against `IMP-054` (shared `pf-base` files) before step 4 (`IMP-054` released 2026-12-20); the default ADC is decided 2026-12-21 (not narrowed, residual accepted).
 
