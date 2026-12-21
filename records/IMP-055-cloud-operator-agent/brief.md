@@ -179,8 +179,19 @@ Answered by the owner in conversation, accepting the proposals made to him:
 - 2 Credential source: option (b), a named configuration in the default directory, no copy.
 - 3 Residual risk: re-accepted in writing with the boundary wording of "Risks" above, unchanged (impersonation uses the owner's own credential; a bypass of the wrapper or hook acts with the owner's permissions; the machine as a whole is not protected).
 - 4 Cost: slice 1a is cut to the Scheduler part only (about 1.5 to 3 days); the API Gateway class becomes a separate slice with its own intake, after `IMP-043` has a procedure.
-- 5 Project-wide grant: decided after the pre-gate count of non-PF Scheduler jobs; default is not to accept it.
+- 5 Project-wide grant: ACCEPTED (option A, 2026-12-21), after the pre-gate showed that Cloud Scheduler does not evaluate `resource.name` conditions (see "Scheduler pre-gate results"). The per-job limit is set by the wrapper (hard-coded job names, exact argument allowlist, `RunJob` minimum interval 5 minutes), not by IAM. The project holds 3 Scheduler jobs, 1 of them not PF (the external `gcp-scheduler-runner` job); a wrapper bypass could pause or run that job, which the owner's own credential can already do (residual of decision 3).
 - 7 Permission mode: normal mode with a per-command confirmation (not auto); acceptance criterion 12 is probed in that mode.
 - 8 Token-creator Data Access logs: enabled; the cost is measured in the pre-gate and the logs are turned off if it is not small.
 - 9 `RunJob` minimum interval: 5 minutes.
 - 10 Slice 1b waits for `IMP-048` and `IMP-036`.
+
+## Scheduler pre-gate results (2026-12-20 and 2026-12-21)
+
+Three runs of the owner-run script `scripts/imp-055-gcp-02.sh` (local, not in Git), sanitized, no identifiers; every run tore down with 0 leftovers and 0 unknown checks:
+
+- Scheduler jobs in the project: 3 in total, 2 with the `pf-` prefix and 1 not PF (the external runner job).
+- Token creation: the owner does not hold `getAccessToken` on a fresh service account without a binding (two consecutive explicit denials), so the token-creator binding is required and criterion 4 is reachable.
+- Data Access logs for token creation: 0 audit entries configured; the owner can edit the project IAM policy, so enabling is feasible. The cost was not measured here; it is measured in Billing after enabling (decision 8).
+- Condition on `resource.name`: IAM accepts it with the project ID and with the project number, but job A (the allowed one) is denied on resume, run and pause in both runs, so Cloud Scheduler does not evaluate it for job isolation. Job B was denied too, so the isolation result is not valid.
+- Control run (project-wide grant, no condition, typed confirmation): job A and job B both pass resume, run and pause, and `testIamPermissions` returns the three permissions. The probe harness works, so the failure was the condition. The `update` probe is denied in every run and is not evidence for criterion 2 (the role has no `jobs.get`); the role permission list and `testIamPermissions` are.
+- Consequence: IAM cannot isolate one Scheduler job; the limit lives in the wrapper (decision 5, option A).
