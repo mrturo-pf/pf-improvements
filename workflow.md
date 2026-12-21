@@ -548,6 +548,21 @@ gcloud auth print-access-token --impersonate-service-account=<agent-account> > ~
 The wrapper refuses a token older than 55 minutes, one that is not mode 0600 and owned by the
 user, and a directory that holds any stored credential. Do not run `gcloud auth login` or set a
 configuration with `CLOUDSDK_CONFIG` pointing at that directory.
+
+**Scheduler operator agent (`IMP-055`).** To pause, resume or run one Cloud Scheduler job
+from the wrapper's fixed list, the owner may use the `pf-cloud-operator` agent instead of
+Cloud Shell. Rules:
+
+- The brief quotes the owner's command naming the job alias and the verb; without it the agent stops.
+- Normal permission mode sessions only; the agent is unusable in auto mode.
+- The owner confirms each operation in a prompt.
+- A `run` of one alias must be at least 5 minutes after the previous one; the wrapper decides.
+- A `resume` can undo a pause the owner made during an incident; check that the job is not held first.
+- The agent never verifies itself. Afterwards `pf-cloud-reader` confirms the state with
+  `scheduler-jobs-describe`, using the real job name plus `--location`, not the alias.
+- Cloud Shell stays the fallback and the route for everything else: job create, update and
+  delete, Cloud Run, API Gateway, IAM, API keys, Secret Manager and Neon.
+
 ### Script location and versioning
 - Runtime Cloud Shell and Neon shell scripts under the ecosystem root `scripts/`
   are ignored by policy; do not add new `imp-*.sh` files to Git.
