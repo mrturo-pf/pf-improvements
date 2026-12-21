@@ -591,7 +591,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Run an intake round on the re-scoped slice 1 (1a: Scheduler and API Gateway; 1b: Cloud Run deploys); starts only after IMP-053 is accepted and IMP-054 is released.
+- Next action: Slice 1a closed with owner waivers on 2026-12-21; the owner deletes the probe job and removes its alias (pending).
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/116
 
