@@ -87,7 +87,7 @@ Counts are the 90-day evidence above (963 mutations). Boundability comes from th
 - **Per-command confirmation:** the prompt is a PreToolUse `ask` and is recorded as "not verified" in `docs/agents/hardening-status.md`, including whether it is honored in auto or bypass permission modes. Either an acceptance criterion probes it live (as `IMP-054` criterion 6 does), or the brief states that there is no per-command human check. Decided (D20-7, D21-1, D21-4): the agent works only in normal permission mode; the guard denies the wrapper unless `permission_mode` is the default mode (deny when missing). Consequence, accepted by the owner: the agent is unusable in the owner's usual auto sessions; the owner starts a normal-mode session for operations.
 - **Kill switch:** removing the owner's token-creator binding on the dedicated service account, if pre-gate check 3 shows the owner's role does not already include `iam.serviceAccounts.getAccessToken`; otherwise disabling the dedicated service account. Criterion 4 tests whichever switch applies. Limits: it stops only the wrapper path; a misbehaving agent is stopped by removing the agent and its hook entry; IAM propagation has a delay; nothing auto-resumes a paused job.
 - **No other caller:** the deny applies session-wide (in `.claude/settings.json`) to every agent type except this one, with unknown types failing closed (it depends on the `IMP-053` fix). `coder_guard` blocks `gcloud` only by command word, so `bash <wrapper>` or `python3 <wrapper>` would otherwise pass. A program that builds the call at run time stays a residual risk. The main session without hooks already holds the owner's credentials and gains nothing new.
-- **Audit and rollback:** Admin Activity audit logs record the service account as the caller (the human who triggered it appears only if token-creator Data Access logs are enabled; unverified). Pause and resume reverse each other, with the irreversible-effect note above; a gateway update reverses to the recorded previous config ID (the agent can never delete configs); the owner's own setup and teardown of the IAM objects keeps an etag-guarded policy snapshot.
+- **Audit and rollback:** Admin Activity audit logs record the service account as the caller (the human who triggered it appears only if the Data Access logs on the IAM service (the whole service; capture of token generation not verified) show it; unverified). Pause and resume reverse each other, with the irreversible-effect note above; a gateway update reverses to the recorded previous config ID (the agent can never delete configs); the owner's own setup and teardown of the IAM objects keeps an etag-guarded policy snapshot.
 - **Code Puppy:** the agent is not generated for Code Puppy until enforcement exists there (same rule as `IMP-053` and `IMP-054`); `scripts/sync-agents.py` needs the per-runtime exclusion.
 
 ## Constraints
@@ -166,7 +166,7 @@ All ten items below are ANSWERED (ids in the list; the 2026-12-20 and 2026-12-21
 5. Whether a project-wide grant is acceptable if conditions are unsupported (D21-5): ANSWERED 2026-12-21, accepted.
 6. (D15-6) ANSWERED 2026-12-15: the count is in History and is mostly manual `gcloud` use by the owner (not CI). Open: nothing further for the count.
 7. The permission mode the agent runs in (D20-7): ANSWERED 2026-12-20, normal mode; reinforced 2026-12-21 (D21-1, D21-4).
-8. Whether to enable token-creator Data Access logs (D20-8): ANSWERED 2026-12-20, enabled.
+8. Whether to enable Data Access logs (D20-8): ANSWERED 2026-12-20, enabled; later adjusted to the whole IAM service (see "Adjustment to D20-8").
 9. The minimum interval for `RunJob` (D20-9): ANSWERED 2026-12-20, 5 minutes.
 10. Whether 1b waits for `IMP-048` and `IMP-036` (D20-10): ANSWERED 2026-12-20, yes. (The question of splitting 1a if `IMP-043` slips is closed by the owner's order: `IMP-043` goes first.)
 
@@ -185,7 +185,7 @@ Answered by the owner in conversation, accepting the proposals made to him:
 - D20-4 Cost: slice 1a is cut to the Scheduler part only (about 1.5 to 3 days); the API Gateway class becomes a separate slice with its own intake, after `IMP-043` has a procedure.
 - D21-5 Project-wide grant (listed here with the 2026-12-20 set because it was asked then; answered 2026-12-21): ACCEPTED (option A, 2026-12-21), after the pre-gate showed that Cloud Scheduler does not appear to evaluate `resource.name` conditions (see "Scheduler pre-gate results"). The per-job limit is set by the wrapper (hard-coded job names, exact argument allowlist, `RunJob` minimum interval 5 minutes), not by IAM. The project holds 3 Scheduler jobs, 1 of them not PF (the external `gcp-scheduler-runner` job); a wrapper bypass could pause or run that job, which the owner's own credential can already do (residual of D20-3).
 - D20-7 Permission mode: normal mode with a per-command confirmation (not auto); acceptance criterion 12 is probed in that mode.
-- D20-8 Token-creator Data Access logs: enabled; the cost is measured in Billing after enabling (the pre-gate did not measure it) and the logs are turned off if it is not small.
+- D20-8 Data Access logs on the IAM service (the whole service; capture of token generation not verified): enabled (adjusted, see "Adjustment to D20-8"); the cost is measured in Billing after enabling (the pre-gate did not measure it) and the logs are turned off if it is not small.
 - D20-9 `RunJob` minimum interval: 5 minutes.
 - D20-10 Slice 1b waits for `IMP-048` and `IMP-036`.
 
@@ -200,6 +200,29 @@ After the three gate reviews of the draft recommendation (reviewed; conditions a
 - D21-5 Project-wide grant accepted (see the 2026-12-20 list, where it was asked).
 
 Also recorded: idempotency of each hard-coded `RunJob` target is checked, or the owner's acceptance recorded, before the first live `RunJob`. Default ADC: decided 2026-12-21, not narrowed, residual accepted (D20-3 wording); it is not an open follow-up.
+
+## Step 2 applied (2026-12-21)
+
+Step 2 (IAM identity) was applied by the owner with the owner-run script (local, gitignored, never committed) and verified by the script's own checks. Sanitized, no identifiers:
+
+- One dedicated service account.
+- One project custom role with exactly 3 permissions (Scheduler jobs pause, enable, run). The role was the script's own soft-deleted role, undeleted by an earlier rollback and apply cycle.
+- A `testIamPermissions` probe as that account grants those 3 and does not grant update, delete, get or `setIamPolicy`.
+- The account holds only that role at project level, with no condition (D21-5, project-wide).
+- Token-creator on the account is held by 1 principal (the owner).
+- Cloud Run invoke: the account holds service-level invoke on 0 of the 7 listed services. Service level only; inherited folder or organization bindings were not checked.
+- IAM policy: 41 to 42 bindings, 74 to 75 members, audit configs 0 to 1.
+- Kill switch: remove the owner's token-creator binding on the account, or run the script's rollback.
+
+### Adjustment to D20-8 (owner decision A, 2026-12-21)
+
+A service-level audit config for the IAM credentials service was rejected by Google (INVALID_ARGUMENT: the service does not exist or does not support service-level audit configuration). The script now enables Data Access logs (`DATA_READ`, `DATA_WRITE`) on the IAM service, that is the whole IAM service. Not verified: that this config captures service-account token generation (`GenerateAccessToken`) events; verify it in the step 5 live probes by looking for the owner's token call in the logs. Cost not measured: the owner reads Billing 3 to 7 days after (2026-12-24 to 2026-12-28) and applies D20-8 (turn it off if the cost is not small).
+
+### Process notes
+
+- The script took 8 revisions after its last security review; a third `pf-security-reviewer` pass is recommended by the assistant, not decided by the owner, before reuse.
+- Real `gcloud` texts differed from assumptions (a missing service account returns "Unknown service account" or a permission-denied text containing "or it may not exist"; `gcloud projects get-iam-policy` has no `--policy-version` flag).
+- No policy-version-3 request was verified. The script refuses a policy with a version below 3 and conditional bindings, but cannot see conditions hidden by a version 1 read (residual: the owner accepts it or closes it with a REST call).
 
 ## Scheduler pre-gate results (2026-12-20 and 2026-12-21)
 

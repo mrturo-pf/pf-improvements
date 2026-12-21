@@ -42,11 +42,14 @@ Order: step 1 decisions and pre-gate checks; steps 2 to 5 are the Scheduler part
 
 ### Step 2: GCP identity [OP]
 
-- [ ] Snapshot the current IAM policy (sanitized copy for rollback).
-- [ ] Create the dedicated service account and one project-wide custom role (pause, resume, `RunJob`; Cloud Scheduler does not appear to evaluate per-resource conditions (an inference from two tries and a control run), so there is no per-resource role), bind it, and give the owner the token-creator binding.
+- [x] (2026-12-21, applied by the owner with the owner-run script, local and never committed; verified by the script's own checks, see the brief, "Step 2 applied") Snapshot the current IAM policy (sanitized copy for rollback).
+- [x] (2026-12-21, same run) Create the dedicated service account and one project-wide custom role (pause, resume, `RunJob`; Cloud Scheduler does not appear to evaluate per-resource conditions (an inference from two tries and a control run), so there is no per-resource role), bind it, and give the owner the token-creator binding.
 - [ ] Read-agent prerequisite for the post-state check (step 4): the `IMP-053` read agent's service account must hold `cloudscheduler.jobs.get`, and the operator role must not (it has no `jobs.get`); the owner mints the read agent's token for each check (under 55 minutes). Whether the read agent's wrapper already implements `scheduler-jobs-describe` with fixed fields is not verified here: if it does not, that is an open step to settle before step 5 (a follow-up in the `IMP-053` area, not an edit of its wrapper from this item).
-- [ ] Enable token-creator Data Access logs; measure the cost in Billing and name the log view; turn the setting off if the cost is not small.
-- Exit: effective permissions listed in sanitized form with no `setIamPolicy`, `jobs.update`, deletions, or Secret Manager; `testIamPermissions` for `jobs.update`, `jobs.delete` and `setIamPolicy` returns none; invoke holders on every PF service do not include the identity; the kill switch is identified (the owner's token-creator binding).
+- [x] (2026-12-21, adjusted, see the brief, "Adjustment to D20-8") Enable the Data Access logs (`DATA_READ`, `DATA_WRITE`) on the whole IAM service; the service-level config for token creation alone was rejected by Google.
+- [ ] Follow-up (owner, 2026-12-24 to 2026-12-28, 3 to 7 days after enabling): read the cost in Billing, name the log view, and apply D20-8 (turn the setting off if the cost is not small). Not measured yet.
+- [ ] Follow-up (step 5 live probes): verify that this config captures service-account token generation (`GenerateAccessToken`) events by looking for the owner's own token call in the logs. Not verified.
+- Step 2 result (2026-12-21): applied and verified by the script's own checks, except the two open follow-ups above and the read-agent prerequisite item. The exit conditions below are met as listed in the brief ("Step 2 applied") EXCEPT these parts, which are unchecked or not evidenced: invoke holders were checked at service level on only the 7 listed Cloud Run services (not every PF service; inherited folder or organization bindings not checked), and any Secret Manager exposure was not checked.
+- Exit: effective permissions listed in sanitized form with no `setIamPolicy`, `jobs.update`, deletions, or Secret Manager; `testIamPermissions` for `jobs.update`, `jobs.delete` and `setIamPolicy` returns none; invoke holders on every PF service do not include the identity; the kill switch is identified (the owner's token-creator binding). Limit: see "Step 2 result" above for the parts not checked.
 
 ### Step 3: `pf-base` guard prerequisite [OP]
 
@@ -116,12 +119,12 @@ Rollback: revert the `pf-base` pull request (the hook suite must pass on the rev
 - 2026-12-15: plan created after intake round 4 (product and technical: APPROVE WITH CONDITIONS to rank slice 1a only, Queue rank 23). Approved remains pending.
 - 2026-12-15: position set by the owner at Queue rank 7, after `IMP-043` (rank 6) and before `IMP-045`; the gateway dependency on `IMP-043` is satisfied by the order.
 - 2026-12-18: `IMP-053` was accepted and closed; its unknown-agent fail-closed fix is verified (step 3) and the prerequisite "`IMP-053` accepted" is met. See "Prerequisites update" below. Everything else stays open.
-
 - 2026-12-20: the owner decided 2, 3, 4, 7, 8, 9 and 10 (brief, "Owner decisions recorded"): slice 1a is cut to the Scheduler part; the gateway class moves to its own slice. Steps 6 and 7 (API Gateway) are therefore out of 1a until a new intake. Next: the Scheduler pre-gate script.
 - 2026-12-21: Scheduler pre-gate run three times (condition by ID, by number, project-wide control). Cloud Scheduler does not appear to evaluate `resource.name` conditions (an inference); the owner accepted a project-wide grant limited by the wrapper (D21-5, option A). The default-ADC check was decided the same day: not narrowed, residual accepted. Next: the recommendation for slice 1a.
-
 - 2026-12-21: three gate reviews (recommendation section 9) and owner decisions D21-1 to D21-3 applied: scope and effort set to the Scheduler-only 1a, steps 6 and 7 deferred, `IMP-054` recorded as released 2026-12-20, `IMP-043` not needed for 1a, D21-5 answered, step 2 one project-wide role, and new steps in 2, 4 and 5. Approved remains pending.
 - 2026-12-21: independent review fixes applied: D21-4 (normal mode only) recorded; guard files (adapter, wrapper, hook, `scripts/sync-agents.py`) moved to [OP] and `GUARD_FILES` wording corrected; `CLOUDSDK_ACTIVE_CONFIG_NAME` replaces `CLOUDSDK_CONFIG`; throwaway probe job step added; stop-rule probe added; read-agent `jobs.get` prerequisite added; decision ids switched to `D20-n` and `D21-n`.
+- 2026-12-21: step 2 (IAM identity) applied by the owner with the owner-run script and verified by the script's own checks (brief, "Step 2 applied"). D20-8 adjusted (owner decision A): the audit config is on the whole IAM service, cost not measured, capture of token generation not verified; both added as follow-ups to step 2. Approved remains pending.
+- 2026-12-21: process notes (script revisions, real `gcloud` texts, policy version 3) are kept in the brief, section "Process notes".
 
 ## Prerequisites update (2026-12-18; status refreshed 2026-12-21)
 
