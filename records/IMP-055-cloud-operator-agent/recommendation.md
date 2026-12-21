@@ -2,13 +2,13 @@
 
 Date: 2026-12-21
 
-Status: draft, reviewed by the three gates on 2026-12-21 (section 9). Not approved: each review is an APPROVED WITH CONDITIONS or a FINDINGS verdict, none is an approval. Gate status: reviewed; conditions applied in the record; owner approval pending. Conditions still open are listed in section 7. The owner records the approval.
+Status: draft, reviewed by the three gates on 2026-12-21 (section 9). Approved by the owner on 2026-12-21 (conversation, "Aprueba") for slice 1a only, with the conditions still open in section 7; the gate reviews (section 9) are verdicts, not approvals. Gate status: reviewed; conditions applied in the record; owner approved 2026-12-21.
 
 Decision ids: `D20-n` for the owner decisions of 2026-12-20 and `D21-n` for those of 2026-12-21, as in the brief.
 
 Level: L
 
-Brief: [`brief.md`](brief.md) (`Approved: pending`). Plan: [`plan.md`](plan.md) (`Approved: pending`).
+Brief: [`brief.md`](brief.md) (`Approved: 2026-12-21`). Plan: [`plan.md`](plan.md) (`Approved: 2026-12-21`).
 
 Scope of this recommendation: slice 1a only, reduced by the owner on 2026-12-20 to Cloud Scheduler `pause`, `resume` and `RunJob`. The API Gateway class, slice 1b (Cloud Run) and Neon are not decided here (section 6).
 
@@ -118,7 +118,7 @@ Criterion 14 (`IMP-043` drift check on gateway apply) is out of 1a.
 
 ## 8. Gate checklist
 
-Gate status: **reviewed; conditions applied in the record; owner approval pending** (2026-12-21, section 9). The boxes below are the questions the gates were asked; their conditions are applied in sections 1, 5 and 7 and in the plan, and the items still open are listed in section 7. No approval is recorded.
+Gate status: **reviewed; conditions applied in the record; owner approved 2026-12-21** (section 9). The boxes below are the questions the gates were asked; their conditions are applied in sections 1, 5 and 7 and in the plan, and the items still open are listed in section 7. The owner approved on 2026-12-21 (conversation, "Aprueba"), slice 1a only.
 
 **Product (`pf-product-owner`):**
 
@@ -139,7 +139,7 @@ Gate status: **reviewed; conditions applied in the record; owner approval pendin
 
 ## 9. Gate reviews and owner decisions (2026-12-21)
 
-Gate reviews of this draft, dated 2026-12-21: product (`pf-product-owner`), technical (`pf-tech-lead`) and security (`pf-security-reviewer`). Verdicts: product APPROVED WITH CONDITIONS; technical APPROVED WITH CONDITIONS; security FINDINGS (no Critical or High; Medium M1 to M6, Low L1 to L6). None is an approval, and there is no `Approved:` line. Gate status: reviewed; conditions applied in the record; owner approval pending.
+Gate reviews of this draft, dated 2026-12-21: product (`pf-product-owner`), technical (`pf-tech-lead`) and security (`pf-security-reviewer`). Verdicts: product APPROVED WITH CONDITIONS; technical APPROVED WITH CONDITIONS; security FINDINGS (no Critical or High; Medium M1 to M6, Low L1 to L6). None of them is an approval; the owner approved separately on 2026-12-21 (conversation, "Aprueba"), recorded in the `Approved:` lines. Gate status: reviewed; conditions applied in the record; owner approved 2026-12-21.
 
 Conditions applied to the record (details in sections 1, 5, 7 and the plan):
 
