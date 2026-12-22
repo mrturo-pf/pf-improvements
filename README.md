@@ -74,26 +74,26 @@ wins, and the roadmap is updated in the same change that updates the Project ran
 
 ## Using agents in the workflow
 
-All agent work is coordinated by [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-orchestrator.md), the single role this
+All agent work is coordinated by [`pf-agt-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-agt-orchestrator.md), the single role this
 repository refers to. Start the active agent runtime from the `pf` workspace and select
-its `pf-orchestrator` adapter; it owns the roles per workflow step, the order of the
+its `pf-agt-orchestrator` adapter; it owns the roles per workflow step, the order of the
 product and technical reviews, the change levels (S, M, L), the light checks for lower
 levels, the loops for design and code exploration, and the stop rules. The lifecycle gates
 stay in [`workflow.md`](workflow.md).
 
 | Workflow step | Run by | Result |
 | --- | --- | --- |
-| Intake (every new improvement) | `pf-orchestrator`, then you | Task defined: scope, level, acceptance criteria, dependencies, and its Queue rank and roadmap position. You approve before the Issue is created. |
-| Investigation | `pf-orchestrator` | Real routes, schemas, consumers, and workflows located and traced. Evidence before design. |
-| Brief | `pf-orchestrator` (draft), you (freeze) | Objectives, constraints, and observable acceptance criteria. |
-| Recommendation | `pf-orchestrator` | At most two or three options compared, one recommended, contract and rollout order defined. |
-| Decision gate (M and L) | `pf-orchestrator`, then you | Product verdict, then technical verdict. You record the approval. |
-| Plan | `pf-orchestrator` | Ordered steps per repository, each small enough for one implementation run. |
-| Implementation | `pf-orchestrator` | Contract or acceptance test first, then one implementation per repository, schema first. |
-| Validation and release | `pf-orchestrator` | Independent review of each diff against the plan and ecosystem rules. |
-| Acceptance (M and L) | `pf-orchestrator`, then you | Technical acceptance, then confirmation that the delivered result meets the brief, before `released` or `closed`. |
+| Intake (every new improvement) | `pf-agt-orchestrator`, then you | Task defined: scope, level, acceptance criteria, dependencies, and its Queue rank and roadmap position. You approve before the Issue is created. |
+| Investigation | `pf-agt-orchestrator` | Real routes, schemas, consumers, and workflows located and traced. Evidence before design. |
+| Brief | `pf-agt-orchestrator` (draft), you (freeze) | Objectives, constraints, and observable acceptance criteria. |
+| Recommendation | `pf-agt-orchestrator` | At most two or three options compared, one recommended, contract and rollout order defined. |
+| Decision gate (M and L) | `pf-agt-orchestrator`, then you | Product verdict, then technical verdict. You record the approval. |
+| Plan | `pf-agt-orchestrator` | Ordered steps per repository, each small enough for one implementation run. |
+| Implementation | `pf-agt-orchestrator` | Contract or acceptance test first, then one implementation per repository, schema first. |
+| Validation and release | `pf-agt-orchestrator` | Independent review of each diff against the plan and ecosystem rules. |
+| Acceptance (M and L) | `pf-agt-orchestrator`, then you | Technical acceptance, then confirmation that the delivered result meets the brief, before `released` or `closed`. |
 
-The detailed roles, verdict formats, and handoffs are defined only in `pf-orchestrator`.
+The detailed roles, verdict formats, and handoffs are defined only in `pf-agt-orchestrator`.
 
 ### Boundaries
 
@@ -114,7 +114,7 @@ Do not create a second Markdown intake register.
 
 ### Registering a new improvement
 
-1. Run the **intake review** through `pf-orchestrator`: the product and technical roles define the
+1. Run the **intake review** through `pf-agt-orchestrator`: the product and technical roles define the
    task together, one after the other and never in parallel, asking for design depth or code
    exploration when they need it. They always propose its Queue rank and its position in
    `portfolio-roadmap.md`, with the reason and what it displaces. You approve the proposal;
