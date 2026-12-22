@@ -5,3 +5,8 @@ __pycache__/
 venv/
 .env
 .env.*
+
+# Local backlog view: issue data stays out of the repo; *.example.* templates are tracked
+/backlog/project-export.json
+/backlog/es.json
+/backlog/backlog.html

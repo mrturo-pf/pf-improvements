@@ -1,0 +1,77 @@
+{
+  "items": [
+    {
+      "affected repositories": "example-repo",
+      "assignees": [
+        "example-user"
+      ],
+      "blocking scope": "Release",
+      "content": {
+        "body": "## Objective\nFictional item.",
+        "number": 1,
+        "repository": "example-org/example-repo",
+        "title": "IMP-901 \u2014 Example foundation",
+        "type": "Issue",
+        "url": "https://github.com/example-org/example-repo/issues/1"
+      },
+      "improvement ID": "IMP-901",
+      "owner": "example-repo",
+      "priority": "Medium",
+      "queue rank": 1,
+      "size": "S",
+      "slug": "example-foundation",
+      "status": "Ready",
+      "title": "IMP-901 \u2014 Example foundation",
+      "work type": "Tooling"
+    },
+    {
+      "affected repositories": "example-repo",
+      "assignees": [
+        "example-user"
+      ],
+      "blocking scope": "Release",
+      "content": {
+        "body": "## Objective\nFictional item.\n\nBlocked by IMP-901",
+        "number": 2,
+        "repository": "example-org/example-repo",
+        "title": "IMP-902 \u2014 Example follow-up",
+        "type": "Issue",
+        "url": "https://github.com/example-org/example-repo/issues/2"
+      },
+      "improvement ID": "IMP-902",
+      "owner": "example-repo",
+      "priority": "Medium",
+      "queue rank": 2,
+      "size": "M",
+      "slug": "example-follow-up",
+      "status": "Ready",
+      "title": "IMP-902 \u2014 Example follow-up",
+      "work type": "Process"
+    },
+    {
+      "affected repositories": "example-repo",
+      "assignees": [
+        "example-user"
+      ],
+      "blocking scope": "Release",
+      "content": {
+        "body": "## Objective\nFictional item.",
+        "number": 3,
+        "repository": "example-org/example-repo",
+        "title": "IMP-903 \u2014 Example standalone",
+        "type": "Issue",
+        "url": "https://github.com/example-org/example-repo/issues/3"
+      },
+      "improvement ID": "IMP-903",
+      "owner": "example-repo",
+      "priority": "Medium",
+      "queue rank": 3,
+      "size": "S",
+      "slug": "example-standalone",
+      "status": "Ready",
+      "title": "IMP-903 \u2014 Example standalone",
+      "work type": "Security"
+    }
+  ],
+  "totalCount": 3
+}
