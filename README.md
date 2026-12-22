@@ -56,6 +56,14 @@ command above and commits the result; the `Improvement metadata validation` chec
 regenerates them in CI and fails if the committed files differ. Do not edit them
 manually.
 
+## Local backlog view
+
+[`backlog/`](backlog) builds a local HTML page of the pending improvements and their
+dependencies from a GitHub Project export. The generator and its templates are tracked;
+the files that hold issue data are git-ignored. See
+[`backlog/README.md`](backlog/README.md) for the files, the requirements and how to
+generate the page.
+
 ## Dependency roadmap
 
 Technical sequencing and rationale for related improvements are documented in
