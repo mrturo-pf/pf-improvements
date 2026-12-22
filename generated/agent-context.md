@@ -591,7 +591,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Slice 1a is closed with owner waivers (2026-12-21); the probe job deletion and alias removal are done (owner-reported); the docs checklist and the coordination Issue update remain.
+- Next action: Slice 1a is closed with owner waivers (2026-12-21); the probe job deletion and alias removal are done (owner-reported); the docs checklist remains.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-055-cloud-operator-agent/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/116
 

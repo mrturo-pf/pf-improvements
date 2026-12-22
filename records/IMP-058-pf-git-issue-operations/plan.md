@@ -19,7 +19,7 @@ Effort estimate: about 1 to 1.5 days (inferred).
 ## Dependencies
 
 - Blocked by: none (`IMP-054` released 2026-12-20).
-- Never in parallel with `IMP-055` slice 1a or any other change to `.claude/hooks`, `settings.json` or the roster.
+- Never in parallel with `IMP-055` slice 1a (closed 2026-12-21) or any other change to `.claude/hooks`, `settings.json` or the roster.
 - Proposed Queue rank: right after `IMP-054`, before `IMP-055` (delays `IMP-055` by 1 to 2 days, inferred); roadmap position "3c2"; the Project rank is set by the owner.
 - Guard files are [OP]: `pf-coder` cannot write them; the owner applies them, or the main session applies them only after the owner explicitly and narrowly opens the guard for that slice.
 - Code Puppy: `pf-git` stays `CLAUDE_ONLY`; no Code Puppy output.
