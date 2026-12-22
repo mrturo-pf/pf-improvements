@@ -1203,8 +1203,8 @@
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/147",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-062-pf-git-project-status/brief.md",
-      "next_action": "Registered 2026-12-22 after the intake gates (approved with conditions, applied); the owner decided D1 to D3. Awaits the owner's approval of the brief and the Project fields; directly before IMP-059, never in parallel with it. Then the plan with a security review, the guard change published by the owner, a restart and the live probe."
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-062-pf-git-project-status/plan.md",
+      "next_action": "Released 2026-12-22 by the owner's order: pf-base #148 merged, live probe on Issue 139 done, hook suite green. Both acceptance gates ACCEPT WITH CONDITIONS; reverted-tree suite 1341 passed. Open for the owner: publish hardening-status item 12, the Issue 147 body, and the Project Status."
     }
   ]
 }
