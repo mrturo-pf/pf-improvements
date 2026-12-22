@@ -1189,7 +1189,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/139",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-061-agent-naming/plan.md",
-      "next_action": "Intake gates approved with conditions 2026-12-21 (conditions applied in the brief). Ordered directly after IMP-060 and before IMP-059 (the owner sets the Project Queue rank). The plan is drafted and awaits the owner's review. Starts only after IMP-055 slice 1a and IMP-060 are released; phase 1 (prefix) ships alone, then phase 2 (new names). Not in parallel with IMP-055, IMP-058, IMP-059 or IMP-060."
+      "next_action": "Released 2026-12-22: both phases merged (pf-base #144, #145, #146; docs pull requests in pf-improvements, pf-svc-gateway-proxy and pf-db) and accepted by the owner. Follow-ups: IMP-059 carries the .wibey/agents set check; the owner sets the Project Status to Released."
     }
   ]
 }
