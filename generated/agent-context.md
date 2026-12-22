@@ -645,6 +645,6 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`, `pf-svc-gateway-proxy`, `pf-db`
-- Next action: Intake gates approved with conditions 2026-12-21 (conditions applied in the brief). Ordered directly after IMP-060 and before IMP-059 (the owner sets the Project Queue rank). The plan is drafted and awaits the owner's review. Starts only after IMP-055 slice 1a and IMP-060 are released; phase 1 (prefix) ships alone, then phase 2 (new names). Not in parallel with IMP-055, IMP-058, IMP-059 or IMP-060.
+- Next action: Released 2026-12-22: both phases merged (pf-base #144, #145, #146; docs pull requests in pf-improvements, pf-svc-gateway-proxy and pf-db) and accepted by the owner. Follow-ups: IMP-059 carries the .wibey/agents set check; the owner sets the Project Status to Released.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-061-agent-naming/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/139

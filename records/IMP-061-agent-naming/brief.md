@@ -2,7 +2,7 @@
 
 Date: 2026-12-21
 
-Status: registered 2026-12-21 after the intake gates (pf-product-owner and pf-tech-lead: approved with conditions, applied below); Issue [#139](https://github.com/mrturo-pf/pf-base/issues/139); the owner sets the Project rank; the plan is still to be written
+Status: released 2026-12-22 (both phases merged, accepted by the owner; see the plan change log); Issue [#139](https://github.com/mrturo-pf/pf-base/issues/139); the owner sets the Project Status
 
 Level: L (proposed: agent configuration and guard files across `pf-base`; runs `pf-agt-sec-reviewer`)
 
@@ -10,7 +10,7 @@ Scope: Rename the 14 project agents (13 at registration, plus `pf-cloud-operator
 
 Related artifacts: `.agents/roles/`, `.agents/catalog.yaml`, `.claude/agents/`, `.claude/hooks/` (`readonly_bash.py` allowlists), `scripts/sync-agents.py`, `.wibey/agents/`; `records/IMP-055-cloud-operator-agent`, `records/IMP-059-code-puppy-enforcement`, `records/IMP-060-orchestrator-project-management`
 
-Approved: 2026-12-21 by the owner (conversation): the names, the two phases, the order and the scope below; Amendment 1 (the 14th agent, `pf-cloud-operator`) approved 2026-12-22 by the owner (conversation)
+Approved: 2026-12-21 by the owner (conversation): the names, the two phases, the order and the scope below; Amendment 1 (the 14th agent, `pf-cloud-operator`) approved 2026-12-22 by the owner (conversation); acceptance of phase 2 and the release approved 2026-12-22 by the owner (conversation), with the waiver of condition 2 recorded in the plan
 
 Superseded-by: none
 
