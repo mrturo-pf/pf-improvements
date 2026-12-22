@@ -1190,6 +1190,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/139",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-061-agent-naming/plan.md",
       "next_action": "Released 2026-12-22: both phases merged (pf-base #144, #145, #146; docs pull requests in pf-improvements, pf-svc-gateway-proxy and pf-db) and accepted by the owner. Follow-ups: IMP-059 carries the .wibey/agents set check; the owner sets the Project Status to Released."
+    },
+    {
+      "id": "IMP-062",
+      "slug": "pf-git-project-status",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/147",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-062-pf-git-project-status/brief.md",
+      "next_action": "Registered 2026-12-22 after the intake gates (approved with conditions, applied); the owner decided D1 to D3. Awaits the owner's approval of the brief and the Project fields; directly before IMP-059, never in parallel with it. Then the plan with a security review, the guard change published by the owner, a restart and the live probe."
     }
   ]
 }

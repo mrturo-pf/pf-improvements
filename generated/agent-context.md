@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `71`
+- Items: `72`
 
 ## Improvement references
 
@@ -648,3 +648,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Released 2026-12-22: both phases merged (pf-base #144, #145, #146; docs pull requests in pf-improvements, pf-svc-gateway-proxy and pf-db) and accepted by the owner. Follow-ups: IMP-059 carries the .wibey/agents set check; the owner sets the Project Status to Released.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-061-agent-naming/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/139
+
+### IMP-062 — pf-git-project-status
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-22 after the intake gates (approved with conditions, applied); the owner decided D1 to D3. Awaits the owner's approval of the brief and the Project fields; directly before IMP-059, never in parallel with it. Then the plan with a security review, the guard change published by the owner, a restart and the live probe.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-062-pf-git-project-status/brief.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/147
