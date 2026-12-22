@@ -49,7 +49,7 @@ instructions.
 Every new improvement registered in this repository, at any level, is defined at intake
 before its Issue and artifacts are created. Work done as routine, without registering an
 improvement, is not covered. The sequence of agents, the two-round limit, and how
-design and code-exploration help are brought in are defined once in [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-orchestrator.md),
+design and code-exploration help are brought in are defined once in [`pf-agt-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-agt-orchestrator.md),
 which is the only role referenced from this repository.
 
 The lifecycle requires that the result be an **Intake proposal** with the proposed level
@@ -300,7 +300,7 @@ decisions that can change the architecture, public contract, schema, retention
 policy, or destructive behavior. The user approves the recommendation or
 explicitly authorizes implementation despite those items.
 
-For Level M and L, the product review and the technical review, run according to [`pf-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-orchestrator.md)
+For Level M and L, the product review and the technical review, run according to [`pf-agt-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-agt-orchestrator.md)
 in the order it defines, must review the brief and the recommendation before the status
 can become `approved`. Each must return `APPROVED` or
 `APPROVED WITH CONDITIONS`. Their verdicts are required inputs, not the approval: they
@@ -311,7 +311,7 @@ before implementation starts; a follow-up condition needs an owner but does not 
 next step. When the two reviews disagree, the user decides: the product owner owns value,
 scope, and priority; the tech lead owns technical soundness and safety. Level S needs
 neither gate review; it receives the light product and technical checks defined by
-`pf-orchestrator`.
+`pf-agt-orchestrator`.
 
 Record the gate in the artifact metadata, for example:
 
@@ -416,7 +416,7 @@ Only after explicit user authorization:
 6. verify deployment smoke tests and record the final URL/run status.
 
 For Level M and L, before an improvement moves to `released` or `closed`, two acceptance
-gates are required, in the order `pf-orchestrator` defines. The technical acceptance checks
+gates are required, in the order `pf-agt-orchestrator` defines. The technical acceptance checks
 that each acceptance criterion is technically met and proven by the validation and
 release evidence (including the independent-review summaries), that rollout and rollback were
 verified, and that technical debt and follow-ups have owners. The product acceptance relies on
@@ -426,7 +426,7 @@ log; the user decides whether to release or close.
 
 ### Release coordination
 
-For a change that touches more than one repository or needs a migration, `pf-orchestrator`
+For a change that touches more than one repository or needs a migration, `pf-agt-orchestrator`
 drafts this go/no-go checklist before the first push and the owner records it in the plan.
 The labels say who can run a step, not who is authorized: every step still needs the owner's
 explicit command where the root `AGENTS.md` requires it.
@@ -435,7 +435,7 @@ explicit command where the root `AGENTS.md` requires it.
 2. Migrate: apply the migration as the `pf-db` `AGENTS.md` describes. Owner only; it happens
    before any consumer receives traffic.
 3. Publish: commit, push (pre-push active-run rule in the root `AGENTS.md`) and pull request.
-   `pf-git`, on the owner's command.
+   `pf-agt-git`, on the owner's command.
 4. Deploy: monitor the run by SHA; manual deployment approval and cancelling runs are the
    owner's. Scheduler pause, resume and `RunJob` may go to the `IMP-055` operator agent (slice
    1a as released); Cloud Run deploys are not covered.
@@ -458,7 +458,7 @@ create a second Markdown register. Ask explicitly: **did this work reveal a chan
 needed in this workflow?** If yes, update this workflow through a normal documented
 change; do not let process changes exist only in memory.
 
-At acceptance, `pf-orchestrator` drafts any addition to
+At acceptance, `pf-agt-orchestrator` drafts any addition to
 `docs/agents/verification-discipline.md` (in `pf-base`) for the owner; removing or rewording an existing
 item stays an owner decision.
 
@@ -573,7 +573,7 @@ user, and a directory that holds any stored credential. Do not run `gcloud auth 
 configuration with `CLOUDSDK_CONFIG` pointing at that directory.
 
 **Scheduler operator agent (`IMP-055`).** To pause, resume or run one Cloud Scheduler job
-from the wrapper's fixed list, the owner may use the `pf-cloud-operator` agent instead of
+from the wrapper's fixed list, the owner may use the `pf-agt-cloud-operator` agent instead of
 Cloud Shell. Rules:
 
 - The brief quotes the owner's command naming the job alias and the verb; without it the agent stops.
