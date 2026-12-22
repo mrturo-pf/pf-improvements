@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: approved 2026-12-22 (registered the same day after the intake gates, `pf-agt-product-owner` and `pf-agt-tech-lead`: approved with conditions, applied below); Issue [#147](https://github.com/mrturo-pf/pf-base/issues/147); the owner sets the Project and its `Queue rank`
+Status: released 2026-12-22 (`pf-base` #148 merged; both acceptance gates ACCEPT WITH CONDITIONS, see the plan change log); Issue [#147](https://github.com/mrturo-pf/pf-base/issues/147); the owner sets the Project Status
 
 Level: L (agent guard files and a root rule; writes to a public system; runs `pf-agt-sec-reviewer`)
 
@@ -14,7 +14,7 @@ Product-review: approved with conditions (`pf-agt-product-owner`, 2026-12-22; co
 
 Tech-review: approved with conditions (`pf-agt-tech-lead`, 2026-12-22; blocking conditions applied below)
 
-Approved: 2026-12-22 by the owner (conversation): the brief, with decisions D1 to D3 and the Code Puppy question below, and Amendment 1 (the by-name form), the same day; the owner's review of the pull request that publishes this text covers the precise wording of the amendment. The intake gates reviewed the node-id design; the delta of Amendment 1 is covered by the security review of the plan and by the recommendation gates, which must read it. The plan is next.
+Approved: 2026-12-22 by the owner (conversation): the brief, with decisions D1 to D3 and the Code Puppy question below, and Amendment 1 (the by-name form), the same day; the owner's review of the pull request that publishes this text covers the precise wording of the amendment. The intake gates reviewed the node-id design; the delta of Amendment 1 is covered by the security review of the plan and by the recommendation gates, which must read it. The plan is next. Acceptance of the release approved 2026-12-22 by the owner (conversation) after both acceptance gates (ACCEPT WITH CONDITIONS), with the conditions recorded in the plan change log
 
 Superseded-by: none
 

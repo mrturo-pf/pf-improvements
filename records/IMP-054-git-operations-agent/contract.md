@@ -94,6 +94,8 @@ The accepted command is the whole line, unchanged from `coder_guard.py`:
 
 In section 1, the row "`gh pr merge`, every other `gh` command, creating issues | the user" and the sentence "never creates issues" in section 7 are superseded, once `records/IMP-058-pf-git-issue-operations/` is accepted, for the allowlisted `gh issue` verbs (create, edit, comment, close, reopen, pin, unpin, lock, unlock; labels) on `mrturo-pf/pf-base` only: those verbs leave that row. `gh pr merge`, every other `gh` command, delete and transfer stay with the user. Until then the text above stands. Nothing above was rewritten.
 
+Second amendment (`IMP-062`, released 2026-12-22): the row and the sentence are also superseded for the single form `gh project item-edit 1 --owner mrturo-pf --url <issue URL> --field Status --value <option>` (fixed option names; no read form, no node ids, no other `gh project` verb). Every other `gh project` command stays with the user.
+
 ## 13. Close-out (2026-12-19)
 
 The contract was approved with the section 11 amendments and implemented in pf-base #129. Slice 4 probed the prompts outside auto mode (see `slice4-probes.md`): `commit`, `push` and `gh pr create` each prompted and the owner denied them. Auto mode is unresolved and stays an owner follow-up, as do the organization rulesets and the `gh run list` pre-push check.
