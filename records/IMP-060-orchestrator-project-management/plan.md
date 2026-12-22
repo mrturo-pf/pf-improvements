@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: approved 2026-12-20 for the reduced cut; not started
+Status: released 2026-12-22 (reduced cut; accepted by the owner); follow-ups tracked in Issue #138
 
 Level: L (confirmed)
 
@@ -10,7 +10,7 @@ Scope: Ordered slices to add the six project-management duties of the cut (1, 2,
 
 Related artifacts: `brief.md`; `records/IMP-055-cloud-operator-agent/brief.md`
 
-Approved: 2026-12-20 by the owner (conversation)
+Approved: 2026-12-20 by the owner (conversation); acceptance and release approved 2026-12-22 by the owner (conversation)
 
 ## Dependencies
 
@@ -22,26 +22,26 @@ Approved: 2026-12-20 by the owner (conversation)
 
 ### Slice 1: the role (`pf-base`)
 
-- [ ] Add one rule per duty of the cut to `.agents/roles/pf-orchestrator.md`: trigger, output format, recording place. Keep tools and permissions unchanged.
-- [ ] [OP] The owner regenerates the adapters with `python3 scripts/sync-agents.py` (they are guard files); a second run is clean.
-- [ ] Hook suite passes, including `test_agents_hook_drift.py`.
-- [ ] `pf-reviewer` and `pf-security-reviewer` on the diff.
+- [x] Add one rule per duty of the cut to `.agents/roles/pf-orchestrator.md`: trigger, output format, recording place. Keep tools and permissions unchanged.
+- [x] [OP] The owner regenerates the adapters with `python3 scripts/sync-agents.py` (they are guard files); a second run is clean.
+- [x] Hook suite passes, including `test_agents_hook_drift.py`.
+- [x] `pf-reviewer` and `pf-security-reviewer` on the diff.
 
 ### Slice 2: the lifecycle (`pf-improvements`)
 
-- [ ] `workflow.md`: the release coordination checklist (migrate, deploy, verify, rollback) with the executor of each step, labels as capability and not authorization; the one-line retrospective owner and trigger in Step 6. The role is referenced, not restated.
-- [ ] Both validation commands pass.
+- [x] `workflow.md`: the release coordination checklist (migrate, deploy, verify, rollback) with the executor of each step, labels as capability and not authorization; the one-line retrospective owner and trigger in Step 6. The role is referenced, not restated.
+- [x] Both validation commands pass.
 
 ### Slice 3: dry runs and acceptance
 
-- [ ] Sanitized dry runs in the change log: one checkpoint (real open item), scope-change control (real past decision plus an out-of-scope case), the release checklist (a real past multi-repository release); each states it shows usability only.
-- [ ] Acceptance gates (`pf-tech-lead`, then `pf-product-owner`), then the owner closes.
+- [x] Sanitized dry runs in the change log: one checkpoint (real open item), scope-change control (real past decision plus an out-of-scope case), the release checklist (a real past multi-repository release); each states it shows usability only.
+- [x] Acceptance gates (`pf-tech-lead`, then `pf-product-owner`), then the owner closes.
 
 ## Validation checklist
 
-- [ ] Acceptance criteria 1 to 7 of the brief checked.
-- [ ] No register of state was added.
-- [ ] Documentation links and language checks pass.
+- [x] Acceptance criteria 1 to 7 of the brief checked.
+- [x] No register of state was added.
+- [x] Documentation links and language checks pass.
 
 ## Change log
 
@@ -55,3 +55,5 @@ Approved: 2026-12-20 by the owner (conversation)
   - Release checklist over a real multi-repository release (`IMP-056`, 2026-12-17). Step 1 go/no-go: reviewers and gates returned with conditions settled (change log). Step 2 migrate: not applicable (no database). Step 3 publish: service PRs 4 to 7 in `pf-ops-billing`, shared workflow PRs 84 to 86 in `pf-svc-common`, proxy PR 51, runner PR 17, each by `pf-git` on the owner's command. Step 4 deploy: first deploy, route map applied with the `IMP-043` procedure, `BILLING_URL` set and the proxy redeployed, manual approvals by the owner; the Scheduler runs were manual and by the owner (the `IMP-055` operator agent did not exist yet). Step 5 verify: smoke test and the first real runs (run 1 failed with 503, run 2 sent the report); reads by the owner through Cloud Shell (`IMP-053` was not yet in use). Step 6 rollback: the plan names it (remove the runner endpoint). Usable: all six steps map to what happened; gap found: the real order was service, gateway, proxy, grant, runner, so a checklist for a new service should say the owner fixes the repository order in step 1 and records it. Not applied to the text: one release does not justify a longer checklist.
 - 2026-12-22: technical acceptance gate (pf-tech-lead): APPROVED WITH CONDITIONS. Criteria 1, 4 and 5 verified on the diff (role :317-347, workflow.md Release coordination and Step 6, dry runs spot-checked against the IMP-056 plan); 3 and 6 met on the reviewer summaries and an append-only plan diff; 2 and 7 re-run on the final tree by the assistant: sync-agents.py clean with no adapter diff, validate-improvements.py with --write-generated no generated diff and plain validation passed (71), hook suite 1283 passed, check_docs.py 0 findings in both repositories, check-language.py passed (304 files). Blocking left: commits and PRs by pf-git on the owner's command with required CI checks passing and run IDs recorded before released or closed. Follow-ups: repository order in checklist step 1, revisited at the next multi-repository release; the recording place of scope-change control for routine work and a "no addition" retrospective outcome; the brief's "Still open" items (owner).
 - 2026-12-22: product acceptance gate (pf-product-owner): APPROVED WITH CONDITIONS. The delivered text meets the brief's acceptance criteria and the approved reduced cut (duties 1, 2, 3, 5, 6 and the one-line 7), with no scope creep and no register of state. The dry runs are sufficient as usability evidence only. Relied on the technical gate. Open: commit and PRs by pf-git on the owner's command with green CI and run IDs. Follow-ups, each needing an owner and a date, tracked in Issue #138 and not in a new register: checklist step 1 repository order; recording place for routine-work scope control and a "no addition" retrospective; the brief's three "Still open" items. The owner decides on release or closure and records `Approved:` for acceptance.
+- 2026-12-22: published and merged. `pf-base` PR 143 (merge `9745ba7`) and `pf-improvements` PR 189 (merge `311c7ef`), both merged by the owner at 12:31 UTC with all required checks passing (`pf-base`: runs 51057766170, 51057766471, 51057765957; `pf-improvements`: runs 51055596196, 51055597003, 51055596141). `pf-git` could not publish the role file (guard path), so the owner committed, pushed and opened PR 143 from their shell. Blocking condition 3 of the technical gate and condition 1 of the product gate are met.
+- 2026-12-22: acceptance and release. The owner (conversation, "Pasa a Released y registra approved") approved the release of the reduced cut. Status `released`. Follow-ups, all open and tracked in Issue #138, not in a register: the repository order in checklist step 1 (revisit at the next multi-repository release); where scope-change control records its output for routine work and that the retrospective may conclude "no addition"; whether the private-memory checkpoints are retired; whether `.agents/roles/pf-orchestrator.md` becomes a guard file (`pf-git` cannot publish it today, the owner does); the `IMP-059` one-position delay. The owner agreed to track them; none is decided. Not verified: that the orchestrator follows the text in a live session (the dry runs show usability only); criterion 5 rests on `IMP-056` only.
