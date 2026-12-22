@@ -424,6 +424,25 @@ that evidence and checks the delivered result against the brief's acceptance cri
 plan's deviations, and the follow-up owners. Record both verdicts in the plan's change
 log; the user decides whether to release or close.
 
+### Release coordination
+
+For a change that touches more than one repository or needs a migration, `pf-orchestrator`
+drafts this go/no-go checklist before the first push and the owner records it in the plan.
+The labels say who can run a step, not who is authorized: every step still needs the owner's
+explicit command where the root `AGENTS.md` requires it.
+
+1. Go/no-go: reviewers returned, no unresolved High finding, rollback known. Owner decides.
+2. Migrate: apply the migration as the `pf-db` `AGENTS.md` describes. Owner only; it happens
+   before any consumer receives traffic.
+3. Publish: commit, push (pre-push active-run rule in the root `AGENTS.md`) and pull request.
+   `pf-git`, on the owner's command.
+4. Deploy: monitor the run by SHA; manual deployment approval and cancelling runs are the
+   owner's. Scheduler pause, resume and `RunJob` may go to the `IMP-055` operator agent (slice
+   1a as released); Cloud Run deploys are not covered.
+5. Verify: post-state reads by the `IMP-053` read agent while the owner holds a valid token,
+   Cloud Shell otherwise; smoke tests follow the service's own procedure.
+6. Rollback: the step that undoes 2 and 4, named before step 1 passes. Owner only.
+
 A workflow is not “done” because push succeeded. It is done when the relevant
 checks and deployment outcome are known, or when a clearly documented external
 blocker remains.
@@ -438,6 +457,10 @@ authoritative contract locations. Keep unrelated follow-ups in their GitHub Issu
 create a second Markdown register. Ask explicitly: **did this work reveal a change
 needed in this workflow?** If yes, update this workflow through a normal documented
 change; do not let process changes exist only in memory.
+
+At acceptance, `pf-orchestrator` drafts any addition to
+`docs/agents/verification-discipline.md` (in `pf-base`) for the owner; removing or rewording an existing
+item stays an owner decision.
 
 ## Definition of done
 
