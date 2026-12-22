@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: approved 2026-12-20 for the reduced cut; the intake gate conditions are applied; Issue #138 registered; the owner sets the Project fields
+Status: released 2026-12-22 (reduced cut, accepted by the owner; see the plan change log); Issue #138 tracks the follow-ups
 
 Level: L (confirmed by the technical gate, 2026-12-20: two repositories, and agent configuration runs `pf-security-reviewer`)
 
@@ -14,7 +14,7 @@ Product-review: approved with conditions (pf-product-owner, 2026-12-20; conditio
 
 Tech-review: approved with conditions (pf-tech-lead, 2026-12-20; blocking conditions applied, the rest are follow-ups below)
 
-Approved: 2026-12-20 by the owner (conversation), for the reduced cut below, which the assistant proposed and the owner approved in the same reply
+Approved: 2026-12-20 by the owner (conversation), release approved 2026-12-22 (conversation), for the reduced cut below, which the assistant proposed and the owner approved in the same reply
 
 Superseded-by: none
 
