@@ -581,7 +581,7 @@ Cloud Shell. Rules:
 - The owner confirms each operation in a prompt.
 - A `run` of one alias must be at least 5 minutes after the previous one; the wrapper decides.
 - A `resume` can undo a pause the owner made during an incident; check that the job is not held first.
-- The agent never verifies itself. Afterwards `pf-cloud-reader` confirms the state with
+- The agent never verifies itself. Afterwards `pf-agt-cloud-auditor` confirms the state with
   `scheduler-jobs-describe`, using the real job name plus `--location`, not the alias.
 - Cloud Shell stays the fallback and the route for everything else: job create, update and
   delete, Cloud Run, API Gateway, IAM, API keys, Secret Manager and Neon.
