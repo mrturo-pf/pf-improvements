@@ -29,6 +29,7 @@ Approved: pending (the owner records it)
 ### Slice 2: apply [OP]
 
 - [ ] The owner opens the guard files. Update `scripts/sync-agents.py` and `.agents/shared/runtime-boundaries.md` per the table; delete any stale `.wibey/agents/*.md`.
+- [ ] Carried over from `IMP-061` (owner waiver of tech-lead condition 2, 2026-12-22): add a check to `scripts/sync-agents.py`, or a test, that the `.wibey/agents` file set equals `EXPECTED - CLAUDE_ONLY`, so a leftover or old-name `.wibey` file fails. Today the script refuses only a Claude-only file in `.wibey/agents` and would not notice a stale one (the current set was listed and is correct). Do it in the same guard-file edit as the first step of this slice; if the owner decides against it, record why here.
 - [ ] Check that the `pf-orchestrator` role and the root `AGENTS.md` delegation text hold for the reduced Code Puppy roster.
 - [ ] `sync-agents.py` exits 0 and a second run is clean; hook suite passes; record the result in `docs/agents/hardening-status.md`. The acceptance gate closes the item (no separate close-out slice).
 
@@ -42,3 +43,4 @@ Approved: pending (the owner records it)
 
 - 2026-12-20: intake draft from the `IMP-054` close-out follow-ups. Product gate: APPROVED WITH CONDITIONS (slice 1 ends in a table and a stop; no new mechanism; `pf-coder` and each read-only agent in the table; live probe for any "enforced"; owner consent to drop an agent; place after `IMP-058` and `IMP-055`). Technical gate: APPROVED WITH CONDITIONS and re-levelled to L (acceptance criteria rewritten as checkable, probes marked [OP], dependencies fixed, orchestrator and `AGENTS.md` delegation check and stale-adapter deletion added, the text-only alternative restated as an owner-accepted residual). All applied.
 - 2026-12-20: owner decisions after registration: Project `Queue rank` 7 (directly after `IMP-055`; every item from the old rank 7 moved down by one); no containment now; Code Puppy is a contingency runtime for a Claude Code outage, so its adapters stay available and prepared (see the brief, "Debt with owners").
+- 2026-12-22: `IMP-061` was released and handed this item one control (see the slice 2 step "Carried over from `IMP-061`"): the check that the `.wibey/agents` set equals `EXPECTED - CLAUDE_ONLY`. It fits the scope already approved at intake (`sync-agents.py` and stale `.wibey` files) and adds no new mechanism. Agent names in this record predate the `pf-agt-*` rename; the equivalence map is in `.agents/README.md` of `pf-base`.
