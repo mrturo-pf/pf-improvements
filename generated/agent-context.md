@@ -708,6 +708,6 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `M`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-23; Issue #155. Both gates passed 2026-12-23; owner approval of the brief pending. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files.
+- Next action: Registered 2026-12-23; Issue #155. Both gates passed and the owner approved the brief 2026-12-23. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-068-verification-runbooks/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/155

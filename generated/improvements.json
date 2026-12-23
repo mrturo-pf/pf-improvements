@@ -1296,7 +1296,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/155",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-068-verification-runbooks/plan.md",
-      "next_action": "Registered 2026-12-23; Issue #155. Both gates passed 2026-12-23; owner approval of the brief pending. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files."
+      "next_action": "Registered 2026-12-23; Issue #155. Both gates passed and the owner approved the brief 2026-12-23. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files."
     }
   ]
 }
