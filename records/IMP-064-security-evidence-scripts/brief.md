@@ -47,6 +47,8 @@ IMP-064 depends on `IMP-063` slice 1 because that slice rewrites the sec-reviewe
 1. Use: one-off for this change (role unchanged, stays Level M; recommended) versus durable role or orchestrator wiring (re-level to L; the owner commits `.agents/`).
 2. Tests: run in the existing non-required `Hook tests` job (workflow change, triggers the sec-reviewer) or local only with the local run recorded as evidence (recommended: local only).
 
+Amendment 1 (2026-12-23), supersedes the sentence of the `Approved:` line saying the two reserved decisions stay open. Owner decisions (conversation): (1) one-off use, the role unchanged, the item stays Level M; (2) tests local only, with the local run recorded as evidence, no workflow change. Both reserved decisions are closed.
+
 ## Non-objectives
 
 - A required CI check (separate intake). Running the new tests in the existing non-required `Hook tests` job is the only CI option, left to reserved decision 2.
