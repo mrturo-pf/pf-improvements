@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `78`
+- Items: `79`
 
 ## Improvement references
 
@@ -711,3 +711,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-23; Issue #155. Both gates passed and the owner approved the brief 2026-12-23. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-068-verification-runbooks/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/155
+
+### IMP-069 — requirements-files-evidence
+
+- Level: `M`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-23; Issue #159; Project Queue rank 42, Planned, Priority Low. Deferred and trigger-gated: starts only when IMP-050 decides how images install dependencies or a module adopts requirements*.txt; closes unreleased if IMP-050 settles on a tracked uv.lock.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-069-requirements-files-evidence/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/159

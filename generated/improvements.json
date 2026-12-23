@@ -1297,6 +1297,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/155",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-068-verification-runbooks/plan.md",
       "next_action": "Registered 2026-12-23; Issue #155. Both gates passed and the owner approved the brief 2026-12-23. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files."
+    },
+    {
+      "id": "IMP-069",
+      "slug": "requirements-files-evidence",
+      "level": "M",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/159",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-069-requirements-files-evidence/plan.md",
+      "next_action": "Registered 2026-12-23; Issue #159; Project Queue rank 42, Planned, Priority Low. Deferred and trigger-gated: starts only when IMP-050 decides how images install dependencies or a module adopts requirements*.txt; closes unreleased if IMP-050 settles on a tracked uv.lock."
     }
   ]
 }
