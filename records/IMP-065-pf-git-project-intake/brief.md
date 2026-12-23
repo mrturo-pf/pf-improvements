@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); blocking conditions open; not yet approved by the owner
+Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met except the pull-request-number probe, which is part of the live probe (criterion 13)
 
 Level: L (agent guard files; writes to a public system; runs `pf-agt-sec-reviewer`)
 
@@ -16,7 +16,7 @@ Tech-review: approved with conditions (pf-agt-tech-lead, 2026-12-23; blocking: s
 
 Architect: not required
 
-Approved: pending
+Approved: 2026-12-23 by the owner (conversation): "IMP-065: registra la enmienda 1 y Apruebo", the brief with Amendment 1 and the gate conditions; the blocking conditions of both reviews are met (step 0 evidence in the plan, flag sets and rank range pinned by Amendment 1, criteria 11 to 13), the pull-request-number probe is left to the live probe by the owner's decision
 
 Superseded-by: none
 
@@ -68,7 +68,7 @@ Verify read-only, by the main session, the name and type of the `Queue rank` fie
 
 Position `3g5` in `portfolio-roadmap.md`, directly after `IMP-064` (`3g4`) and before `IMP-059`. `IMP-059` and every later item shift down in the Project `Queue rank`, which the Project owns; the owner sets it and the Project wins on a difference.
 
-## Amendment 1 (2026-12-23, drafted for the owner to record, after step 0)
+## Amendment 1 (2026-12-23, recorded by the owner's order in the conversation, after step 0)
 
 Once recorded, this amendment supersedes the "item or issue URL" selection in the Scope and the item-id selector allowance in criterion 1: the item is selected by Issue URL only.
 
