@@ -111,7 +111,7 @@ Consequences to keep in mind:
   is listed on the card as a completed prerequisite.
 - A dependency cycle stops the build with the path of the cycle. Fix the text that
   creates it.
-- Items without any edge are drawn in the first column of the graph, with the other items that have no blocker, ordered by queue rank. They have no arrows.
+- Items without any edge are drawn in the first column of the graph, with the other items that have no blocker, ordered by queue rank. Consecutive items of that column are joined by dashed vertical arrows in queue order (rank edges). They are not dependencies: they only keep every item related, are not in the cards' "Depends on" lists and are not part of the hover highlight or the cycle check.
 
 ## Changing the page
 

@@ -176,10 +176,12 @@ linked = sorted({x for e in edges for x in e}, key=ids.index)
 isolated = [x for x in ids if x not in linked]
 
 # ---- layout ----
-NW, NH, GX, GY, PAD = 230, 54, 90, 18, 20
+NW, NH, GX, GY, PAD = 230, 54, 90, 30, 20
 cols = {}
 for x in ids:  # ids are in queue-rank order; edgeless items are roots in the first column
     cols.setdefault(layer[x], []).append(x)
+# queue-order chain: the first column (no technical blocker) is linked by queue rank so that no item is unrelated
+rank_edges = list(zip(cols.get(0, []), cols.get(0, [])[1:]))
 pos = {}
 for L in sorted(cols):  # barycentre ordering against previous layer
     col = cols[L]
@@ -220,6 +222,9 @@ for (a, b) in sorted(edges):
     x2, y2 = pos[b][0], pos[b][1] + NH / 2
     dx = max(40, (x2 - x1) / 2)
     svg.append('<path class="edge" data-from="%s" data-to="%s" d="M%g,%g C%g,%g %g,%g %g,%g" marker-end="url(#arr)"/>' % (a, b, x1, y1, x1 + dx, y1, x2 - dx, y2, x2 - 2, y2))
+for a, b in rank_edges:
+    x, y1, y2 = pos[a][0] + NW / 2, pos[a][1] + NH, pos[b][1]
+    svg.append('<path class="redge" data-from="%s" data-to="%s" d="M%g,%g L%g,%g" marker-end="url(#arr)"/>' % (a, b, x, y1, x, y2 - 2))
 for x in ids:
     px, py = pos[x]
     i = info[x]
@@ -240,6 +245,6 @@ page = (TEMPLATE.replace("%%DATA%%", payload_js).replace("%%SVG%%", "\n".join(sv
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(page)
 
-print("OK: %d items, %d edges, %d isolated -> %s" % (len(ids), len(edges), len(isolated), OUT))
+print("OK: %d items, %d edges, %d rank edges, %d isolated -> %s" % (len(ids), len(edges), len(rank_edges), len(isolated), OUT))
 for (a, b), s in sorted(edges.items()):
     print("EDGE %s -> %s   [%s]" % (a, b, s))
