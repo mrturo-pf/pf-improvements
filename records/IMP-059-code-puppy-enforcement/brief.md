@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: intake gates returned 2026-12-20 (product: approved with conditions; technical: approved with conditions, re-levelled to L); conditions applied; not yet approved by the owner
+Status: intake gates returned 2026-12-20 (product: approved with conditions; technical: approved with conditions, re-levelled to L); conditions applied; approved by the owner 2026-12-23 (conversation)
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: Decide and, if approved, implement how the agent limits that Claude Code 
 
 Related artifacts: `records/IMP-054-git-operations-agent/brief.md`; `records/IMP-054-git-operations-agent/contract.md`; `pf-base` `.agents/shared/runtime-boundaries.md`
 
-Approved: pending (the owner records it)
+Approved: 2026-12-23 by the owner (conversation): "IMP-059: Apruebo, registra el status en el project", the brief as written with its gate conditions applied; slice 2 stays stopped until the owner approves the slice 1 table in writing
 
 Superseded-by: none
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: intake gates returned 2026-12-20; conditions applied; not yet approved by the owner
+Status: intake gates returned 2026-12-20; conditions applied; approved by the owner 2026-12-23 (conversation); slice 1 not started
 
 Level: L
 
@@ -10,7 +10,7 @@ Scope: Ordered slices to inventory and settle Code Puppy enforcement of the agen
 
 Related artifacts: `brief.md`; `records/IMP-054-git-operations-agent/brief.md`
 
-Approved: pending (the owner records it)
+Approved: 2026-12-23 by the owner (conversation): "IMP-059: Apruebo, registra el status en el project", the brief as written with its gate conditions applied; slice 2 stays stopped until the owner approves the slice 1 table in writing
 
 ## Dependencies
 
@@ -44,3 +44,4 @@ Approved: pending (the owner records it)
 - 2026-12-20: intake draft from the `IMP-054` close-out follow-ups. Product gate: APPROVED WITH CONDITIONS (slice 1 ends in a table and a stop; no new mechanism; `pf-coder` and each read-only agent in the table; live probe for any "enforced"; owner consent to drop an agent; place after `IMP-058` and `IMP-055`). Technical gate: APPROVED WITH CONDITIONS and re-levelled to L (acceptance criteria rewritten as checkable, probes marked [OP], dependencies fixed, orchestrator and `AGENTS.md` delegation check and stale-adapter deletion added, the text-only alternative restated as an owner-accepted residual). All applied.
 - 2026-12-20: owner decisions after registration: Project `Queue rank` 7 (directly after `IMP-055`; every item from the old rank 7 moved down by one); no containment now; Code Puppy is a contingency runtime for a Claude Code outage, so its adapters stay available and prepared (see the brief, "Debt with owners").
 - 2026-12-22: `IMP-061` was released and handed this item one control (see the slice 2 step "Carried over from `IMP-061`"): the check that the `.wibey/agents` set equals `EXPECTED - CLAUDE_ONLY`. It fits the scope already approved at intake (`sync-agents.py` and stale `.wibey` files) and adds no new mechanism. Agent names in this record predate the `pf-agt-*` rename; the equivalence map is in `.agents/README.md` of `pf-base`.
+- 2026-12-23: the owner approved the brief in the conversation (see `Approved:`); the Project Status is set to Approved by `pf-agt-git`; no slice started.
