@@ -1252,6 +1252,36 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/152",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-065-pf-git-project-intake/plan.md",
       "next_action": "Registered 2026-12-22; Issue #152. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-063 slice 1 or IMP-064 on the same pf-base files."
+    },
+    {
+      "id": "IMP-066",
+      "slug": "brief-rigor-gates",
+      "level": "M",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/153",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-066-brief-rigor-gates/plan.md",
+      "next_action": "Registered 2026-12-22; Issue #153. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-060 follow-ups or IMP-063 slice 1 on the same role files."
+    },
+    {
+      "id": "IMP-067",
+      "slug": "session-map-and-handoff",
+      "level": "M",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/154",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-067-session-map-and-handoff/plan.md",
+      "next_action": "Registered 2026-12-22; Issue #154. Brief awaits the intake gates and the owner's approval. Measure first; never in parallel with IMP-059 on AGENTS.md or role files."
     }
   ]
 }

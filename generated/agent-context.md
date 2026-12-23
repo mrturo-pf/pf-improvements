@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `75`
+- Items: `77`
 
 ## Improvement references
 
@@ -684,3 +684,21 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-22; Issue #152. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-063 slice 1 or IMP-064 on the same pf-base files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-065-pf-git-project-intake/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/152
+
+### IMP-066 — brief-rigor-gates
+
+- Level: `M`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-22; Issue #153. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-060 follow-ups or IMP-063 slice 1 on the same role files.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-066-brief-rigor-gates/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/153
+
+### IMP-067 — session-map-and-handoff
+
+- Level: `M`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-22; Issue #154. Brief awaits the intake gates and the owner's approval. Measure first; never in parallel with IMP-059 on AGENTS.md or role files.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-067-session-map-and-handoff/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/154
