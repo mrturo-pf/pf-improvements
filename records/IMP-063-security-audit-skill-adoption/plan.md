@@ -25,8 +25,11 @@ Related artifacts: `brief.md` (criteria 1 to 6); `.agents/roles/pf-agt-sec-revie
 
 - [ ] Record the current tool list of `pf-agt-sec-reviewer` (before).
 - [ ] Read the upstream commit SHA from the git log of the upstream checkout; record it here and in the checklist attribution.
+- [ ] Record the `cyber-neo` upstream SHA: `499b62e6912ac6a01c6c9a311350464de1eff7ed` (read 2026-12-22 from `.git/refs/heads/main` of the checkout, because the guarded shell refused `git -C` outside the workspace; confirm with `git log -1` run in the local `cyber-neo` checkout). Note its authorship inconsistency: `plugin.json` author "mhenry" versus commit authors Enrique Henry and soyenriquerocha.
+- [ ] Do not copy files carrying watermarks (zero-width characters in the README, `id: er-d5e6e8b1` markers).
+- [ ] Validate the `cyber-neo` grep seeds against the modules to rule out false positives before adding them.
 - [ ] Write the attack-class checklist under `.agents/shared/` (eight classes, PF terms, short), with attribution, the MIT notice and the SHA; no mixing of verbatim and adapted text; remove or rewrite links to files not copied.
-- [ ] Update `pf-agt-sec-reviewer.md`: severity = likelihood x impact; hardening notes; verdict mapping onto CLEAR / FINDINGS / NEEDS INFORMATION and the four severities; "facts for owners"; two-pass method; threat-model step (base of the change, evidence only, never drops Critical or High with high confidence); name every new shared file explicitly.
+- [ ] Update `pf-agt-sec-reviewer.md`: severity = likelihood x impact; hardening notes; verdict mapping onto CLEAR / FINDINGS / NEEDS INFORMATION and the four severities; "facts for owners"; two-pass method; threat-model step (base of the change, evidence only, never drops Critical or High with high confidence); an optional `CWE/OWASP` field on Critical and High findings; the test-first remediation rule (`pf-agt-tester` writes the test in `tests/contract/`, then `pf-agt-coder` fixes); name every new shared file explicitly. The rule is stated in the sec-reviewer role only: the `pf-agt-orchestrator` and `pf-agt-tester` roles stay unchanged.
 - [ ] Run `scripts/sync-agents.py` and a second clean run; confirm the tool list is unchanged (after).
 - [ ] `Documentation links` check passes in `pf-base`.
 - [ ] `pf-agt-sec-reviewer` reviews the diff (trigger group "Agent and tooling config"); `pf-agt-diff-reviewer` on the diff.
@@ -51,3 +54,4 @@ Revert the `pf-base` pull request; delete each `THREAT-MODEL.md` by pull request
 ## Change log
 
 - 2026-12-22: registered after the product and tech review lines (both approved with conditions, applied in the brief). Issue 150. Queue position `3g3`, before `IMP-059`. The brief awaits the owner's approval.
+- 2026-12-22: amendment approved by the owner (conversation): `cyber-neo` as a second bounded upstream source (grep seeds, CWE/OWASP tag, test-first remediation of Critical and High findings). Slice 1 steps added.
