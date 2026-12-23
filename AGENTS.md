@@ -24,6 +24,25 @@ Do not add current task status, priority, or queue rank to repository metadata.
 `portfolio-roadmap.md` may state a proposed execution order with its reasons, but the
 Project is authoritative; update both together and let the Project win on a difference.
 
+### Keep the Project, the roadmap and the backlog view consistent
+
+The GitHub Project, `portfolio-roadmap.md` and the local backlog view
+([`backlog/`](backlog)) must always agree on which improvements are pending, in what
+order, and with which blockers. The Project is authoritative.
+
+- Any change to the Project's queue rank, status, priority or blockers, and any
+  registration, closure, release or supersession of an improvement, updates the
+  open-queue order and notes in `portfolio-roadmap.md` in the same change.
+- After such a change, regenerate the backlog view with `python3 backlog/build.py` (it
+  refreshes the export from the Project) and read its output: a `refresh: failed` line
+  means the page is stale, and a pending improvement needs its texts in `backlog/es.json`.
+- Before closing the change, compare the three: the same pending items, the same rank
+  order, and the same dependencies. Fix the roadmap and the view to match the Project,
+  not the reverse. A difference that cannot be fixed now is stated in the roadmap as a
+  dated, accepted residual.
+- The backlog view is a git-ignored local page: regenerating it is part of the
+  change, but it is not committed and does not replace the check above.
+
 ## Architecture
 
 Use one directory per improvement:

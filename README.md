@@ -72,6 +72,11 @@ its reasons. The GitHub Project is the source of truth for live status, priority
 queue rank, owners, and blockers; when the roadmap and the Project differ, the Project
 wins, and the roadmap is updated in the same change that updates the Project rank.
 
+The Project, the roadmap and the [local backlog view](#local-backlog-view) must always be
+consistent and reflect the real state of the pending improvements. After any Project
+change, update the roadmap in the same change, regenerate the view and compare the
+three; the checklist is in [`AGENTS.md`](AGENTS.md#keep-the-project-the-roadmap-and-the-backlog-view-consistent).
+
 ## Using agents in the workflow
 
 All agent work is coordinated by [`pf-agt-orchestrator`](https://github.com/mrturo-pf/pf-base/blob/main/.agents/roles/pf-agt-orchestrator.md), the single role this
