@@ -85,6 +85,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-060` | `orchestrator-project-management` | [Issue](https://github.com/mrturo-pf/pf-base/issues/138) | [artifact](records/IMP-060-orchestrator-project-management/brief.md) |
 | `IMP-061` | `agent-naming` | [Issue](https://github.com/mrturo-pf/pf-base/issues/139) | [artifact](records/IMP-061-agent-naming/brief.md) |
 | `IMP-062` | `pf-git-project-status` | [Issue](https://github.com/mrturo-pf/pf-base/issues/147) | [artifact](records/IMP-062-pf-git-project-status/brief.md) |
+| `IMP-063` | `security-audit-skill-adoption` | [Issue](https://github.com/mrturo-pf/pf-base/issues/150) | [artifact](records/IMP-063-security-audit-skill-adoption/brief.md) |
 
 ## Source-of-truth rules
 

@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `72`
+- Items: `73`
 
 ## Improvement references
 
@@ -657,3 +657,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Released 2026-12-22 by the owner's order: pf-base #148 merged, live probe on Issue 139 done, hook suite green. Both acceptance gates ACCEPT WITH CONDITIONS; reverted-tree suite 1341 passed. Open for the owner: publish hardening-status item 12, the Issue 147 body, and the Project Status.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-062-pf-git-project-status/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/147
+
+### IMP-063 — security-audit-skill-adoption
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`, `pf-svc-gateway-proxy`, `pf-svc-user`
+- Next action: Registered 2026-12-22; waits for the owner to approve the brief, then slice 1.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-063-security-audit-skill-adoption/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/150

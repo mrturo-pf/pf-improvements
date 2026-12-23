@@ -1205,6 +1205,23 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/147",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-062-pf-git-project-status/plan.md",
       "next_action": "Released 2026-12-22 by the owner's order: pf-base #148 merged, live probe on Issue 139 done, hook suite green. Both acceptance gates ACCEPT WITH CONDITIONS; reverted-tree suite 1341 passed. Open for the owner: publish hardening-status item 12, the Issue 147 body, and the Project Status."
+    },
+    {
+      "id": "IMP-063",
+      "slug": "security-audit-skill-adoption",
+      "level": "L",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements",
+        "pf-svc-gateway-proxy",
+        "pf-svc-user"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/150",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-063-security-audit-skill-adoption/plan.md",
+      "next_action": "Registered 2026-12-22; waits for the owner to approve the brief, then slice 1."
     }
   ]
 }
