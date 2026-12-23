@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-Status: draft 2026-12-23, proposed by the owner's order (conversation); both intake gates passed 2026-12-23; owner approval pending; registered 2026-12-23, Issue [#155](https://github.com/mrturo-pf/pf-base/issues/155); not started
+Status: approved 2026-12-23 (brief), proposed by the owner's order (conversation); both intake gates passed 2026-12-23; registered 2026-12-23, Issue [#155](https://github.com/mrturo-pf/pf-base/issues/155); not started
 
 Level: M (documentation and, at most, one read-only check; no hook, guard, adapter or code). Re-level to L if any step needs a skill adapter, `sync-agents.py`, a hook or a change under `.claude/`.
 
@@ -16,7 +16,7 @@ Tech-review: approved with conditions (pf-agt-tech-lead, 2026-12-23; conditions 
 
 Architect: not required
 
-Approved: pending (owner) for the brief itself; the owner ordered this registration and its Issue on 2026-12-23 (conversation: "Registra IMP-068 y créale el Issue")
+Approved: 2026-12-23 by the owner (conversation: "Apruebo el brief de IMP-068"): the brief as written, with the conditions of both gates applied. Project `Queue rank` 14 ordered by the owner the same day
 
 Superseded-by: none
 
@@ -58,4 +58,4 @@ If a step needs a file under `.claude/`, `.agents/roles/`, `sync-agents.py` or a
 
 ## Queue
 
-Proposed position `3g8` in `portfolio-roadmap.md`, directly after `IMP-067` and before `IMP-059`; proposed Project `Queue rank` 14. It yields to any correctness, security or cost item. Both are proposals for the intake review and the owner; the Project wins on a difference.
+Proposed position `3g8` in `portfolio-roadmap.md`, directly after `IMP-067` and before `IMP-059`; Project `Queue rank` 14 (proposed at intake; ordered by the owner 2026-12-23, set by the owner in the Project). It yields to any correctness, security or cost item. The position is the intake proposal; the Project wins on a difference.

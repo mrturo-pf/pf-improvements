@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-Status: draft 2026-12-23; both intake gates passed 2026-12-23; owner approval pending; registered 2026-12-23, Issue #155; not started
+Status: draft 2026-12-23; both intake gates passed 2026-12-23; brief approved 2026-12-23; registered 2026-12-23, Issue #155; not started
 
 Level: M
 
@@ -17,7 +17,7 @@ Related artifacts: `brief.md` (criteria 1 to 6).
 ## Steps
 
 - [x] 0a. Product and technical gates run 2026-12-23, both approved with conditions, applied.
-- [ ] 0. Owner approval of the registration; then the Issue, the manifest, the index and the roadmap entry follow `improvements/README.md` ("Registering a new improvement").
+- [x] 0. Owner approval and registration, 2026-12-23; then the Issue, the manifest, the index and the roadmap entry follow `improvements/README.md` ("Registering a new improvement").
 - [ ] 1. Investigation (read-only, `pf-agt-code-explorer`): list the required checks of each repository and, for each, whether it can skip silently, execute zero cases, or ignore a failed assertion. One line of evidence per check, no secrets.
 - [ ] 2. Choose one or two candidates with the owner; record why the others were left out.
 - [ ] 3. `pf-agt-coder` writes each runbook under `docs/agents/` in `pf-base` (five stages, at most 60 lines).
@@ -28,3 +28,4 @@ Related artifacts: `brief.md` (criteria 1 to 6).
 ## Change log
 
 - 2026-12-23: drafted from the `Decepticon` review at the owner's order; not registered.
+- 2026-12-23: registered (Issue #155); brief approved by the owner; Project Queue rank 14 ordered by the owner, set by the owner in the Project (the `pf-agt-git` form for it is the subject of `IMP-065`, not yet implemented).
