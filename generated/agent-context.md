@@ -663,6 +663,6 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`, `pf-svc-gateway-proxy`, `pf-svc-user`
-- Next action: Registered 2026-12-22; waits for the owner to approve the brief, then slice 1.
+- Next action: Registered 2026-12-22; brief approved 2026-12-22. Waits for the owner's two reserved decisions, then slice 1.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-063-security-audit-skill-adoption/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/150

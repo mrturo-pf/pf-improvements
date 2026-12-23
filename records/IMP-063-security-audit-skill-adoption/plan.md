@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; the brief awaits the owner's approval; no step has started
+Status: brief approved 2026-12-22 by the owner; no step has started; two owner decisions still open (see the brief)
 
 Level: L
 
