@@ -58,4 +58,4 @@ If a step needs a file under `.claude/`, `.agents/roles/`, `sync-agents.py` or a
 
 ## Queue
 
-Proposed position `3g8` in `portfolio-roadmap.md`, directly after `IMP-067` and before `IMP-059`; Project `Queue rank` 14 (proposed at intake; ordered by the owner 2026-12-23, set by the owner in the Project). It yields to any correctness, security or cost item. The position is the intake proposal; the Project wins on a difference.
+Proposed position `3g8` in `portfolio-roadmap.md`, directly after `IMP-067` and before `IMP-059`; Project `Queue rank` 14 (proposed at intake; set in the Project at the owner's order of 2026-12-23). It yields to any correctness, security or cost item. `IMP-059` and every later item moved down by one (Project `Queue rank` 15 and up), set in the Project at the owner's order of 2026-12-23. The position is the intake proposal; the Project wins on a difference.
