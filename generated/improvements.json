@@ -1282,6 +1282,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/154",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-067-session-map-and-handoff/plan.md",
       "next_action": "Registered 2026-12-22; Issue #154. Brief approved 2026-12-22 after both gates. Measure first; never in parallel with IMP-059 on AGENTS.md or role files."
+    },
+    {
+      "id": "IMP-068",
+      "slug": "verification-runbooks",
+      "level": "M",
+      "type": "process",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/155",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-068-verification-runbooks/plan.md",
+      "next_action": "Registered 2026-12-23; Issue #155. Both gates passed 2026-12-23; owner approval of the brief pending. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files."
     }
   ]
 }

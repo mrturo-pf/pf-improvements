@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-Status: draft 2026-12-23, proposed by the owner's order (conversation); both intake gates passed 2026-12-23; owner approval and registration pending; no Issue; not in `improvements.json`, `index.md` or `portfolio-roadmap.md`; not started
+Status: draft 2026-12-23, proposed by the owner's order (conversation); both intake gates passed 2026-12-23; owner approval pending; registered 2026-12-23, Issue [#155](https://github.com/mrturo-pf/pf-base/issues/155); not started
 
 Level: M (documentation and, at most, one read-only check; no hook, guard, adapter or code). Re-level to L if any step needs a skill adapter, `sync-agents.py`, a hook or a change under `.claude/`.
 
@@ -16,7 +16,7 @@ Tech-review: approved with conditions (pf-agt-tech-lead, 2026-12-23; conditions 
 
 Architect: not required
 
-Approved: pending (owner); the owner's 2026-12-23 order approved the two amendments, not this registration
+Approved: pending (owner) for the brief itself; the owner ordered this registration and its Issue on 2026-12-23 (conversation: "Registra IMP-068 y créale el Issue")
 
 Superseded-by: none
 
