@@ -48,3 +48,13 @@ Discovered in: the portfolio review of GitHub Actions workflows, 2026-12-12 (`IM
 ## Change log
 
 - 2026-12-18 (intake review): add `pf-ops-billing` to the affected repositories. Correction: no `uv.lock` is committed in any Python service or in `pf-db` (each ignores it in `.gitignore`), and every Dockerfile installs with `pip install .` from the floating `python:3.12-slim`. The earlier statement that the services have a `uv.lock` is wrong as a repository fact. New first slice: stop ignoring `uv.lock` and commit it (the five services and `pf-db`); the frozen install that `IMP-047` listed moves here. New criteria: base image pinned by digest with a free update path (Dependabot), a decision on `apt-get upgrade` (the Trivy scan relies on it today), and a `uv lock --check` step.
+
+## Amendment 1 (2026-12-23, draft; the owner freezes it)
+
+Trigger: the `IMP-064` evidence run (`scripts/quality/check-lockfiles.py` over the nine checkouts) reported `missing-lock` for six Python modules. Verified on 2026-12-23: `uv.lock` exists on disk in `pf-db`, `pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference` and `pf-svc-user`, but it is git-ignored in all six (`git check-ignore`), so no lock is versioned. The Dockerfiles of the five services (`pf-ops-billing`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-reference`, `pf-svc-user`) run `pip install --no-cache-dir .`, which resolves the version ranges of `pyproject.toml` at build time; `pf-db` has no Dockerfile. This settles the "Not verified" line of Current behavior: no image installs from a lock, and no CI checkout could, because the lock is not in git.
+
+Consequence for the scope: versioning each `uv.lock` (removing it from `.gitignore` and committing it) is a precondition of this item, not a separate improvement; a lock that lives only on one machine cannot make a build reproducible. The owner chose on 2026-12-23 to carry it here instead of opening a new intake (the earlier plan to register one was dropped to avoid overlap with this item).
+
+Added acceptance criterion (draft): WHEN a service image is built THE SYSTEM SHALL install its dependencies from a `uv.lock` that is tracked in the repository. verify: `python3 scripts/quality/check-lockfiles.py --root modules/<repo>` reports no `missing-lock` for each module, and the Dockerfile no longer runs `pip install .` without the lock. `pf-db` (no image) only needs the lock versioned, if the owner wants it.
+
+Related, not in scope: the `install-script` finding of `pf-sheets` is `fsevents`, an optional macOS-only dependency of the jest file watcher (checked 2026-12-23); `requirements*` files are not used by any module today.
