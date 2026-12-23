@@ -1222,6 +1222,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/150",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-063-security-audit-skill-adoption/plan.md",
       "next_action": "Registered 2026-12-22; brief approved 2026-12-22. Waits for the owner's two reserved decisions, then slice 1."
+    },
+    {
+      "id": "IMP-064",
+      "slug": "security-evidence-scripts",
+      "level": "M",
+      "type": "security",
+      "owner": "pf-base",
+      "affected": [
+        "pf-base",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/151",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-064-security-evidence-scripts/plan.md",
+      "next_action": "Registered 2026-12-22; Issue #151. Starts after IMP-063 slice 1 merges; never in parallel with IMP-059."
     }
   ]
 }

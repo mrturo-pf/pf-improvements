@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `73`
+- Items: `74`
 
 ## Improvement references
 
@@ -666,3 +666,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-22; brief approved 2026-12-22. Waits for the owner's two reserved decisions, then slice 1.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-063-security-audit-skill-adoption/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/150
+
+### IMP-064 — security-evidence-scripts
+
+- Level: `M`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-22; Issue #151. Starts after IMP-063 slice 1 merges; never in parallel with IMP-059.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-064-security-evidence-scripts/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/151
