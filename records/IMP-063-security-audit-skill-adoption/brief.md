@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; the brief awaits the owner's approval; Issue [#150](https://github.com/mrturo-pf/pf-base/issues/150)
+Status: brief approved 2026-12-22 by the owner; slice 1 not started; Issue [#150](https://github.com/mrturo-pf/pf-base/issues/150)
 
 Level: L (agent role text and shared files that feed a security reviewer; a threat model published for two services)
 
@@ -14,7 +14,7 @@ Product-review: approved with conditions (`pf-agt-product-owner`, 2026-12-22; co
 
 Tech-review: approved with conditions (`pf-agt-tech-lead`, 2026-12-22; conditions applied below)
 
-Approved: pending (the owner records it)
+Approved: 2026-12-22 by the owner (conversation): the brief as registered, with its conditions. The two reserved decisions (PF-written checklist or verbatim vendoring; accepting the production redeploy of a docs-only threat-model merge) stay open and are decided before slice 1 and slice 2 start respectively.
 
 Superseded-by: none
 
