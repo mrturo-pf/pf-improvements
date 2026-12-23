@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-Status: draft 2026-12-23; both intake gates passed 2026-12-23; owner approval and registration pending; not started
+Status: draft 2026-12-23; both intake gates passed 2026-12-23; owner approval pending; registered 2026-12-23, Issue #155; not started
 
 Level: M
 

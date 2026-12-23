@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `77`
+- Items: `78`
 
 ## Improvement references
 
@@ -702,3 +702,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-22; Issue #154. Brief approved 2026-12-22 after both gates. Measure first; never in parallel with IMP-059 on AGENTS.md or role files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-067-session-map-and-handoff/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/154
+
+### IMP-068 — verification-runbooks
+
+- Level: `M`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-23; Issue #155. Both gates passed 2026-12-23; owner approval of the brief pending. Bounded investigation first; no skill, hook or guard change; never in parallel with IMP-066 on role files.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-068-verification-runbooks/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/155
