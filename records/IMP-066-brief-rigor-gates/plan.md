@@ -2,13 +2,13 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; not started
+Status: registered 2026-12-22; brief approved 2026-12-22; not started
 
 Level: M
 
 Scope: Ordered steps for `brief.md`.
 
-Related artifacts: `brief.md` (criteria 1 to 6).
+Related artifacts: `brief.md` (criteria 1 to 7).
 
 ## Dependencies
 
@@ -16,12 +16,16 @@ Related artifacts: `brief.md` (criteria 1 to 6).
 
 ## Steps
 
-- [ ] 0. Intake gates (`pf-agt-product-owner`, then `pf-agt-tech-lead`); the owner records `Approved:`.
-- [ ] 1. Read the five roles and `change-levels.md`; list where each rule lands, one line per file.
-- [ ] 2. Edit `.agents/roles/` (planner, product-owner, architect, diff-reviewer; the orchestrator role is a guard path and is not edited here) and `change-levels.md`; run `python3 scripts/sync-agents.py` twice.
-- [ ] 3. Validate: hook suite, `check_docs.py --strict`; `pf-agt-diff-reviewer` on the diff.
-- [ ] 4. Pilot on the next Level M and Level L intake; record the result under Change log.
+- [ ] 1. Confirm `IMP-059`, the `IMP-060` follow-ups and `IMP-063` slice 1 have no open pull request on the five role files. Read the five roles; list where each rule lands, one line per file.
+- [ ] 2. `pf-agt-coder` edits only `.agents/roles/` planner, product-owner, tech-lead, architect and diff-reviewer; use the current agent names only (the hook suite checks names).
+- [ ] 3. Validate: the hook suite; `python3 modules/pf-svc-common/scripts/check_docs.py --root . --strict`; `python3 scripts/sync-agents.py` twice, then `git status --porcelain .claude/agents .wibey/agents` empty; `pf-agt-diff-reviewer` on the diff. Record the exact commands and counts here.
+- [ ] 4. Publish: the owner, or the main session on the owner's order, commits and pushes (`pf-agt-git` cannot stage `.agents/`).
+- [ ] 5. Pilot per criterion 7; record the result per practice under Change log. Not a release gate.
+
+## Follow-ups (from the technical gate)
+
+- F1 name the validation commands in step 3 (done above); F2 the pilot has an owner and a deadline; F3 confirm `IMP-067`'s file list before running both in parallel; F4 do not edit `workflow.md`.
 
 ## Change log
 
-- 2026-12-22: registered.
+- 2026-12-22: registered; product and technical gates passed with conditions, applied; brief approved.
