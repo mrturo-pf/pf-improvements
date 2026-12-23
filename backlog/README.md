@@ -41,7 +41,7 @@ The script runs these steps in order:
    `project-export.json` only if the result is valid JSON with an `items` list. On any
    failure it prints `refresh: failed, using existing export` and builds from the
    file on disk, so a stale page is possible. Read the output.
-3. **Select.** Keeps the items that have an `improvement ID` and whose status is not
+3. **Select.** Keeps the items that have an `improvement ID` (or, when the field is empty, an `IMP-NNN` prefix in the title) and whose status is not
    `Closed`, `Superseded` or `Released`. They are ordered by `queue rank`, and items
    without a rank go last.
 4. **Check texts.** Every selected item needs an entry in `es.json`.
