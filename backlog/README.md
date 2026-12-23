@@ -111,11 +111,11 @@ Consequences to keep in mind:
   is listed on the card as a completed prerequisite.
 - A dependency cycle stops the build with the path of the cycle. Fix the text that
   creates it.
-- Items without any edge are shown outside the graph, as isolated.
+- Items without any edge are drawn in the first column of the graph, with the other items that have no blocker, ordered by queue rank. They have no arrows.
 
 ## Changing the page
 
-Edit `template.html`. It receives five values: `%%COUNT%%`, `%%LINKED%%` (items in the graph), `%%DATE%%`
+Edit `template.html`. It receives five values: `%%COUNT%%`, `%%LINKED%%` (items with at least one dependency), `%%DATE%%`
 (modification time of the export, not of the build), `%%SVG%%` (the graph) and
 `%%DATA%%` (the items as JSON). Keep those placeholders. The page has no external requests, so it opens
 offline. Layout constants of the graph are at the top of the layout section in

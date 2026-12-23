@@ -178,7 +178,7 @@ isolated = [x for x in ids if x not in linked]
 # ---- layout ----
 NW, NH, GX, GY, PAD = 230, 54, 90, 18, 20
 cols = {}
-for x in linked:
+for x in ids:  # ids are in queue-rank order; edgeless items are roots in the first column
     cols.setdefault(layer[x], []).append(x)
 pos = {}
 for L in sorted(cols):  # barycentre ordering against previous layer
@@ -220,7 +220,7 @@ for (a, b) in sorted(edges):
     x2, y2 = pos[b][0], pos[b][1] + NH / 2
     dx = max(40, (x2 - x1) / 2)
     svg.append('<path class="edge" data-from="%s" data-to="%s" d="M%g,%g C%g,%g %g,%g %g,%g" marker-end="url(#arr)"/>' % (a, b, x1, y1, x1 + dx, y1, x2 - dx, y2, x2 - 2, y2))
-for x in linked:
+for x in ids:
     px, py = pos[x]
     i = info[x]
     svg.append('<g class="node" tabindex="0" role="link" data-id="%s" data-type="%s" transform="translate(%g,%g)" aria-label="%s"><title>%s</title>'
@@ -231,7 +231,7 @@ for x in linked:
 svg.append("</svg>")
 
 mtime = datetime.datetime.fromtimestamp(os.path.getmtime(EXPORT)).strftime("%Y-%m-%d %H:%M")
-payload = {"items": [info[x] for x in ids], "isolated": isolated}
+payload = {"items": [info[x] for x in ids]}
 payload_js = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
 TEMPLATE = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
