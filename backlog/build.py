@@ -75,6 +75,12 @@ if "--offline" not in sys.argv[1:]:
 data = load(EXPORT)
 es = load(ES)
 all_items = data["items"]
+# Fall back to the "IMP-NNN" prefix of the title when the Project field is empty.
+for _i in all_items:
+    if not _i.get("improvement ID"):
+        _m = re.match(r"(IMP-\d+)\b", _i.get("title") or "")
+        if _m:
+            _i["improvement ID"] = _m.group(1)
 status_of = {i.get("improvement ID"): i.get("status") for i in all_items}
 items = [i for i in all_items if i.get("status") not in EXCLUDED and i.get("improvement ID")]
 items.sort(key=lambda i: (i.get("queue rank") is None, i.get("queue rank") or 0))
