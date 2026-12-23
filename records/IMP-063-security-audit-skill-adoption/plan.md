@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: brief approved 2026-12-22 by the owner; slice 1 written and reviewed 2026-12-23, awaiting the owner's commit and pull request; the redeploy decision is open for slice 2
+Status: brief approved 2026-12-22 by the owner; slice 1 merged 2026-12-23 (pf-base PR 156); slice 2 merged 2026-12-23 in both services (proxy PR 54, pf-svc-user PR 35); the redeploy decision is resolved (see change log); the pf-svc-user proxy-identity gap (K1) awaits the owner's decision on a separate IMP
 
 Level: L
 
@@ -34,14 +34,14 @@ Related artifacts: `brief.md` (criteria 1 to 6); `.agents/roles/pf-agt-sec-revie
 - [x] (2026-12-23) `Documentation links` check passes in `pf-base`.
 - [x] (2026-12-23) `pf-agt-sec-reviewer` reviews the diff (trigger group "Agent and tooling config"); `pf-agt-diff-reviewer` on the diff.
 - [x] (2026-12-23) Dry run of the updated reviewer on one real past diff; record the verdict in the new format in the change log.
-- [ ] [OP] The owner commits and publishes the `pf-base` pull request; merge.
+- [x] (2026-12-23) [OP] The owner committed and published the `pf-base` pull request (PR 156); merged.
 
 ## Slice 2: threat models (after slice 1 merges)
 
-- [ ] `pf-svc-gateway-proxy`: `THREAT-MODEL.md` (no URLs, project ids, service-account emails or Cloud Run hosts; every `paths:` glob matches an existing file); name it in `AGENTS.md`.
-- [ ] `pf-svc-user`: the same, in parallel with the proxy.
-- [ ] [OP] The owner approves each text before merge; each is merged by pull request in its repository.
-- [ ] [OP] The owner decides whether and when to accept the redeploy of each docs-only merge (deferred from slice 0 on 2026-12-23; ask before touching a service) (the deploy workflows have no path filter).
+- [x] (2026-12-23) `pf-svc-gateway-proxy`: `THREAT-MODEL.md` (no URLs, project ids, service-account emails or Cloud Run hosts; every `paths:` glob matches an existing file); name it in `AGENTS.md`.
+- [x] (2026-12-23) `pf-svc-user`: the same, in parallel with the proxy.
+- [x] (2026-12-23) [OP] The owner approves each text before merge; each is merged by pull request in its repository.
+- [x] (2026-12-23) [OP] Resolved: the owner merged both. pf-svc-user did not redeploy (the shared workflow skips test and deploy for a push of only `*.md` files); the proxy `deploy.yml` has no filter, so its merge very likely redeployed (jobs not checked). Original wording: the owner decides whether and when to accept the redeploy of each docs-only merge (deferred from slice 0 on 2026-12-23; ask before touching a service) (the deploy workflows have no path filter).
 
 ## Follow-ups
 
@@ -58,3 +58,4 @@ Revert the `pf-base` pull request; delete each `THREAT-MODEL.md` by pull request
 - 2026-12-23: slice 1 written in the `pf-base` working tree, not committed (the owner commits `.agents/`). Files: `.agents/roles/pf-agt-sec-reviewer.md` (modified), `.agents/shared/security-attack-classes.md` and `.agents/shared/security-attack-classes.LICENSE` (new). Tool list before and after: `Read, Glob, Grep, Bash` (unchanged). Upstream SHAs: `security-audit` `ff8913ca900023b4b50b7d0db54fb9c321d7d29f` (2026-12-17), `cyber-neo` `499b62e6912ac6a01c6c9a311350464de1eff7ed` (2026-12-09, confirmed with `git log -1`). The owner chose PF-written text over verbatim vendoring. The redeploy decision stays open for slice 2. `sync-agents.py` ran twice clean, `check_docs` 0 findings, 60 hook drift tests pass.
 - 2026-12-23: reviews. `pf-agt-sec-reviewer` CLEAR. `pf-agt-diff-reviewer` CHANGES NEEDED on the first pass (Medium: missing MIT notice and an unsupported "Portions Copyright" claim; Low: verdict names, scope clause, base undefined), fixed, then READY on the second pass (Low: `git show` not in the role's command list, base undefined), fixed.
 - 2026-12-23: dry run (criterion 5). The updated reviewer ran on the merged IMP-062 commit `23930b1` (pf-agt-git Project Status). Verdict: `CLEAR`, no Critical, High, Medium or Low findings. The new output format worked without gaps (Hardening notes, Facts for owners, Triggers matched, Inferred, Not verified). Hardening notes: the hook admits any `mrturo-pf/<repo>` issue URL, not only repos of Project 1; a `/issues/N` URL that is a pull request is accepted (accepted by the owner 2026-12-22); the stored token has `project` scope. Limits: the run did not read the guard test file, `settings.json`, or `verification-discipline.md`, and pf-base has no `THREAT-MODEL.md`, so the threat-model step was not exercised; the CLEAR rests on the guard code alone. The first pass of the diff-reviewer was run before the scope clause and base definition were added.
+- 2026-12-23: slice 2 delivered. `pf-svc-gateway-proxy/THREAT-MODEL.md` (3 surfaces, 13 invariants, G1 and G2; PR 54, merge `71b4a2c`) and `pf-svc-user/THREAT-MODEL.md` (4 surfaces, 14 invariants, known gap K1; PR 35, merge `b4d68a1`), each named in the repository `AGENTS.md`. `check_docs` 0 findings in both. The pf-svc-user push was first blocked by the pre-push `duplicate-code` check (7 jscpd clones already failing on `main` locally; the unpinned `npx jscpd` is the likely cause). The owner chose a separate refactor, PR 34 (merge `df9cf4e`): a `_domain_errors` context manager in `api.py` and three test helpers, 0 clones, CI green including the database integration tests that could not run locally. Redeploy: pf-svc-user did not redeploy (docs-only skip, only `Detect release changes` ran); the proxy merge's jobs were not inspected. K1: `pf-svc-user` trusts `X-PF-User-ID` and does not verify in code that the caller is the proxy runtime identity (protection is Cloud Run IAM only), which the root `AGENTS.md` requires of a `pf-svc-*` backend; no tracking issue was found; a separate IMP is recommended and awaits the owner. Not verified: absence of copied upstream text; concurrency invariants I6, I7, I11 and I12 were read in code, not exercised; IAM bindings are owner-verified.

@@ -111,7 +111,13 @@ Consequences to keep in mind:
   is listed on the card as a completed prerequisite.
 - A dependency cycle stops the build with the path of the cycle. Fix the text that
   creates it.
-- Items without any edge are drawn in the first column of the graph, with the other items that have no blocker, ordered by queue rank. They have no arrows.
+- The graph is a top-down tree. Rows are the longest path over technical edges plus rank
+  edges; the item with the lowest queue rank is the root. Every item with no technical
+  blocker is joined to the next one in queue order by a dashed arrow (rank edge), so no
+  item is unrelated. Rank edges are not dependencies: they are not in the cards' "Depends
+  on" lists, the hover highlight or the cycle check. Items within a row are ordered by
+  barycentre sweeps and adjacent swaps to cut edge crossings; the build prints the row
+  count, the widest row and the crossing count.
 
 ## Changing the page
 
