@@ -97,7 +97,7 @@ h2{margin:0 0 6px;font-size:18px;line-height:1.3}
 <div class="list" id="list"></div>
 </section>
 <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-<p class="note">Una flecha A → B significa que A debe completarse antes que B. Pasa el cursor (o enfoca con el teclado) sobre un nodo para resaltar sus ancestros y descendientes; clic o Enter abre su tarjeta. Solo se incluyen dependencias duras entre tareas pendientes (%%LINKED%% con vínculos). Las flechas punteadas de la primera columna no son dependencias técnicas: encadenan por orden de la cola (queue rank) las tareas que no esperan a ninguna otra, de modo que ninguna queda sin relación.</p>
+<p class="note">Una flecha A → B significa que A debe completarse antes que B. Pasa el cursor (o enfoca con el teclado) sobre un nodo para resaltar sus ancestros y descendientes; clic o Enter abre su tarjeta. Solo se incluyen dependencias duras entre tareas pendientes (%%LINKED%% con vínculos). El árbol va de arriba abajo: la raíz es la tarea de menor queue rank. Las flechas punteadas no son dependencias técnicas: unen por orden de la cola cada tarea que no espera a ninguna otra con la siguiente, de modo que ninguna queda sin relación.</p>
 <div class="gwrap">%%SVG%%</div>
 <div class="legend" id="legend" aria-label="Leyenda de tipos"></div>
 </section>

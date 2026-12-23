@@ -175,22 +175,83 @@ for x in ids:
 linked = sorted({x for e in edges for x in e}, key=ids.index)
 isolated = [x for x in ids if x not in linked]
 
-# ---- layout ----
-NW, NH, GX, GY, PAD = 230, 54, 90, 30, 20
+# ---- layout: top-down tree ----
+# The lowest queue rank is the root. Each item's children are its technical dependents plus, for the items
+# with no technical blocker, the next item in queue order (rank edge). Rows = longest path over both kinds.
+NW, NH, GX, GY, PAD = 230, 54, 24, 46, 20
+roots = [x for x in ids if not pred[x]]  # ids are in queue-rank order
+rank_edges = list(zip(roots, roots[1:]))
+all_edges = list(edges) + rank_edges
+all_pred = {x: [] for x in ids}
+all_succ = {x: [] for x in ids}
+for a, b in all_edges:
+    all_pred[b].append(a)
+    all_succ[a].append(b)
+layer = {}
+
+
+def lay2(x):
+    if x not in layer:
+        layer[x] = 0 if not all_pred[x] else 1 + max(lay2(p) for p in all_pred[x])
+    return layer[x]
+
+
+for x in ids:
+    lay2(x)
 cols = {}
-for x in ids:  # ids are in queue-rank order; edgeless items are roots in the first column
+for x in ids:
     cols.setdefault(layer[x], []).append(x)
-# queue-order chain: the first column (no technical blocker) is linked by queue rank so that no item is unrelated
-rank_edges = list(zip(cols.get(0, []), cols.get(0, [])[1:]))
+
+
+def count_crossings(rows):
+    """Edge pairs whose left-right order flips over the rows both span."""
+    xs = {x: r for c in rows.values() for r, x in enumerate(c)}
+    n = 0
+    for i, (a, b) in enumerate(all_edges):
+        for c, d in all_edges[i + 1:]:
+            if max(layer[a], layer[c]) < min(layer[b], layer[d]) and (xs[a] - xs[c]) * (xs[b] - xs[d]) < 0:
+                n += 1
+    return n
+
+
+def bary(x, nbrs, xs):
+    v = [xs[n] for n in nbrs if n in xs]
+    return sum(v) / len(v) if v else xs.get(x, 0)
+
+
+# barycentre sweeps down and up, then adjacent swaps while the crossing count drops
+order = {L: list(c) for L, c in cols.items()}
+best, best_n = {L: list(c) for L, c in order.items()}, count_crossings(order)
+for it in range(30):
+    xs = {x: r for c in order.values() for r, x in enumerate(c)}
+    rows_ = sorted(order)
+    for L in (rows_ if it % 2 == 0 else reversed(rows_)):
+        nb = all_pred if it % 2 == 0 else all_succ
+        order[L].sort(key=lambda x: (bary(x, nb[x] or (all_succ[x] if it % 2 == 0 else all_pred[x]), xs), ids.index(x)))
+        xs.update({x: r for r, x in enumerate(order[L])})
+    n = count_crossings(order)
+    if n < best_n:
+        best, best_n = {L: list(c) for L, c in order.items()}, n
+order = best
+improved = True
+while improved:
+    improved = False
+    for L in sorted(order):
+        c = order[L]
+        for r in range(len(c) - 1):
+            before = count_crossings(order)
+            c[r], c[r + 1] = c[r + 1], c[r]
+            if count_crossings(order) < before:
+                improved = True
+            else:
+                c[r], c[r + 1] = c[r + 1], c[r]
+cols = order
 pos = {}
-for L in sorted(cols):  # barycentre ordering against previous layer
-    col = cols[L]
-    if L > 0:
-        col.sort(key=lambda x: sum(pos[p][1] for p in pred[x] if p in pos) / max(1, len([p for p in pred[x] if p in pos])))
-    for r, x in enumerate(col):
-        pos[x] = (PAD + L * (NW + GX), PAD + r * (NH + GY))
-W = PAD * 2 + (max(cols) + 1) * NW + max(cols) * GX if cols else 200
-H = PAD * 2 + max(len(c) for c in cols.values()) * (NH + GY) - GY if cols else 100
+for L in sorted(cols):
+    for r, x in enumerate(cols[L]):
+        pos[x] = (PAD + r * (NW + GX), PAD + L * (NH + GY))
+W = PAD * 2 + max(len(c) for c in cols.values()) * (NW + GX) - GX if cols else 200
+H = PAD * 2 + (max(cols) + 1) * (NH + GY) - GY if cols else 100
 
 info = {}
 for it in items:
@@ -218,13 +279,15 @@ def short(t, n=27):
 svg = ['<svg id="graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="Árbol de dependencias entre tareas pendientes">' % (W, H, W, H),
        '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>']
 for (a, b) in sorted(edges):
-    x1, y1 = pos[a][0] + NW, pos[a][1] + NH / 2
-    x2, y2 = pos[b][0], pos[b][1] + NH / 2
-    dx = max(40, (x2 - x1) / 2)
-    svg.append('<path class="edge" data-from="%s" data-to="%s" d="M%g,%g C%g,%g %g,%g %g,%g" marker-end="url(#arr)"/>' % (a, b, x1, y1, x1 + dx, y1, x2 - dx, y2, x2 - 2, y2))
+    x1, y1 = pos[a][0] + NW / 2, pos[a][1] + NH
+    x2, y2 = pos[b][0] + NW / 2, pos[b][1]
+    dy = max(20, (y2 - y1) / 2)
+    svg.append('<path class="edge" data-from="%s" data-to="%s" d="M%g,%g C%g,%g %g,%g %g,%g" marker-end="url(#arr)"/>' % (a, b, x1, y1, x1, y1 + dy, x2, y2 - dy, x2, y2 - 2))
 for a, b in rank_edges:
-    x, y1, y2 = pos[a][0] + NW / 2, pos[a][1] + NH, pos[b][1]
-    svg.append('<path class="redge" data-from="%s" data-to="%s" d="M%g,%g L%g,%g" marker-end="url(#arr)"/>' % (a, b, x, y1, x, y2 - 2))
+    x1, y1 = pos[a][0] + NW / 2, pos[a][1] + NH
+    x2, y2 = pos[b][0] + NW / 2, pos[b][1]
+    dy = max(20, (y2 - y1) / 2)
+    svg.append('<path class="redge" data-from="%s" data-to="%s" d="M%g,%g C%g,%g %g,%g %g,%g" marker-end="url(#arr)"/>' % (a, b, x1, y1, x1, y1 + dy, x2, y2 - dy, x2, y2 - 2))
 for x in ids:
     px, py = pos[x]
     i = info[x]
@@ -245,6 +308,7 @@ page = (TEMPLATE.replace("%%DATA%%", payload_js).replace("%%SVG%%", "\n".join(sv
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(page)
 
+print("rows: %d, widest row: %d, crossings: %d" % (len(cols), max(len(c) for c in cols.values()), count_crossings(cols)))
 print("OK: %d items, %d edges, %d rank edges, %d isolated -> %s" % (len(ids), len(edges), len(rank_edges), len(isolated), OUT))
 for (a, b), s in sorted(edges.items()):
     print("EDGE %s -> %s   [%s]" % (a, b, s))
