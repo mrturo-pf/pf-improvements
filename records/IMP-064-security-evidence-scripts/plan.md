@@ -39,3 +39,4 @@ Revert the pull request.
 
 - 2026-12-22: registered by the owner's approval in the conversation. Issue #151 holds the item.
 - 2026-12-22: product and tech reviews approved with conditions; conditions applied to brief and plan.
+- 2026-12-22: the owner approved the brief in the conversation; the two reserved decisions stay open until the owner takes this task.

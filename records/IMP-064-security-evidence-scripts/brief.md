@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#151](https://github.com/mrturo-pf/pf-base/issues/151); not started
+Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#151](https://github.com/mrturo-pf/pf-base/issues/151); brief approved 2026-12-22; not started
 
 Level: M (two new read-only scripts and tests in one repository; no contract, schema or deployment change)
 
@@ -14,7 +14,7 @@ Product-review: approved with conditions (pf-agt-product-owner, 2026-12-22; cond
 
 Tech-review: approved with conditions (pf-agt-tech-lead, 2026-12-22; conditions applied below)
 
-Approved: pending (the owner records it)
+Approved: 2026-12-22 by the owner (conversation): the brief as written, with its conditions. The two reserved owner decisions (criterion 4 one-off versus durable wiring; tests local-only versus the Hook tests job) stay open and are decided when the owner takes this task.
 
 Superseded-by: none
 
