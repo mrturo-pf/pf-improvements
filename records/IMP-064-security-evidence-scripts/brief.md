@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#151](https://github.com/mrturo-pf/pf-base/issues/151); brief approved 2026-12-22; not started
+Status: approved 2026-12-23 by the owner (conversation), reserved decisions closed; registered 2026-12-22; owner approved the registration in the conversation; Issue [#151](https://github.com/mrturo-pf/pf-base/issues/151); brief approved 2026-12-22; not started
 
 Level: M (two new read-only scripts and tests in one repository; no contract, schema or deployment change)
 
@@ -46,6 +46,8 @@ IMP-064 depends on `IMP-063` slice 1 because that slice rewrites the sec-reviewe
 
 1. Use: one-off for this change (role unchanged, stays Level M; recommended) versus durable role or orchestrator wiring (re-level to L; the owner commits `.agents/`).
 2. Tests: run in the existing non-required `Hook tests` job (workflow change, triggers the sec-reviewer) or local only with the local run recorded as evidence (recommended: local only).
+
+Amendment 1 (2026-12-23), which also records the owner's approval "IMP-064: Apruebo" (conversation, 2026-12-23) with both reserved decisions closed, supersedes the sentence of the `Approved:` line saying the two reserved decisions stay open. Owner decisions (conversation): (1) one-off use, the role unchanged, the item stays Level M; (2) tests local only, with the local run recorded as evidence, no workflow change. Both reserved decisions are closed.
 
 ## Non-objectives
 

@@ -2,13 +2,13 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; not started
+Status: registered 2026-12-22; approved 2026-12-23; gates returned (approved with conditions); step 0 done except the pull-request-number probe; not started
 
 Level: L
 
 Scope: Ordered steps for the two fixed forms of `brief.md`, reusing the structure of `IMP-062`. Steps labeled [OP] are run by the owner or by the main session on the owner's explicit order.
 
-Related artifacts: `brief.md` (criteria 1 to 10); `records/IMP-062-pf-git-project-status/plan.md`.
+Related artifacts: `brief.md` (criteria 1 to 13); `records/IMP-062-pf-git-project-status/plan.md`.
 
 ## Dependencies
 
@@ -17,10 +17,16 @@ Related artifacts: `brief.md` (criteria 1 to 10); `records/IMP-062-pf-git-projec
 
 ## Step 0: tool facts [OP]
 
-- [ ] Main session, read-only: `gh version`, `gh project field-list 1 --owner mrturo-pf` (name and type of `Queue rank`, existing values), `gh project item-add --help`, `gh project item-edit --help`; paste them here.
-- [ ] Confirm that `item-edit` selects an item by issue URL for a number field, and what `gh` does for an Issue not in Project 1 (it must fail, not add the item).
-- [ ] Confirm that `item-add` accepts `--url` (help output pasted) and what it does when the Issue is already an item of Project 1 (it must not create a duplicate item); run by the owner or by the main session on the owner's order against a real Issue, with item counts before and after recorded, no secrets.
-- [ ] Fix the rank range and the flag set; record them in the brief by dated amendment if they differ.
+Run 2026-12-23 by the main session on the owner's order ("Hagamos primero el paso 0"); no ids or secrets recorded.
+
+- [x] `gh version`: `gh version 2.108.0 (2026-12-16)`.
+- [x] `gh project field-list 1 --owner mrturo-pf`: field `Queue rank`, type `ProjectV2Field` (a plain field, not single-select); the 40 ranked items of the export hold integers from 1 to 40, so a rank range of 1 to 999 covers them.
+- [x] `gh project item-add --help`: usage `gh project item-add [<number>] [flags]`; flags `--format`, `--jq`, `--owner`, `--template`, `--url` ("URL of the issue or pull request to add to the project"). It accepts issue and pull-request URLs.
+- [x] `gh project item-edit --help`: selects the item by `--url` (issue or pull request) with `--field`; `--number float` is declared (the guard must narrow it to a plain integer); `--id`, `--field-id`, `--project-id`, `--single-select-option-id`, `--iteration-id`, `--text`, `--date`, `--clear`, `--body`, `--title`, `--format`, `--jq`, `--template` also exist and stay refused.
+- [x] `item-edit --field "Queue rank" --number 99` on Issue 136 (not in Project 1): exit 1, message "is not an item in project 1; add it first with `gh project item-add`"; item count 72 before and after, nothing added.
+- [x] `item-add` on Issue 151 (already in Project 1): exit 0, stdout is one item node id only (no issue title or body); item count 72 before and after and the item's Queue rank unchanged (10), so no duplicate is created. The stdout is an id, so the follow-up about issue text reaching the agent does not apply.
+- [ ] `item-add` with an `/issues/N` URL whose N is a pull-request number (owner decision 2026-12-23: probe it live): not run. It adds a stray item that the owner deletes, so it waits for the owner's order and for the guard (run through `pf-agt-git` in the live probe).
+- [x] Rank range (1 to 999) and flag sets recorded in the brief as Amendment 1, 2026-12-23.
 
 ## Step 1: tests first (`pf-base`)
 
@@ -41,7 +47,7 @@ In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main se
 ## Step 3: review gates
 
 - [ ] `pf-agt-diff-reviewer` and `pf-agt-sec-reviewer` on the diff.
-- [ ] Recommendation gates (`pf-agt-product-owner`, `pf-agt-tech-lead`) before the brief's `Approved:` line; the owner records approvals.
+- [x] Recommendation gates (`pf-agt-product-owner`, `pf-agt-tech-lead`) before the brief's `Approved:` line; the owner records approvals. Done 2026-12-23.
 
 ## Step 4: publish and release [OP]
 
@@ -53,3 +59,4 @@ In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main se
 ## Change log
 
 - 2026-12-22: registered on the owner's approval in the conversation (the durable option). Issue #152 holds the item.
+- 2026-12-23: product and technical gates returned (approved with conditions); step 0 run by the main session; Amendment 1 recorded and the owner approved the brief (conversation); not started.

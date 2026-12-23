@@ -627,7 +627,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-20; ordered after IMP-055 by owner order. Waits for the owner to approve the brief; then slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a.
+- Next action: Registered 2026-12-20; ordered after IMP-055 by owner order. Brief approved by the owner 2026-12-23; next slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-059-code-puppy-enforcement/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/134
 
@@ -681,7 +681,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-22; Issue #152. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-063 slice 1 or IMP-064 on the same pf-base files.
+- Next action: Registered 2026-12-22; Issue #152. Gates returned and the owner approved the brief 2026-12-23 (Amendment 1); implementation not started. Never in parallel with IMP-059, IMP-063 slice 1 or IMP-064 on the same pf-base files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-065-pf-git-project-intake/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/152
 
