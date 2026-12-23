@@ -91,6 +91,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-066` | `brief-rigor-gates` | [Issue](https://github.com/mrturo-pf/pf-base/issues/153) | [artifact](records/IMP-066-brief-rigor-gates/brief.md) |
 | `IMP-067` | `session-map-and-handoff` | [Issue](https://github.com/mrturo-pf/pf-base/issues/154) | [artifact](records/IMP-067-session-map-and-handoff/brief.md) |
 | `IMP-068` | `verification-runbooks` | [Issue](https://github.com/mrturo-pf/pf-base/issues/155) | [artifact](records/IMP-068-verification-runbooks/brief.md) |
+| `IMP-069` | `requirements-files-evidence` | [Issue](https://github.com/mrturo-pf/pf-base/issues/159) | [artifact](records/IMP-069-requirements-files-evidence/brief.md) |
 
 ## Source-of-truth rules
 

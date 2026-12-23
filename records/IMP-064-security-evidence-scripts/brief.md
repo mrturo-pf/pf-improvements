@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: approved 2026-12-23 by the owner (conversation), reserved decisions closed; registered 2026-12-22; owner approved the registration in the conversation; Issue [#151](https://github.com/mrturo-pf/pf-base/issues/151); brief approved 2026-12-22; implemented and merged 2026-12-23 (pf-base PRs 157 and 158); both acceptance gates ACCEPT WITH CONDITIONS 2026-12-23; release waits for the owner's check of two flagged literals
+Status: approved 2026-12-23 by the owner (conversation), reserved decisions closed; registered 2026-12-22; owner approved the registration in the conversation; Issue [#151](https://github.com/mrturo-pf/pf-base/issues/151); brief approved 2026-12-22; implemented and merged 2026-12-23 (pf-base PRs 157 and 158); both acceptance gates ACCEPT WITH CONDITIONS 2026-12-23; released 2026-12-23: the owner checked the two flagged literals (synthetic)
 
 Level: M (two new read-only scripts and tests in one repository; no contract, schema or deployment change)
 

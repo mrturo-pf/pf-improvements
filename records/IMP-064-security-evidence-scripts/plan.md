@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: implemented and merged 2026-12-23 (pf-base PR 157 `fc0fdd9`, PR 158 `816847b`; records PR 224); acceptance gates ACCEPT WITH CONDITIONS; not released until the owner checks two flagged literals
+Status: implemented and merged 2026-12-23 (pf-base PR 157 `fc0fdd9`, PR 158 `816847b`; records PR 224); acceptance gates ACCEPT WITH CONDITIONS; released 2026-12-23 after the owner checked the two flagged literals (synthetic)
 
 Level: M
 
@@ -50,3 +50,4 @@ Revert the pull request.
 - 2026-12-23: product acceptance gate (`pf-agt-product-owner`): ACCEPT WITH CONDITIONS, same conditions. The value is delivered (deterministic evidence at no cloud cost; the first run already found real items); `requirements*` is acceptable as a stated limit.
 - 2026-12-23: owner decisions (conversation): the two literals are NOT yet checked, so the item stays unreleased; `requirements*`: the owner asked for a follow-up (not registered yet; no module uses `requirements*`, so it can be a small intake when needed); the git-ignored `uv.lock` files go to `IMP-050` as a precondition (Amendment 1 of its brief, draft), not to a new intake. The `pf-sheets` install-script finding is `fsevents`, an optional macOS-only dependency of the jest file watcher (checked in `package-lock.json`).
 - Open for the owner: check the two literals (`modules/pf-ops-billing/tests/contract/billing_support.py`, lines 38 and 41; record only the outcome); freeze Amendment 1 of `IMP-050`; register the `requirements*` follow-up if still wanted; then release `IMP-064` (Project Status, Issue 151, roadmap, backlog).
+- 2026-12-23: released by the owner's order. Condition 1 met: the owner checked the two flagged literals in the `pf-ops-billing` test support file: checked: synthetic (the outcome only; no value is recorded). Condition 2 (`requirements*`): the owner asked to register the follow-up now (see the new intake below once registered). The `uv.lock` follow-up went to `IMP-050` (Amendment 1, frozen the same day). Project Status set to Released and Issue 151 closed through `pf-agt-git`; the roadmap line and the backlog view updated in the same change.
