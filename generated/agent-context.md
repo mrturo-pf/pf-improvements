@@ -690,7 +690,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `M`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-22; Issue #153. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-060 follow-ups or IMP-063 slice 1 on the same role files.
+- Next action: Registered 2026-12-22; Issue #153. Brief approved 2026-12-22 after both gates. Never in parallel with IMP-059, IMP-060 follow-ups or IMP-063 slice 1 on the same role files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-066-brief-rigor-gates/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/153
 
@@ -699,6 +699,6 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `M`; type: `process`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-22; Issue #154. Brief awaits the intake gates and the owner's approval. Measure first; never in parallel with IMP-059 on AGENTS.md or role files.
+- Next action: Registered 2026-12-22; Issue #154. Brief approved 2026-12-22 after both gates. Measure first; never in parallel with IMP-059 on AGENTS.md or role files.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-067-session-map-and-handoff/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/154
