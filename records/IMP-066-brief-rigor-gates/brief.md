@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#153](https://github.com/mrturo-pf/pf-base/issues/153); brief approved 2026-12-22; not started
+Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#153](https://github.com/mrturo-pf/pf-base/issues/153); brief approved 2026-12-22; Amendment 1 approved 2026-12-23; not started
 
 Level: M (role text only; no hook, guard, adapter or code)
 
@@ -58,3 +58,16 @@ If any step needs a guard file (`GUARD_FILES`, `sync-agents.py`, a hook, `.claud
 ## Queue
 
 Position `3g6` in `portfolio-roadmap.md`, directly after `IMP-065` (`3g5`) and before `IMP-059`; Project `Queue rank` 12. `IMP-059` and every later item shifted down by two together with `IMP-067`. The Project owns the numbers and wins on a difference.
+
+## Amendment 1 (approved 2026-12-23)
+
+Source: owner order (conversation, 2026-12-23) after reading `Decepticon` (`docs/QUALITY_BAR.md`, `CONTRIBUTING_AGENT.md`, the `Invariant | Enforcement` tables of its `AGENTS.md`). Ideas are read, not copied: all text is PF-written, no upstream file is vendored. Product-review and tech-review: approved with conditions (2026-12-23; applied). Approved: Amendment 1 approved 2026-12-23 by the owner's conversation order ("run the intake and, if everything is OK, treat the amendments as approved"); both gates returned approved with conditions, all applied above. Reserved decisions taken as proposed: the slop checklist lives in the reviewer role only, not in `pf-agt-coder`. Allowed-file list unchanged (the same five roles); no new file, hook, guard or adapter.
+
+8. Slop signatures in `pf-agt-diff-reviewer`. The role gains a short PF-written checklist (at most about 25 lines) of tells that a diff is padded or drive-by: a comment that restates the next line; a docstring that restates its parameters; a helper called from one place; a speculative option or `**kwargs` nobody uses; a defensive `try/except` that only logs and re-raises; a wrapper that adds nothing; a section banner in a one-screen module; flag words ("leverage", "robust", "comprehensive"). The checklist lives in the role text only; the reviewer reads the diff and runs nothing. A tell is a Low finding (`.agents/roles/pf-agt-diff-reviewer.md` defines High, Medium and Low only), never a blocker by itself, at most three slop findings per review, grouped; it is raised only against lines the diff adds, never against pre-existing text. Flag words count only when the diff adds them. The checklist is the documented repository rule that the role's "Skip style preferences unless they break a documented repository rule" (`.agents/roles/pf-agt-diff-reviewer.md:68`) refers to; no pointer to `verification-discipline.md`. Each slop finding still passes the role's four-part proof (`path:line`, trigger, surrounding code read, defensible severity); a tell that fails it goes under "Inferred". Check: a sample diff with two planted tells makes the reviewer report both; a clean diff gets none.
+9. Surgical-diff rule in `pf-agt-diff-reviewer`. A changed hunk inside an allowed file that traces to no objective or criterion of the brief is reported as scope drift (Low; Medium if it changes behavior). Hunks outside the list stay under check 1 of the role (the role already requires the allowed-file list and stops without it, `.agents/roles/pf-agt-diff-reviewer.md` line 10); adjacent cleanups are mentioned as follow-ups, never required. Check: a sample diff with one untraced hunk is flagged once.
+10. Criteria layout. For a brief with more than three criteria, `pf-agt-planner` may present each criterion as a two-column table row `Criterion | Verify` (the verify command or `owner-checked`), the layout of criterion 2 made scannable. Optional wording, no new rule beyond criterion 2.
+11. Pilot (criterion 7) also records, per practice, whether criteria 8 and 9 caught something and whether they produced false positives (a false positive is a finding the owner or the author rejects with a reason, recorded in the plan change log); a practice with only false positives is proposed for removal.
+
+Reserved owner decision: whether the slop checklist lives in the diff-reviewer role only (proposed) or also in `pf-agt-coder`, so the author sees the tells before review. Proposed: reviewer only; a second copy is a new intake.
+
+Non-objectives added: no copied upstream catalog; no ban on AI co-author trailers (Decepticon's rule conflicts with the attribution the sessions here use; not adopted); no change to `pf-agt-tester`.
