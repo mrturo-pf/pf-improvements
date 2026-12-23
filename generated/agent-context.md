@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `74`
+- Items: `75`
 
 ## Improvement references
 
@@ -675,3 +675,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-22; Issue #151. Starts after IMP-063 slice 1 merges; never in parallel with IMP-059.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-064-security-evidence-scripts/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/151
+
+### IMP-065 — pf-git-project-intake
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-22; Issue #152. Brief awaits the intake gates and the owner's approval. Never in parallel with IMP-059, IMP-063 slice 1 or IMP-064 on the same pf-base files.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-065-pf-git-project-intake/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/152
