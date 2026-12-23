@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: brief approved 2026-12-22 by the owner; slice 1 not started; Issue [#150](https://github.com/mrturo-pf/pf-base/issues/150)
+Status: accepted by the owner 2026-12-23 (technical and product acceptance gates: accept with conditions; both slices merged; follow-up K1 tracked by `IMP-036`); Issue [#150](https://github.com/mrturo-pf/pf-base/issues/150)
 
 Level: L (agent role text and shared files that feed a security reviewer; a threat model published for two services)
 

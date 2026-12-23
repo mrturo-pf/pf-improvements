@@ -2,7 +2,7 @@
 
 Date: 2026-12-11
 
-Status: not started; provisional until the recommendation is approved
+Status: not started; provisional until the recommendation is approved; first cut at Queue rank 16 since 2026-12-23 (brief Amendment 1, gates pending)
 
 Level: L
 
