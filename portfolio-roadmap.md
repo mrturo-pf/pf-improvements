@@ -1,7 +1,7 @@
 # PF improvement dependency roadmap
 
 Date: 2026-12-04  
-Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14; `IMP-056` added 2026-12-16; Project Queue rank reordered 2026-12-18 and 2026-12-22
+Execution order revised 2026-12-12 (previous order approved 2026-12-11); `IMP-053` and `IMP-054` added 2026-12-14; `IMP-056` added 2026-12-16; Project Queue rank reordered 2026-12-18, 2026-12-22 and 2026-12-23
 
 This document records the technical dependency rationale for the platform improvements. The
 GitHub Project remains authoritative for operational status, priority, queue rank, owners, and
@@ -128,7 +128,7 @@ Notes:
 - `IMP-065` (`pf-agt-git` project intake, Level L, security) was registered on 2026-12-22 directly after `IMP-064` (position `3g5`) and before `IMP-059`. The owner sets the Project `Queue rank`; the Project wins on a difference.
 - `IMP-066` (brief-rigor gates, Level M, process) and `IMP-067` (measured session map and handoff, Level M, process) were registered on 2026-12-22 by the owner's order at positions `3g6` and `3g7`, directly after `IMP-065` and before `IMP-059`. The owner sets the Project `Queue rank`; the Project wins on a difference.
 - `IMP-068` (verification runbooks, Level M, process) was registered on 2026-12-23 at position `3g8`, directly after `IMP-067` and before `IMP-059`. Its Project `Queue rank` is 14; `IMP-059` and every later item moved down by one (15 and up), set in the Project at the owner's order of 2026-12-23 (`IMP-068` after `IMP-067`, before `IMP-059`). The Project wins on a difference.
-- The GitHub Project `Queue rank` must be updated by the owner to match the 2026-12-22 dated note above, which is the authoritative rank order (the table no longer mirrors it).
+- Owner decision of 2026-12-23: the roadmap follows the GitHub Project `Queue rank` for the open queue. The current order of open items is `IMP-059` (15), `IMP-044`, `IMP-032`, `IMP-025` first slice, `IMP-047`, `IMP-033`, `IMP-022`, `IMP-023`, `IMP-057`, `IMP-045`, `IMP-046`, `IMP-035`, `IMP-031`, `IMP-040` (28), `IMP-036`, `IMP-028` first slice, `IMP-048`, `IMP-049` (32), `IMP-038`, `IMP-037` (34), `IMP-050`, `IMP-041`, `IMP-034`, `IMP-039`, `IMP-024`, `IMP-026`, `IMP-027` (41), after `IMP-063` to `IMP-068` (9 to 14). This replaces the 2026-12-22 note only for three placements: `IMP-049` and `IMP-037` now follow `IMP-047` (they preceded it), and `IMP-040` now precedes `IMP-036` (29), `IMP-041` (36), `IMP-034` (37) and `IMP-039` (38) (it followed them). Accepted residuals, recorded so they are not read as errors: the `pf-db` and `pf-postman` slices of `IMP-047` can start before `IMP-049` and `IMP-037`, on which those slices depend (the 2026-12-18 note calls the dependency soft); and `IMP-040` is ranked ahead of its blockers `IMP-036`, `IMP-041`, `IMP-034` and `IMP-039`, so it cannot start before they are done whatever its rank. The table rows that state the earlier placements of `IMP-049`, `IMP-037` and `IMP-040` are superseded by this note, and the table no longer mirrors the order; the Project wins on a difference.
 
 ## Rationale
 
