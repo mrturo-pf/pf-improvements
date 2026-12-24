@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: In Progress 2026-12-24 (implementation in the working tree, reviews done, publish pending); registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met except the pull-request-number probe, which is part of the live probe (criterion 13)
+Status: In Progress 2026-12-24 (`pf-base` PR 160 merged, live probe run; acceptance and release pending); registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met; the pull-request-number probe (criterion 13) was run live and is recorded in the plan
 
 Level: L (agent guard files; writes to a public system; runs `pf-agt-sec-reviewer`)
 
@@ -76,4 +76,4 @@ Once recorded, this amendment supersedes the "item or issue URL" selection in th
 - Rank: a plain decimal integer from 1 to 999 (`[1-9][0-9]{0,2}`); step 0 found `Queue rank` to be a plain field holding integers from 1 to 40.
 - The `pf-base`-only issue URL rule applies to the two new forms; the Status form keeps its current check.
 - Duplicate `item-add`: proven in step 0 (item count unchanged, exit 0, stdout one item id); the guard does not detect it and the main session reads the item first (criterion 11).
-- The pull-request-number URL probe for `item-add` stays open until the live probe (criterion 13).
+- The pull-request-number URL probe for `item-add` was run live on 2026-12-24 (criterion 13): the guard accepted the URL and a stray `PullRequest` item was created; see the plan's Live probe section.
