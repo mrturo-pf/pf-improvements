@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; approved 2026-12-23; gates returned (approved with conditions); step 0 done except the pull-request-number probe; not started
+Status: registered 2026-12-22; approved 2026-12-23; gates returned (approved with conditions); Project Status In Progress 2026-12-24; step 0 done except the pull-request-number probe; steps 1 to 3 done in the working tree (uncommitted); step 4 (publish, live probe) waits for the owner's order
 
 Level: L
 
@@ -32,21 +32,21 @@ Run 2026-12-23 by the main session on the owner's order ("Hagamos primero el pas
 
 In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main session or the owner), red before the guard changes:
 
-- [ ] Accepted: each form, with and without the `unset ... &&` prefix; the `ask` text shows the URL and the rank.
-- [ ] Refused, one test each: every other `gh project` verb, every flag outside the allowlist, `=` spellings, repeated and missing flags, project number other than `1`, owner other than `mrturo-pf`, a repository other than `pf-base`, a field other than `Queue rank` with `--number`, and the URL shapes of `IMP-062` condition 6.
-- [ ] Rank: zero, negative, decimal, empty, leading zero, over range, non-numeric, quoted oddities.
-- [ ] Redirection and other shell operators; existing `IMP-062`, `IMP-058`, `gh pr` and `gh run list` tests unchanged and passing.
+- [x] Accepted: each form, with and without the `unset ... &&` prefix; the `ask` text shows the URL and the rank.
+- [x] Refused, one test each: every other `gh project` verb, every flag outside the allowlist, `=` spellings, repeated and missing flags, project number other than `1`, owner other than `mrturo-pf`, a repository other than `pf-base`, a field other than `Queue rank` with `--number`, and the URL shapes of `IMP-062` condition 6.
+- [x] Rank: zero, negative, decimal, empty, leading zero, over range, non-numeric, quoted oddities.
+- [x] Redirection and other shell operators; existing `IMP-062`, `IMP-058`, `gh pr` and `gh run list` tests unchanged and passing.
 
 ## Step 2: guard and role text [OP]
 
-- [ ] `git_guard.py`: extend `gh_project_problem` with the two forms, reusing `gh_prefix_problem` and the flag-once logic; deny by default.
-- [ ] `.agents/roles/pf-agt-git.md`, then `scripts/sync-agents.py` and a second clean run.
-- [ ] `runtime-boundaries.md`, `hardening-status.md` (new item), the orchestrator role, the root `AGENTS.md`, the `IMP-054` contract amendment.
-- [ ] Hook suite passes on the new tree; `check_docs.py --strict` clean.
+- [x] `git_guard.py`: extend `gh_project_problem` with the two forms, reusing `gh_prefix_problem` and the flag-once logic; deny by default.
+- [x] `.agents/roles/pf-agt-git.md`, then `scripts/sync-agents.py` and a second clean run.
+- [x] `runtime-boundaries.md`, `hardening-status.md` (new item), the orchestrator role, the root `AGENTS.md`, the `IMP-054` contract amendment.
+- [x] Hook suite passes on the new tree; `check_docs.py --strict` clean.
 
 ## Step 3: review gates
 
-- [ ] `pf-agt-diff-reviewer` and `pf-agt-sec-reviewer` on the diff.
+- [x] `pf-agt-diff-reviewer` and `pf-agt-sec-reviewer` on the diff (2026-12-24): diff review CHANGES NEEDED (no High; three findings fixed: stale adapter description in `.claude/agents/pf-agt-git.md`, item 13 placed above the residuals of item 12, a missing comma); security review CLEAR (no finding; hardening notes applied: item 13 residuals and the item 12 sentence updated, tests for a `#` tail and a NUL added).
 - [x] Recommendation gates (`pf-agt-product-owner`, `pf-agt-tech-lead`) before the brief's `Approved:` line; the owner records approvals. Done 2026-12-23.
 
 ## Step 4: publish and release [OP]
@@ -56,7 +56,14 @@ In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main se
 - [ ] Records pull request through `pf-agt-git`: change log, `improvements.json`, generated files.
 - Rollback: revert the `pf-base` pull request; the suite must pass on the reverted tree.
 
+## Evidence (2026-12-24, main session)
+
+- Hook suite on the tree with the change: 1460 passed (1403 before plus 57 new tests). Hook suite on the reverted tree (a copy of `816847b`, the `pf-base` tree before this change): 1403 passed, so the rollback is checked by a run. Both with `pytest` 8 in a temporary virtual environment.
+- The new tests were red before the guard change: 9 failed (the accept cases) and the refusal cases passed because the guard denied everything; after it, 190 in `test_git_guard.py` pass.
+- `check_docs.py --strict`: 0 findings; `sync-agents.py` run twice clean.
+
 ## Change log
 
 - 2026-12-22: registered on the owner's approval in the conversation (the durable option). Issue #152 holds the item.
 - 2026-12-23: product and technical gates returned (approved with conditions); step 0 run by the main session; Amendment 1 recorded and the owner approved the brief (conversation); not started.
+- 2026-12-24: the owner ordered "Trabajemos con IMP-065, muevela a In Progress. Y empieza."; Status set to In Progress through `pf-agt-git` and read back (rank 11 unchanged). Steps 1 to 3 done in the `pf-base` working tree (guard `gh_project_problem` table, tests, docs, adapter description) and the `IMP-054` contract third amendment; nothing committed. Next: the owner's order to branch, commit, push and open the `pf-base` pull request, then the live probe (criteria 9, 11, 13).
