@@ -25,7 +25,7 @@ Run 2026-12-23 by the main session on the owner's order ("Hagamos primero el pas
 - [x] `gh project item-edit --help`: selects the item by `--url` (issue or pull request) with `--field`; `--number float` is declared (the guard must narrow it to a plain integer); `--id`, `--field-id`, `--project-id`, `--single-select-option-id`, `--iteration-id`, `--text`, `--date`, `--clear`, `--body`, `--title`, `--format`, `--jq`, `--template` also exist and stay refused.
 - [x] `item-edit --field "Queue rank" --number 99` on Issue 136 (not in Project 1): exit 1, message "is not an item in project 1; add it first with `gh project item-add`"; item count 72 before and after, nothing added.
 - [x] `item-add` on Issue 151 (already in Project 1): exit 0, stdout is one item node id only (no issue title or body); item count 72 before and after and the item's Queue rank unchanged (10), so no duplicate is created. The stdout is an id, so the follow-up about issue text reaching the agent does not apply.
-- [ ] `item-add` with an `/issues/N` URL whose N is a pull-request number (owner decision 2026-12-23: probe it live): not run. It adds a stray item that the owner deletes, so it waits for the owner's order and for the guard (run through `pf-agt-git` in the live probe).
+- [x] `item-add` with an `/issues/N` URL whose N is a pull-request number (owner decision 2026-12-23: probe it live): run 2026-12-24 through `pf-agt-git`; the guard accepted it and a stray item was created (see Live probe).
 - [x] Rank range (1 to 999) and flag sets recorded in the brief as Amendment 1, 2026-12-23.
 
 ## Step 1: tests first (`pf-base`)
@@ -51,8 +51,8 @@ In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main se
 
 ## Step 4: publish and release [OP]
 
-- [ ] The owner commits and publishes the `pf-base` pull request (guard files); restart sessions.
-- [ ] Live probe through `pf-agt-git` (criterion 9); record the permission mode in `hardening-status.md`; hook suite on the reverted tree.
+- [x] The owner committed and published the `pf-base` pull request (guard files; PR 160, merged 2026-12-24) and restarted sessions.
+- [x] Live probe through `pf-agt-git` (criteria 9, 11, 13; see Live probe below). Hook suite on the reverted tree: done (Evidence). Still open: record the permission mode (auto) in `hardening-status.md` in `pf-base`.
 - [ ] Records pull request through `pf-agt-git`: change log, `improvements.json`, generated files.
 - Rollback: revert the `pf-base` pull request; the suite must pass on the reverted tree.
 
@@ -62,8 +62,19 @@ In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main se
 - The new tests were red before the guard change: 9 failed (the accept cases) and the refusal cases passed because the guard denied everything; after it, 190 in `test_git_guard.py` pass.
 - `check_docs.py --strict`: 0 findings; `sync-agents.py` run twice clean.
 
+## Live probe (2026-12-24, after PR 160 and the session restart)
+
+Run through `pf-agt-git` in an auto-mode session on the owner's "si" to a proposal naming each operation; the Project was read back by the main session (`gh project item-list`, read-only). A temporary Issue (`pf-base` #161) was created for it.
+
+- Criterion 9: met. `item-add` of the new Issue returned item `PVTI_lADOEgpj5M4BmvyQzhUkPRs`; `item-edit` of `Queue rank` to 999 was accepted; the read-back shows the item with rank 999. Project total 74 to 75.
+- Criterion 11: met. A second `item-add` of the same Issue URL returned the same item id; no duplicate.
+- Criterion 13: NOT rejected. `item-add` with `/issues/160`, a pull-request number, was accepted by the guard and GitHub created a `PullRequest` item (`PVTI_lADOEgpj5M4BmvyQzhUkQbE`, rank null). The guard cannot tell an Issue number from a pull-request number in the URL. Total 75 to 76. Consequence: a PR-number URL leaves a stray item that only the owner can delete (no delete form is allowed). The owner decides whether to accept this as a documented limit or to open a follow-up to check the target.
+- Exit codes of the second and third `item-add` were inferred as 0 (the tool did not show them); the outputs and the read-back are the evidence.
+- Cleanup: the owner deleted Issue #161 (its item left the Project, total back to 75). The stray PR #160 item stays until the owner deletes it.
+
 ## Change log
 
 - 2026-12-22: registered on the owner's approval in the conversation (the durable option). Issue #152 holds the item.
 - 2026-12-23: product and technical gates returned (approved with conditions); step 0 run by the main session; Amendment 1 recorded and the owner approved the brief (conversation); not started.
 - 2026-12-24: the owner ordered "Trabajemos con IMP-065, muevela a In Progress. Y empieza."; Status set to In Progress through `pf-agt-git` and read back (rank 11 unchanged). Steps 1 to 3 done in the `pf-base` working tree (guard `gh_project_problem` table, tests, docs, adapter description) and the `IMP-054` contract third amendment; nothing committed. Next: the owner's order to branch, commit, push and open the `pf-base` pull request, then the live probe (criteria 9, 11, 13).
+- 2026-12-24: `pf-base` PR 160 and `pf-improvements` PR 229 merged; sessions restarted; live probe run (see Live probe): criteria 9 and 11 met, criterion 13 accepted a pull-request number and left a stray item. Open for the owner: delete the stray PR #160 item; decide the criterion 13 outcome (accept the limit or follow-up); record the permission mode in `hardening-status.md`; then acceptance gates and release (Project Status, Issue 152, roadmap, backlog).
