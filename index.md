@@ -92,6 +92,7 @@ This index intentionally does not duplicate those fields.
 | `IMP-067` | `session-map-and-handoff` | [Issue](https://github.com/mrturo-pf/pf-base/issues/154) | [artifact](records/IMP-067-session-map-and-handoff/brief.md) |
 | `IMP-068` | `verification-runbooks` | [Issue](https://github.com/mrturo-pf/pf-base/issues/155) | [artifact](records/IMP-068-verification-runbooks/brief.md) |
 | `IMP-069` | `requirements-files-evidence` | [Issue](https://github.com/mrturo-pf/pf-base/issues/159) | [artifact](records/IMP-069-requirements-files-evidence/brief.md) |
+| `IMP-070` | `guard-item-add-issue-only` | [Issue](https://github.com/mrturo-pf/pf-base/issues/162) | [artifact](records/IMP-070-guard-item-add-issue-only/brief.md) |
 
 ## Source-of-truth rules
 
