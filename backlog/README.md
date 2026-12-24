@@ -10,6 +10,7 @@ Project, and the records live in [`records/`](../records).
 | File | Tracked | Role |
 | --- | --- | --- |
 | `build.py` | yes | The generator. Python 3, standard library only. |
+| `serve.py` | yes | Local server that rebuilds the page on every load (see below). Python 3, standard library only. |
 | `template.html` | yes | Page skeleton: CSS, markup and the page script. It holds no improvement data. |
 | `project-export.example.json` | yes | Fictional sample of the Project export (3 items, one dependency). |
 | `es.example.json` | yes | Fictional sample of the Spanish texts. |
@@ -20,6 +21,23 @@ Project, and the records live in [`records/`](../records).
 The three ignored files hold issue information, so `.gitignore` excludes them. The
 `*.example.json` files are the tracked, sanitized stand-ins and use only placeholder
 IDs (`IMP-901` to `IMP-903`). Do not put real issue data in them.
+
+## Keeping the page current
+
+A static file cannot refresh itself, so `serve.py` serves it from `127.0.0.1` and runs
+`build.py` on every request of the page (about 4 seconds, because the build refreshes the
+Project export from GitHub):
+
+```bash
+python3 backlog/serve.py            # starts the server (port 8765) and opens the page
+python3 backlog/serve.py --no-open  # server only; --port N to change the port
+```
+
+Start it once, then reload the browser tab to see the current queue. If the build fails
+(GitHub unreachable, a pending item without Spanish text in `es.json`), the last page is
+served with a red banner that gives the reason. It serves only the page (no other file, no
+directory listing), is bound to localhost and stops with Ctrl+C. It is a local reading aid
+like the page itself, not a service.
 
 ## Generating the page
 
