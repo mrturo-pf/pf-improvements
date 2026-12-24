@@ -33,7 +33,7 @@ python3 backlog/serve.py            # starts the server (port 8765) and opens th
 python3 backlog/serve.py --no-open  # server only; --port N to change the port
 ```
 
-Start it once, then reload the browser tab to see the current queue. If the build fails
+Start it once, then use the **↻ Refrescar** button in the page header (or reload the tab) to see the current queue. The button appears only when the page comes from the server; opened as a file it is hidden and the header explains how to rebuild. If the build fails
 (GitHub unreachable, a pending item without Spanish text in `es.json`), the last page is
 served with a red banner that gives the reason. It serves only the page (no other file, no
 directory listing), is bound to localhost and stops with Ctrl+C. It is a local reading aid

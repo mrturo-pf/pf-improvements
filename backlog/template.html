@@ -14,6 +14,9 @@ header{max-width:1100px;margin:0 auto;padding:32px 20px 8px}
 h1{margin:0;font-size:26px;letter-spacing:-.01em}
 h1 span{color:var(--acc2)}
 .meta{margin:6px 0 0;color:var(--mut);font-size:13px}
+#refresh{margin-top:10px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s}
+#refresh:hover:not(:disabled){border-color:var(--acc)}
+#refresh:disabled{color:var(--mut);cursor:wait}
 .hint{margin:10px 0 0;font-size:12.5px;color:var(--mut)}
 code{background:#0b0f15;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d1d9}
 nav{max-width:1100px;margin:18px auto 0;padding:0 20px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent)}
@@ -79,7 +82,8 @@ h2{margin:0 0 6px;font-size:18px;line-height:1.3}
 <header>
 <h1>PF <span>·</span> Mejoras pendientes</h1>
 <p class="meta"><b>%%COUNT%%</b> tareas pendientes · datos del export del %%DATE%% · excluye Closed, Superseded y Released</p>
-<p class="hint">Para refrescar: <code>python3 backlog/build.py</code> (descarga el export de GitHub y regenera esta página)</p>
+<p class="hint" id="hint">Para refrescar: <code>python3 backlog/build.py</code> (descarga el export de GitHub y regenera esta página). Con <code>python3 backlog/serve.py</code> aparece aquí un botón de refrescar.</p>
+<button id="refresh" type="button" hidden>↻ Refrescar</button>
 </header>
 <nav><div role="tablist" aria-label="Vistas">
 <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Pendientes</button>
@@ -103,6 +107,10 @@ h2{margin:0 0 6px;font-size:18px;line-height:1.3}
 </section>
 </main>
 <script>
+(()=>{const b=document.getElementById("refresh");
+if(location.protocol==="file:")return; /* a file cannot rebuild itself: serve.py is needed */
+b.hidden=false;document.getElementById("hint").hidden=true;
+b.onclick=()=>{b.disabled=true;b.textContent="Refrescando… (unos segundos)";location.reload()}})();
 const DATA=%%DATA%%;
 const TYPE_CLS={"Security":"sec","Process":"proc","Data/Schema":"data","Privacy":"priv","Tooling":"tool","Reliability":"rel","Operations":"ops","Architecture":"arch","Performance":"perf","API/Contract":"api","Testing":"test","Observability":"obs"};
 const TYPE_ES={"Security":"Seguridad","Process":"Proceso","Data/Schema":"Datos/Esquema","Privacy":"Privacidad","Tooling":"Herramientas","Reliability":"Confiabilidad","Operations":"Operaciones","Architecture":"Arquitectura","Performance":"Rendimiento","API/Contract":"API/Contrato","Testing":"Pruebas","Observability":"Observabilidad"};
