@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met except the pull-request-number probe, which is part of the live probe (criterion 13)
+Status: In Progress 2026-12-24 (implementation in the working tree, reviews done, publish pending); registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met except the pull-request-number probe, which is part of the live probe (criterion 13)
 
 Level: L (agent guard files; writes to a public system; runs `pf-agt-sec-reviewer`)
 
