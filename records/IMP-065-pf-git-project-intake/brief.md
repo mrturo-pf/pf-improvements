@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: In Progress 2026-12-24 (`pf-base` PR 160 merged, live probe run; acceptance and release pending); registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); not started; gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met; the pull-request-number probe (criterion 13) was run live and is recorded in the plan
+Status: closure recorded 2026-12-24, see the Project for the Status (`pf-base` PR 160 merged, live probe run, both acceptance gates ACCEPT WITH CONDITIONS; criterion 13: accepted limit (owner, 2026-12-24) plus follow-up `IMP-070`); registered 2026-12-22; owner approved the registration in the conversation; Issue [#152](https://github.com/mrturo-pf/pf-base/issues/152); gates returned 2026-12-23 (both approved with conditions); approved 2026-12-23 by the owner (conversation) with Amendment 1 recorded; the blocking conditions are met; the pull-request-number probe (criterion 13) was run live and is recorded in the plan
 
 Level: L (agent guard files; writes to a public system; runs `pf-agt-sec-reviewer`)
 

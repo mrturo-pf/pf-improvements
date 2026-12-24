@@ -53,7 +53,7 @@ In `.claude/hooks/tests/test_git_guard.py` (a guard path: written by the main se
 
 - [x] The owner committed and published the `pf-base` pull request (guard files; PR 160, merged 2026-12-24) and restarted sessions.
 - [x] Live probe through `pf-agt-git` (criteria 9, 11, 13; see Live probe below). Hook suite on the reverted tree: done (Evidence). Still open: record the permission mode (auto) in `hardening-status.md` in `pf-base`.
-- [ ] Records pull request through `pf-agt-git`: change log, `improvements.json`, generated files.
+- [x] Records pull requests through `pf-agt-git`: `pf-improvements` PRs 229 and 230 merged; `pf-base` hardening-status PR open as draft; closure records in the PR that carries this line.
 - Rollback: revert the `pf-base` pull request; the suite must pass on the reverted tree.
 
 ## Evidence (2026-12-24, main session)
@@ -70,7 +70,7 @@ Run through `pf-agt-git` in an auto-mode session on the owner's "si" to a propos
 - Criterion 11: met. A second `item-add` of the same Issue URL returned the same item id; no duplicate.
 - Criterion 13: NOT rejected. `item-add` with `/issues/160`, a pull-request number, was accepted by the guard and GitHub created a `PullRequest` item (`PVTI_lADOEgpj5M4BmvyQzhUkQbE`, rank null). The guard cannot tell an Issue number from a pull-request number in the URL. Total 75 to 76. Consequence: a PR-number URL leaves a stray item that only the owner can delete (no delete form is allowed). The owner decides whether to accept this as a documented limit or to open a follow-up to check the target.
 - Exit codes of the second and third `item-add` were inferred as 0 (the tool did not show them); the outputs and the read-back are the evidence.
-- Cleanup: the owner deleted Issue #161 (its item left the Project, total back to 75). The stray PR #160 item stays until the owner deletes it.
+- Cleanup: the owner deleted Issue #161 (its item left the Project, total back to 75). The owner then deleted the stray PR #160 item; the main session read the Project back: no `PullRequest` item for #160 (total 75, the count includes one item added meanwhile by the Project).
 
 ## Change log
 
@@ -78,3 +78,6 @@ Run through `pf-agt-git` in an auto-mode session on the owner's "si" to a propos
 - 2026-12-23: product and technical gates returned (approved with conditions); step 0 run by the main session; Amendment 1 recorded and the owner approved the brief (conversation); not started.
 - 2026-12-24: the owner ordered "Trabajemos con IMP-065, muevela a In Progress. Y empieza."; Status set to In Progress through `pf-agt-git` and read back (rank 11 unchanged). Steps 1 to 3 done in the `pf-base` working tree (guard `gh_project_problem` table, tests, docs, adapter description) and the `IMP-054` contract third amendment; nothing committed. Next: the owner's order to branch, commit, push and open the `pf-base` pull request, then the live probe (criteria 9, 11, 13).
 - 2026-12-24: `pf-base` PR 160 and `pf-improvements` PR 229 merged; sessions restarted; live probe run (see Live probe): criteria 9 and 11 met, criterion 13 accepted a pull-request number and left a stray item. Open for the owner: delete the stray PR #160 item; decide the criterion 13 outcome (accept the limit or follow-up); record the permission mode in `hardening-status.md`; then acceptance gates and release (Project Status, Issue 152, roadmap, backlog).
+- 2026-12-24: criterion 13 outcome (owner, conversation): accept the limit now and open a follow-up so the guard checks the number is an Issue: `IMP-070` (Issue #162, brief drafted, intake gates pending). Until it ships the main session confirms an `item-add` or rank target is an Issue before briefing `pf-agt-git`. The stray PR #160 item was deleted by the owner's authorization and read back.
+- 2026-12-24: acceptance gates. `pf-agt-product-owner`: ACCEPT WITH CONDITIONS (follow-up opened and registered; limit recorded in the change log and hardening status; stray item deleted; permission mode recorded; Project, Issue, roadmap and backlog kept in agreement). `pf-agt-tech-lead`: ACCEPT WITH CONDITIONS (blocking: stray item deleted and read back, follow-up registered and linked from brief, plan and hardening status item 13, hardening-status wording fixed and published; not blocking: read-before rule, token and Code Puppy follow-ups). Not probed: whether the rank form can rank a pull-request item (inferred). Not seen: a documentation-links check result on the records PR.
+- 2026-12-24: released by the owner's order ("Avanza con esto"): Project Status set to Released through `pf-agt-git` for Issue #152 (see the Project; it owns the Status). Link from hardening status item 13 to `IMP-070` is still to add in the open `pf-base` PR.

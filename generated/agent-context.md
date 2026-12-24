@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `79`
+- Items: `80`
 
 ## Improvement references
 
@@ -681,7 +681,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-22; Issue #152. Gates returned and the owner approved the brief 2026-12-23 (Amendment 1); implementation not started. Never in parallel with IMP-059, IMP-063 slice 1 or IMP-064 on the same pf-base files.
+- Next action: Registered 2026-12-22; Issue #152. Implemented and live-probed 2026-12-24 (pf-base PR 160); closure recorded 2026-12-24, see the Project for Status. Criterion 13 left an accepted limit; follow-up IMP-070 (Issue #162).
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-065-pf-git-project-intake/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/152
 
@@ -720,3 +720,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-23; Issue #159; Project Queue rank 42, Planned, Priority Low. Deferred and trigger-gated: starts only when IMP-050 decides how images install dependencies or a module adopts requirements*.txt; closes unreleased if IMP-050 settles on a tracked uv.lock.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-069-requirements-files-evidence/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/159
+
+### IMP-070 — guard-item-add-issue-only
+
+- Level: `L`; type: `security`
+- Owner: `pf-base`
+- Affected: `pf-base`, `pf-improvements`
+- Next action: Registered 2026-12-24; Issue #162; follow-up of IMP-065 criterion 13. Draft; intake gates pending; not yet in the Project. Until it ships the main session confirms the item-add target is an Issue before briefing pf-agt-git.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-070-guard-item-add-issue-only/brief.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/162
