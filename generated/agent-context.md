@@ -726,6 +726,6 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-24; Issue #162; follow-up of IMP-065 criterion 13. Draft; intake gates pending; not yet in the Project. Until it ships the main session confirms the item-add target is an Issue before briefing pf-agt-git.
+- Next action: Registered 2026-12-24; Issue #162; follow-up of IMP-065 criterion 13. Draft; intake gates pending; in Project 1 at Queue rank 43 (2026-12-24), Status Planned. Until it ships the main session confirms the item-add target is an Issue before briefing pf-agt-git.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-070-guard-item-add-issue-only/brief.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/162
