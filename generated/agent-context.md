@@ -627,7 +627,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-improvements`
-- Next action: Registered 2026-12-20; ordered after IMP-055 by owner order. Brief approved by the owner 2026-12-23; next slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a.
+- Next action: Released 2026-12-25 (pf-base PR 168, pf-improvements PR 239). The owner sets the Project Status; optional follow-up: delete the user-level orchestrator shim.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-059-code-puppy-enforcement/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/134
 

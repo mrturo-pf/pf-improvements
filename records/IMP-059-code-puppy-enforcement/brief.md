@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: intake gates returned 2026-12-20 (product: approved with conditions; technical: approved with conditions, re-levelled to L); conditions applied; approved by the owner 2026-12-23 (conversation)
+Status: intake gates returned 2026-12-20 (product: approved with conditions; technical: approved with conditions, re-levelled to L); conditions applied; approved by the owner 2026-12-23 (conversation); released 2026-12-25 (pf-base PR 168, pf-improvements PR 239; acceptance criteria 1 to 4 met; probes P0 to P3 re-run 2026-12-25, all passed, P1 with a positive control); the owner sets the Project Status
 
 Level: L
 
