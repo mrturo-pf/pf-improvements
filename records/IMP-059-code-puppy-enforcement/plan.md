@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: intake gates returned 2026-12-20; conditions applied; approved by the owner 2026-12-23 (conversation); slice 1 not started
+Status: intake gates returned 2026-12-20; conditions applied; approved by the owner 2026-12-23 (conversation); slice 1 done (table approved by the owner 2026-12-25); slice 2 implemented 2026-12-25, P1 re-run on the real adapter passed 2026-12-25; pending PR
 
 Level: L
 
@@ -21,10 +21,10 @@ Approved: 2026-12-23 by the owner (conversation): "IMP-059: Apruebo, registra el
 
 ### Slice 1: inventory and decision table
 
-- [ ] Read Code Puppy's own documentation for the `tools:` allowlist, `permissionMode` and hooks; record the source and version.
-- [ ] [OP] Live probes in Code Puppy, run by the owner: one per cell claimed as enforced. Documentation alone counts as text-only.
-- [ ] Table: each agent individually (including `pf-coder`'s no-git limit) against enforced, text-only (owner acceptance, dated) or not generated (owner consent).
-- [ ] Stop: slice 2 starts only after the owner approves the table in writing. If a new hook or permission mechanism is needed, register a separate L item.
+- [x] Read Code Puppy's own documentation for the `tools:` allowlist, `permissionMode` and hooks; record the source and version. Done 2026-12-24 in `slice1-inventory.md` (Code Puppy 0.1.85; `.wibey/agents` is not loaded).
+- [x] [OP] Live probes in Code Puppy, run by the owner: one per cell claimed as enforced. Documentation alone counts as text-only.
+- [x] Table: each agent individually (including `pf-coder`'s no-git limit) against enforced, text-only (owner acceptance, dated) or not generated (owner consent).
+- [x] Stop: slice 2 starts only after the owner approves the table in writing. If a new hook or permission mechanism is needed, register a separate L item.
 
 ### Slice 2: apply [OP]
 
