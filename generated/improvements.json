@@ -1157,7 +1157,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/134",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-059-code-puppy-enforcement/plan.md",
-      "next_action": "Registered 2026-12-20; ordered after IMP-055 by owner order. Brief approved by the owner 2026-12-23; next slice 1 (inventory and per-agent decision table, owner-run probes). Not in parallel with IMP-058 or IMP-055 slice 1a."
+      "next_action": "Released 2026-12-25 (pf-base PR 168, pf-improvements PR 239). The owner sets the Project Status; optional follow-up: delete the user-level orchestrator shim."
     },
     {
       "id": "IMP-060",

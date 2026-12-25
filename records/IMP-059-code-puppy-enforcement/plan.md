@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 
-Status: intake gates returned 2026-12-20; conditions applied; approved by the owner 2026-12-23 (conversation); slice 1 done (table approved by the owner 2026-12-25); slice 2 implemented 2026-12-25, P1 re-run on the real adapter passed 2026-12-25; pending PR
+Status: released 2026-12-25 (pf-base PR 168, pf-improvements PR 239; acceptance criteria 1 to 4 met; probes P0 to P3 re-run 2026-12-25, all passed, P1 with a positive control); the owner sets the Project Status; slices 1 and 2 done
 
 Level: L
 
@@ -28,16 +28,16 @@ Approved: 2026-12-23 by the owner (conversation): "IMP-059: Apruebo, registra el
 
 ### Slice 2: apply [OP]
 
-- [ ] The owner opens the guard files. Update `scripts/sync-agents.py` and `.agents/shared/runtime-boundaries.md` per the table; delete any stale `.wibey/agents/*.md`.
-- [ ] Carried over from `IMP-061` (owner waiver of tech-lead condition 2, 2026-12-22): add a check to `scripts/sync-agents.py`, or a test, that the `.wibey/agents` file set equals `EXPECTED - CLAUDE_ONLY`, so a leftover or old-name `.wibey` file fails. Today the script refuses only a Claude-only file in `.wibey/agents` and would not notice a stale one (the current set was listed and is correct). Do it in the same guard-file edit as the first step of this slice; if the owner decides against it, record why here.
-- [ ] Check that the `pf-orchestrator` role and the root `AGENTS.md` delegation text hold for the reduced Code Puppy roster.
-- [ ] `sync-agents.py` exits 0 and a second run is clean; hook suite passes; record the result in `docs/agents/hardening-status.md`. The acceptance gate closes the item (no separate close-out slice).
+- [x] The owner opens the guard files (order of 2026-12-25). Update `scripts/sync-agents.py` and `.agents/shared/runtime-boundaries.md` per the table; delete any stale `.wibey/agents/*.md`. Done: `.wibey/agents` has no stale file and is kept by owner decision 2026-12-25; the generated `.code_puppy/agents/*.json` are the adapters Code Puppy loads.
+- [x] Carried over from `IMP-061` (owner waiver of tech-lead condition 2, 2026-12-22): add a check to `scripts/sync-agents.py`, or a test, that the `.wibey/agents` file set equals `EXPECTED - CLAUDE_ONLY`, so a leftover or old-name `.wibey` file fails. Today the script refuses only a Claude-only file in `.wibey/agents` and would not notice a stale one (the current set was listed and is correct). Do it in the same guard-file edit as the first step of this slice; if the owner decides against it, record why here.
+- [x] Check that the `pf-orchestrator` role and the root `AGENTS.md` delegation text hold for the reduced Code Puppy roster. Checked 2026-12-25: neither file mentions Code Puppy or the Claude-only agents. In Code Puppy the orchestrator cannot delegate commits, pushes, pull requests or cloud operations (`pf-agt-git`, `pf-agt-cloud-operator` and `pf-agt-cloud-auditor` are not generated there); `runtime-boundaries.md` states this and those operations stay with the owner. No role or `AGENTS.md` change made (the orchestrator role is a guard path).
+- [x] `sync-agents.py` exits 0 and a second run is clean; hook suite passes; record the result in `docs/agents/hardening-status.md`. The acceptance gate closes the item (no separate close-out slice).
 
 ## Validation checklist
 
-- [ ] Every claim of enforcement was probed live (owner-run).
-- [ ] Acceptance criteria 1 to 4 of the brief checked.
-- [ ] Documentation links and language checks pass.
+- [x] Every claim of enforcement was probed live (owner-run).
+- [x] Acceptance criteria 1 to 4 of the brief checked.
+- [x] Documentation links and language checks pass.
 
 ## Change log
 
@@ -45,3 +45,4 @@ Approved: 2026-12-23 by the owner (conversation): "IMP-059: Apruebo, registra el
 - 2026-12-20: owner decisions after registration: Project `Queue rank` 7 (directly after `IMP-055`; every item from the old rank 7 moved down by one); no containment now; Code Puppy is a contingency runtime for a Claude Code outage, so its adapters stay available and prepared (see the brief, "Debt with owners").
 - 2026-12-22: `IMP-061` was released and handed this item one control (see the slice 2 step "Carried over from `IMP-061`"): the check that the `.wibey/agents` set equals `EXPECTED - CLAUDE_ONLY`. It fits the scope already approved at intake (`sync-agents.py` and stale `.wibey` files) and adds no new mechanism. Agent names in this record predate the `pf-agt-*` rename; the equivalence map is in `.agents/README.md` of `pf-base`.
 - 2026-12-23: the owner approved the brief in the conversation (see `Approved:`); the Project Status is set to Approved by `pf-agt-git`; no slice started.
+- 2026-12-25: slice 1 table approved by the owner; `scripts/sync-agents.py` opened on the owner's order. Code Puppy 0.1.85 loads project agents only as JSON from `.code_puppy/agents/`, so `.wibey/agents` was never loaded (probe P0: 1 of 11). `sync-agents.py` now generates the 11 JSON adapters and checks both rosters. Only `pf-agt-product-owner` is enforced (tools list, probe P1 with a positive control); the other agents are a text-only residual accepted by the owner, including the orchestrator `invoke_agent` without an allowlist. Two false `SANDBOX INACTIVE` reports of `pf-agt-git` came from the agent misreading the hook rejection; the probes of `pf-agt-git`, `pf-agt-cloud-operator` and `pf-agt-tester` were reworded. Merged: pf-base PR 168 (code, guard files) and pf-improvements PR 239 (slice records); this close-out is a later pull request. Released. Follow-ups: the owner sets the Project Status; optional deletion of the user-level `~/.code_puppy/agents/pf-agt-orchestrator.json` shim.
