@@ -1,0 +1,136 @@
+# Recommendation: backend user-context trust model (first cut)
+
+Date: 2026-12-25
+
+Status: approved by the owner on 2026-12-25 (conversation); ready for implementation, step 1 first (proxy); product and technical gates passed with conditions (2026-12-23 reviews, re-gate 2026-12-25, conditions applied)
+
+Level: L
+
+Scope: First cut of `IMP-036` (Queue rank 16): an in-code proxy-identity check in `pf-svc-user` for every route except `GET /health`, a dedicated proxy header, and narrower deployer IAM (revised 2026-12-25: no project-level `serviceAccountUser` for the `pf-svc-user`, `pf-svc-income` and `pf-svc-reference` deployers; the `pf-svc-user` deployer `run.admin` removal moved to the full scope). The full scope (`pf-svc-income`, `pf-svc-reference`, `pf-ops-billing`, the option comparison for the other backends and the `IMP-042` proxy notes) stays in the pre-allowlist package.
+
+Related artifacts: `brief.md` (Amendment 1); `plan.md`; `modules/pf-svc-user/THREAT-MODEL.md` (gap K1); `records/IMP-056-ecosystem-billing-report/recommendation.md` section 5 (analogous residual); `records/IMP-063-*` (criterion 5)
+
+Product-review: APPROVED WITH CONDITIONS (2026-12-23; re-gate 2026-12-25, conditions applied; an input to the owner's approval)
+
+Tech-review: APPROVED WITH CONDITIONS (2026-12-23; re-gate 2026-12-25, conditions applied; an input to the owner's approval)
+
+Approved: 2026-12-25 by the owner (conversation)
+
+Superseded-by: none
+
+## 1. Executive recommendation
+
+| Option | Control | Verdict |
+| --- | --- | --- |
+| **A. In-code proxy-identity check** | `pf-svc-user` verifies a Google ID token that only the proxy sends, in a dedicated header | Recommended for the first cut |
+| **B. IAM complement** | Narrower deployer IAM (no project-level `serviceAccountUser` for three deployers) so a deployer cannot obtain the proxy identity | Recommended together with A; not enough alone |
+| C. Signed user context | The proxy signs `X-PF-User-*`, backends verify the signature | Deferred to the full scope |
+
+B alone is rejected: IAM leaves every project-level invoke holder able to forge the headers, and it does not satisfy the root rule "Trusted caller context" (a `pf-svc-*` backend must verify the proxy runtime identity). A closes that for `pf-svc-user`; B reduces who can reach the service at all and removes the deployer from the invoke set.
+
+Cost impact: $0 (no new service, no Secret Manager version, no extra instance; one certificate fetch per cold start, free). Cheaper alternatives: none; this is already free.
+
+## 2. Current-code evidence
+
+- `pf-svc-user` `api.py:99-117`: `_user_id_header` only checks that `X-PF-User-ID` is a positive integer. `api.py:120-137`: `deactivate_self` trusts `X-PF-User-ID` and `X-PF-Auth-Time`. `api.py:151-155`: the introspection route accepts caller-supplied claims with no caller check. No middleware, `Authorization` handling or token verification exists in `src/user_service/`.
+- Proxy (`modules/pf-svc-gateway-proxy/src/pf_svc_gateway_proxy/main.py`): the proxy already mints a Google ID token for each backend (about `:211-217`), sends the introspection call to `pf-svc-user` (about `:659-683`) and forwards business requests (about `:768-771`). Line numbers are approximate and are re-verified in step 1.
+- `USER_URL` is set in the proxy `deploy.yml:25`; the token audience equals the backend URL.
+- `deploy-reusable.yml` smoke test only calls `/health`, so a deployer needs invoke only for that path.
+
+## 3. Contract
+
+ASGI middleware in `pf-svc-user`, on every route except `GET /health`, running before body validation and before any repository or database access.
+
+- Header: `X-PF-Proxy-Token`, a copy of the Google ID token the proxy already mints. The proxy sends it only to `pf-svc-user` (the introspection call and the forwards), never to income, reference or billing, and never forwards a caller-supplied value.
+- Verifier: `google.oauth2.id_token.verify_oauth2_token` run through `asyncio.to_thread`; audience exactly `USER_URL`; `email_verified` true; `email` equals the proxy runtime service account, compared case-insensitively. Pinning `sub` as well is an optional hardening (open item).
+- The proxy email and the audience are code constants in `pf-svc-user`: no environment variable, no `pf-svc-common` workflow change, no `extra_env_vars` input.
+
+| Code | Reason code | When |
+| --- | --- | --- |
+| 503 | `PROXY_IDENTITY_NOT_CONFIGURED` | a constant is empty or invalid; every protected route is rejected without calling the verifier |
+| 401 | `PROXY_AUTH_REQUIRED` | header missing |
+| 401 | `PROXY_AUTH_INVALID` | token fails verification, wrong audience, unverified email |
+| 503 | `PROXY_AUTH_UNAVAILABLE` | the certificate fetch fails (transport error) |
+| 403 | `CALLER_NOT_PERMITTED` | a valid token for another identity |
+
+The token and the email are never logged. `X-Request-ID` behavior is unchanged and the errors echo it.
+
+Why a dedicated header: whether Cloud Run keeps or strips the `Authorization` signature for a service with IAM invocation is unverified, and the design must not depend on it. A separate header is independent of that.
+
+## 4. Steps
+
+One implementation run per step. Order: proxy, then `pf-svc-user`.
+
+| # | Owner | Step | Tests / evidence |
+| --- | --- | --- | --- |
+| 0 | `pf-agt-cloud-auditor` or owner (read-only) | DONE 2026-12-25: IAM reads (invoke holders, `actAs` and `serviceAccountTokenCreator` on the proxy runtime SA, project-level `run.admin` and `serviceAccountUser` holders, `status.url` vs `USER_URL`); see section 10 | recorded in the plan and section 10 |
+| 1 | coder, `pf-svc-gateway-proxy` | The proxy adds `X-PF-Proxy-Token` | `test_user_backend_receives_proxy_token`, `test_introspection_carries_proxy_token`, `test_other_backends_never_receive_proxy_token`, `test_caller_supplied_proxy_token_is_not_forwarded` |
+| 2 | `pf-agt-tester`, `modules/pf-svc-user/tests/contract/test_proxy_caller_contract.py` | Contract tests before the code | `test_business_routes_reject_non_proxy_token_without_repository_call`, `test_introspection_rejects_non_proxy_token_and_provisions_nothing`, `test_missing_proxy_token_is_401`, `test_invalid_proxy_token_is_401`, `test_unverified_email_proxy_claims_is_401`, `test_proxy_token_is_accepted_on_business_route`, `test_verifier_receives_configured_audience`, `test_health_stays_public_without_token`, `test_unset_proxy_identity_config_rejects_every_protected_route`, `test_forged_auth_time_deactivation_from_non_proxy_caller_leaves_user_active` |
+| 3 | coder, `pf-svc-user` | The middleware; existing tests fixed through a fixture or `dependency_overrides`, never a runtime flag; `docs/api.md`; `AGENTS.md` (Trusted context, `tests/contract/`); `THREAT-MODEL.md` (drop K1, P1, I1, add the new invariant) | unit and contract tests, `check_docs` 0 findings |
+| 4 | owner | Deployed smoke right after the deploy, before the invoke binding is removed (brief criterion 5) | recorded in the plan |
+| 0b | `pf-agt-cloud-auditor` or owner (read-only) | DONE 2026-12-25 (owner Cloud Shell reads; results in section 10; secret-level IAM, custom-role permission lists and conditional or inherited bindings still unread, non-blocking). Evidence gap: list every project-level `secretmanager.*` holder, and the `actAs` / `serviceAccountUser` holders on the `pf-svc-user` runtime SA and on the identity-outbox job runtime SA. The other roles listed in step 0 were summarized loosely, not exhaustively | recorded in the plan and section 10 |
+| 5 | owner or operator | Only after the step 4 smoke passes, never during `IMP-025` or `IMP-031` work. (a) First ADD, on each deployer's own runtime SA, `actAs` set on the service account resource (not project level) for `pf-svc-user-deployer`, `pf-svc-income-deployer` and `pf-svc-reference-deployer`; plus `roles/run.developer` on the `pf-svc-user` service and `roles/artifactregistry.writer` on the `pf-svc-user` repository. (b) Then remove the project-level `roles/iam.serviceAccountUser` bindings with targeted `remove-binding` calls, one deployer at a time; wait for IAM propagation before testing. (c) One proof deploy per narrowed deployer via `workflow_dispatch` on unchanged `main`, never together with the step 3 code merge and only after the step 4 smoke, in the order `pf-svc-user`, reference, income, stopping at the first failure. The log must show WIF auth succeeded and did not fall back to `GCP_SA_KEY` (`pf-svc-common` gcp-auth action); the revision read and update-traffic steps must succeed and the smoke must pass; record any "Setting IAM policy failed" warning from `--no-allow-unauthenticated` and repeat the invoker listing afterwards. Project-level `run.admin` is not removed in the first cut (moved to the full scope, 2026-12-25). Save a before-state policy snapshot as evidence only | snapshot, deploy runs, the step 0 and 0b listings repeated after, and the observable post-state: the proxy runtime SA policy lists only the proxy deployer and the Google-managed agent for `serviceAccountUser`, and no project-level `serviceAccountUser` remains for the three deployers |
+| 6 | `pf-agt-sec-reviewer` | Review of the diff, reading both `THREAT-MODEL.md` files at the base commit; closes `IMP-063` criterion 5 | verdict in the plan change log |
+
+Rollback per step:
+
+- Code (steps 1 and 3): shift Cloud Run traffic to the previously recorded revision, then revert the PR. Record the previous revision name before merging.
+- IAM (step 5): the owner re-adds the exact removed (member, role) pairs with targeted `add-binding` calls, the failed deployer first. The before-state snapshot is evidence only and is not the restore mechanism: a changed etag makes a full `set-iam-policy` fail or overwrite concurrent changes.
+- If `--no-allow-unauthenticated` or the revision read really fails in a proof deploy, do not re-grant `run.admin`: stop and let the owner choose a narrow custom role or a `pf-svc-common` change (this conflicts with the `IMP-025` first slice).
+- Step 2 and docs: revert.
+
+## 5. Risks
+
+- A wrong constant locks out every user. The service never refuses to start because the constants are non-empty by construction; the monkeypatched empty case is covered by a test, and the deployed smoke is required.
+- The token is visible to `pf-svc-user` code; guideline G1 (never log it) applies.
+- Unverified: certificate-fetch latency on a cold start; whether metadata-server tokens carry the `email` claims the verifier expects; whether the resource-level roles are enough for a deploy (each narrowed deployer needs one proof deploy; a failed deploy blocks the deployer until its removed bindings are re-added); whether `run.developer` (held by the GitHub deployer) allows invoke (inferred, not verified).
+- Inference, not demonstrated: because the `pf-svc-user`, `pf-svc-income` and `pf-svc-reference` deployers hold project-level `serviceAccountUser` and all five deployers hold `run.admin`, each can deploy a service running as the proxy runtime SA and obtain a token that passes the in-code check. Narrowing invokers alone only stops callers who cannot deploy; hence step 5 removes the project-level `serviceAccountUser`.
+- Residual after step 5 (inference, not demonstrated; accepted by the owner 2026-12-25 until the full scope): any principal holding `run.services.update` on `pf-svc-user` or the proxy plus `actAs` on any service account (today the other four deployers, and `github-actions-deployer` if it holds `actAs` anywhere, unknown) can replace that service's code and so bypass the in-code check. `THREAT-MODEL.md` must carry it later.
+- Residual (inference, not demonstrated; accepted 2026-12-25): `pf-svc-reference-deployer` holds project-level `secretmanager.admin`, so it can read the `pf-svc-user` database URL and write `USR_` tables directly (including irreversible deactivation), bypassing the API and brief criterion 3. Proposed follow-up for the owner, not registered: a new improvement item to narrow it to resource-level secret access.
+- Side benefit: after step 5 the three deployers can no longer act as the identity-outbox job runtime SA.
+- Follow-up, not blocking: the setup comments in `modules/pf-svc-user/.github/workflows/deploy.yml`, the `pf-svc-income` and `pf-svc-reference` `deploy.yml`, and `modules/pf-svc-income/docs/deployment.md` still prescribe project-level `run.admin` and `serviceAccountUser`; update `pf-svc-user` in step 3 and income and reference in the full scope, or a rebuild re-grants them.
+- Effort estimate for the first cut: 3-4 days.
+
+## 6. Sequencing
+
+Never in parallel with `IMP-031` (`pf-svc-user` `api.py`) or the `IMP-025` first slice (`pf-svc-common` deploy workflow and deployer roles). The earlier note that the `IMP-047` matrix refresh runs before `IMP-036` no longer holds (open item).
+
+## 7. Accepted residual
+
+Accepted by the owner on 2026-12-25 (conversation): `pf-svc-income`, `pf-svc-reference` and `pf-ops-billing` stay on Cloud Run IAM only until the full `IMP-036` scope, and the acceptance expires before the allowlist opens (`IMP-040` is already blocked by the full `IMP-036`). Analogous residual in `IMP-056`: a project-level invoke holder can call billing directly. Result of step 0 goes into `THREAT-MODEL.md` as residual.
+
+For `pf-svc-income`, `pf-svc-reference` and `pf-ops-billing` the in-code check stays absent: they rely on Cloud Run IAM alone (the accepted residual stays). Residual dated 2026-12-25 after the first cut: project-level `run.admin` stays with all five deployers (including `pf-svc-user-deployer`) and the proxy deployer stays trusted; their `run.admin` removal is in the full scope. Accepted by the owner on 2026-12-25 until the full scope: (1) a principal with `run.services.update` on `pf-svc-user` or the proxy plus `actAs` on any service account (today the other four deployers, and `github-actions-deployer` if it holds `actAs` anywhere, unknown) can replace that service's code and bypass the in-code check (inference, not demonstrated); `THREAT-MODEL.md` must carry it later; (2) `pf-svc-reference-deployer` holds project-level `secretmanager.admin`, so it can read the `pf-svc-user` database URL and write `USR_` tables directly, bypassing the API and criterion 3 (inference, not demonstrated); proposed follow-up for the owner: an item to narrow it (not registered). The owner also accepted real deploys of the live income and reference services, in the order `pf-svc-user`, reference, income, stopping at the first failure.
+
+## 8. Debts
+
+- Certificate caching (the fetch happens per cold start and per refresh).
+- The invitation-accept flow trusts the email from the client body (`api_types.py:92-99`); moved to the full scope.
+
+## 9. Open items
+
+- Cleanup follow-up: remove the stale deleted `run.admin` member (a deleted former proxy deployer) from the project policy (owner or operator; not part of the first-cut gates).
+- Pin `sub` as well as the email: yes or no.
+- Roadmap note on `IMP-047` (see section 6): superseded in `portfolio-roadmap.md` on 2026-12-25 (done).
+
+## 10. Step 0 evidence (IAM reads, 2026-12-25)
+
+Sanitized: short service account names, no project identifiers, no personal emails. Read-only.
+
+- Service-level `roles/run.invoker`: `pf-svc-user`: proxy runtime SA and `pf-svc-user-deployer`; `pf-svc-income`: proxy and `pf-svc-income-deployer`; `pf-svc-reference`: proxy and the `pf-svc-income` runtime SA (the documented transitional call); `pf-ops-billing`: proxy only. No other identity, so the `IMP-055` operator SA holds no invoke on `pf-svc-user`.
+- Proxy runtime SA policy: `iam.serviceAccountUser` held by `pf-svc-gateway-proxy-deployer` and the Google-managed service agent; `iam.serviceAccountTokenCreator` held only by the Google-managed service agent.
+- Project policy: `roles/run.admin` held by all five deployers (`pf-ops-billing-deployer`, `pf-svc-gateway-proxy-deployer`, `pf-svc-income-deployer`, `pf-svc-reference-deployer`, `pf-svc-user-deployer`) plus one stale deleted member (cleanup follow-up, section 9). `roles/iam.serviceAccountUser` at project level: `pf-svc-income-deployer`, `pf-svc-reference-deployer`, `pf-svc-user-deployer`. No project-level `run.invoker` or `serviceAccountTokenCreator`. One human owner. `roles/editor`: two default service agents. The scheduler operator holds only its custom role `pfSchedulerOperator`. `pf-api-gateway` is not in the project policy. `github-actions-deployer` holds `cloudscheduler.admin` and `run.developer` (whether `run.developer` allows invoke is inferred, not verified). Other roles: `pf-svc-reference-deployer` also holds `secretmanager.admin`; the proxy deployer holds `cloudbuild.builds.editor` and similar.
+- `pf-svc-user` `status.url` equals the proxy `USER_URL` (owner ran `describe`).
+- Finding (inference, not demonstrated): see section 5; it drove the expanded step 5.
+- Evidence gap (technical re-gate, 2026-12-25): the roles above were summarized loosely, not listed exhaustively. Step 0b closes it (all project-level `secretmanager.*` holders; `actAs` and `serviceAccountUser` holders on the `pf-svc-user` runtime SA and on the identity-outbox job runtime SA).
+- Environment note: `gcloud run services get-iam-policy` fails from the owner's workstation with a VPC Service Controls violation (`SECURITY_POLICY_VIOLATED`), and the auditor's per-service read was also denied. Cloud Shell works after `gcloud auth login`. `describe` works from the workstation.
+
+### Step 0b results (2026-12-25, owner Cloud Shell reads, read-only)
+
+Sanitized: short service account names, no project identifiers, no personal emails.
+
+- Project-level `roles/secretmanager.*`: only `pf-svc-reference-deployer` holds one (`secretmanager.admin`). Nobody holds `secretmanager.secretAccessor` or `secretmanager.secretVersionManager` at project level.
+- Project-level `roles/iam.serviceAccountUser`: `pf-svc-income-deployer`, `pf-svc-reference-deployer`, `pf-svc-user-deployer`. No project-level `iam.serviceAccountTokenCreator`.
+- The `pf-svc-user`, `pf-svc-income` and `pf-svc-user-identity-outbox` runtime SAs have NO service-account-level bindings. Their effective `actAs` comes only from the project-level grant to the three deployers, so step 5(a) must ADD `actAs` on the `pf-svc-user` runtime SA for `pf-svc-user-deployer` and on the `pf-svc-income` runtime SA for `pf-svc-income-deployer` before step 5(b).
+- The `pf-svc-reference` runtime SA already has `iam.serviceAccountUser` held directly by `pf-svc-reference-deployer`, so for reference only the project-level binding is removed.
+- The outbox runtime SA also holds the custom role `pfIdentityOutboxRuntime` at project level. After the removal no deployer can act as the outbox SA; its job is deployed by hand by the owner.
+- Still unread (Cloud Shell, non-blocking): secret-level IAM; the permission lists of the custom roles `pfAgentCloudRead`, `pfIdentityOutboxRuntime` and `pfSchedulerOperator`; conditional or inherited bindings.
