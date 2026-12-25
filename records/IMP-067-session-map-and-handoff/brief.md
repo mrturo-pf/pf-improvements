@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#154](https://github.com/mrturo-pf/pf-base/issues/154); brief approved 2026-12-22; Amendment 1 approved 2026-12-23; not started
+Status: registered 2026-12-22; owner approved the registration in the conversation; Issue [#154](https://github.com/mrturo-pf/pf-base/issues/154); brief approved 2026-12-22; Amendment 1 approved 2026-12-23; measured 2026-12-24; closed 2026-12-24 without a map (outcome 11c)
 
 Level: M (documentation and one measurement; no hook, guard or code)
 
@@ -66,3 +66,7 @@ Source: owner order (conversation, 2026-12-23) after reading `graphify` (AST-onl
 12. Freshness check, design option (reserved owner decision). Criterion 4's recorded one-line command stays the default. Option: a small stdlib `unittest` under `scripts/quality/tests/` that asserts the four sets match, the pattern `graphify` uses so a document cannot drift from the code it names. The test fails, never skips, when `modules/INDEX.json` is absent. `scripts/quality/` cannot be staged by `pf-agt-git`, so the owner publishes it, and it waits for `IMP-064` on the same directory. It is a new committed file, so it is chosen only if the map is kept and the owner prefers a test to a command; it is local-only (`modules/INDEX.json` is git-ignored, so CI cannot run it).
 
 Non-objectives added: no `graphify` install into any PF repository, no `graphify-out/` committed, no semantic (model) extraction of documents, no cross-repository graph server, no use of its hosted service.
+
+## Closure (2026-12-24)
+
+Closed without a map on the owner's order of 2026-12-24 (conversation), by criterion 2 and outcome 11c. Evidence in `plan.md`: the hand-written map cut the median total input tokens by 1.1% and the generated graph report raised them by 44.6%, against a 20% threshold, with no loss of correctness in any of the 18 runs. Criteria 3 to 7 and 12 do not apply: no map file, freshness check, role pointer or `unittest` was added, and nothing was changed in `pf-base`. Residual risk: two runs per arm, one model (`claude-haiku-5-5`) and three tasks; a different workload could behave differently, and a new intake would have to start from this evidence.
