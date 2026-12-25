@@ -429,7 +429,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `security`
 - Owner: `pf-base`
 - Affected: `pf-base`, `pf-svc-gateway-proxy`, `pf-svc-income`, `pf-svc-user`, `pf-svc-reference`, `pf-svc-common`
-- Next action: Investigate who can invoke each backend today and compare options (a stricter invoker set, a signed or verified user context, user-token propagation), with cost and operability impact, then write the recommendation.
+- Next action: Approved 2026-12-25 (first cut at Queue rank 16, 3-4 d). Start with step 1 (the proxy adds X-PF-Proxy-Token), then the pf-svc-user middleware and the narrower deployer IAM; see the plan.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-036-backend-user-context-trust-model/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/74
 
