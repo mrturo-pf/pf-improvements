@@ -1327,6 +1327,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/162",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-070-guard-item-add-issue-only/brief.md",
       "next_action": "Registered 2026-12-24; Issue #162; follow-up of IMP-065 criterion 13. Draft; intake gates pending; in Project 1 at Queue rank 43 (2026-12-24), Status Planned. Until it ships the main session confirms the item-add target is an Issue before briefing pf-agt-git."
+    },
+    {
+      "id": "IMP-071",
+      "slug": "reference-ci-skip-guard",
+      "level": "S",
+      "type": "testing",
+      "owner": "pf-base",
+      "affected": [
+        "pf-svc-reference",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/167",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-071-reference-ci-skip-guard/plan.md",
+      "next_action": "Registered 2026-12-24; Issue #167. Both gates passed and the owner approved the brief 2026-12-24; Project Queue rank 20, directly before IMP-047. Next: evidence setup, then the conftest change in pf-svc-reference."
     }
   ]
 }
