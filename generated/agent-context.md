@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `80`
+- Items: `81`
 
 ## Improvement references
 
@@ -729,3 +729,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-24; Issue #162; follow-up of IMP-065 criterion 13. Draft; intake gates pending; in Project 1 at Queue rank 43 (2026-12-24), Status Planned. Until it ships the main session confirms the item-add target is an Issue before briefing pf-agt-git.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-070-guard-item-add-issue-only/brief.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/162
+
+### IMP-071 — reference-ci-skip-guard
+
+- Level: `S`; type: `testing`
+- Owner: `pf-base`
+- Affected: `pf-svc-reference`, `pf-improvements`
+- Next action: Registered 2026-12-24; Issue #167. Both gates passed and the owner approved the brief 2026-12-24; Project Queue rank 20, directly before IMP-047. Next: evidence setup, then the conftest change in pf-svc-reference.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-071-reference-ci-skip-guard/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/167
