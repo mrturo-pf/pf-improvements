@@ -15,7 +15,7 @@ API from a private, ignored source.
 1. **Seed data (`pf-db`).** Remove section 7 (real template) and the real employers
    from `db/04_seed_real.sql`. Add a synthetic employer and template (for example
    `ACME-CHILE` and `acme-chile-v1`, pattern `(?i)acme`) to the test seed when local
-   bootstrap needs one. Production rows stay because the seed never deletes.
+   bootstrap needs one. Production rows stay: the seed's DELETEs are owner-scoped (`IMP-044`) and the production seed step is removed, so the seed never runs against production (corrected 2026-12-28; the earlier text said the seed never deletes, but two DELETEs exist).
 2. **Tests (`pf-svc-income`).** Replace the fixture's template id, employer name, and
    match pattern with the synthetic values. Keep the 20 field patterns and all
    regression tests.

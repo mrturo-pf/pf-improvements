@@ -21,7 +21,7 @@ Level: L
 ## Implementation
 
 - [ ] `pf-db`: remove the real template and real employers from
-      `db/04_seed_real.sql`; add synthetic equivalents where local bootstrap needs
+      `db/04_seed_real.sql`, keeping the owner-aware pattern from `IMP-044`; add synthetic equivalents where local bootstrap needs
       them; update `docs/tables.md`.
 - [ ] `pf-svc-income`: switch the unit-test fixture to the synthetic employer and
       template id; keep the field patterns and regression tests.
@@ -32,7 +32,7 @@ Level: L
 ## Validation
 
 - [ ] `pf-svc-income` unit tests pass.
-- [ ] `pf-db` CI passes (`alembic upgrade head`, `alembic check`, seed application).
+- [ ] `pf-db` CI passes (`alembic upgrade head`, `alembic check`, seed application, `make seed-real-check`).
 - [ ] After the `pf-db` deployment, a read-only check confirms the production
       template still exists.
 - [ ] Repository-wide search finds no real employer identity outside approved

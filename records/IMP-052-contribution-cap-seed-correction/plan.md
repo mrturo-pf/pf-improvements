@@ -52,8 +52,10 @@ Effort estimate: 0.5 to 1 day for the seed, the check, and the evidence; the own
 
 - Recompute of stored results, if the owner chooses it (separate improvement, with a backup and before and after evidence).
 - An owner for the yearly cap update; likely `IMP-051`.
+- The `04_seed_real.sql` `USER_ID` debt (recommendation section 11) is owned by `IMP-044`, by owner decision of 2026-12-28, not `IMP-032`.
 
 ## Change log
 
 - 2026-12-13: created after the intake review. Product review: worth doing now, Level L. Technical review: approved with conditions as an intake shape; four blocking conditions (confirmed values, the CI check in the same pull request, income and reference suites green against the branch, a restore point and a "before" query with a named operator). Approval is recorded by the owner.
 - 2026-12-18: owner approved the brief and the recommendation; the seed and the check merged in `pf-db` pull request 55 and were applied to production; evidence recorded above.
+- 2026-12-28: The `04_seed_real.sql` `USER_ID` debt (recommendation section 11) is owned by `IMP-044` by owner decision, not `IMP-032`.

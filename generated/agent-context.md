@@ -500,8 +500,8 @@ Query the Project before making planning decisions; this generated file stores n
 
 - Level: `L`; type: `data/schema`
 - Owner: `pf-db`
-- Affected: `pf-db`
-- Next action: Replace the unguarded downgrades with guarded or refusing ones that follow the model of migration 0030, and reconcile the `AGENTS.md` statements about automatic versus controlled migration.
+- Affected: `pf-db`, `pf-base`
+- Next action: Owner approval of the 2026-12-28 recommendation; then pf-db: refusing 0026/0027 downgrades, PR-CI downgrade and real-seed checks, owner-aware `04_seed_real.sql`, production real-seed step removed, docs reconciled to the GitHub Actions `migrate` job; root `AGENTS.md` lists `pf-svc-user`.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/83
 
