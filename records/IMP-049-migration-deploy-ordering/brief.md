@@ -17,7 +17,7 @@ When a schema change and a service change merge together, no service revision re
 ## Non-objectives
 
 - Changing the schema or the migrations themselves.
-- Downgrade safety and the `pf-db` documentation reconciliation (`IMP-044`).
+- Amendment 1 (2026-12-28): downgrade safety, the disposable downgrade check in `pf-db` PR CI, and the `pf-db` documentation of the production path (GitHub Actions `migrate` job to Neon) (`IMP-044`). This item adds the ordering rule and its enforcement to that text.
 - Removing repeated validation from the `pf-db` workflow (`IMP-047`).
 - Changing the service deploy pipeline beyond the check needed here, and any new infrastructure.
 
@@ -27,8 +27,8 @@ When a schema change and a service change merge together, no service revision re
 
 ## Current behavior
 
-- **Verified in the code (read-only review, 2026-12-12):** the `pf-db` `migrate` job applies `alembic upgrade head` to the production database on push to `main` (`modules/pf-db/.github/workflows/deploy.yml:159-171`) and the service deploys are separate workflows on the same merge, with no `needs` or migration-head check between them. The only mention of migrations in `deploy-reusable.yml` is a comment (`:377`). Whether a service could receive traffic before its migration is inferred, not tested.
-- The `migrate` job has no `environment:` key (`deploy.yml:100-109`), while the service deploy job uses `environment: GCP` (`deploy-reusable.yml:388`). Whether any protection applies cannot be read from the repository.
+- **Verified in the code (read-only review, 2026-12-12):** the `pf-db` `migrate` job applies `alembic upgrade head` to the production database on push to `main` (`modules/pf-db/.github/workflows/deploy.yml`, job `migrate`, step "Run migrations"; line numbers moved on 2026-12-28) and the service deploys are separate workflows on the same merge, with no `needs` or migration-head check between them. The only mention of migrations in `deploy-reusable.yml` is a comment (`:377`). Whether a service could receive traffic before its migration is inferred, not tested.
+- The `migrate` job has no `environment:` key (`deploy.yml`, job `migrate`), while the service deploy job uses `environment: GCP` (`deploy-reusable.yml:388`). Whether any protection applies cannot be read from the repository.
 
 ## Constraints
 
@@ -41,6 +41,6 @@ When a schema change and a service change merge together, no service revision re
 1. The recommendation chooses how ordering is enforced (for example a migration-head check in the service deploy, or a dependency between workflows) and states its failure behavior.
 2. A demonstration, without touching production, shows a service deploy that does not proceed when the migration it needs is missing.
 3. The decision on a protected environment for `migrate` is recorded: branch restriction, optional approval, and the secrets scoped to it.
-4. The `pf-db` `AGENTS.md` and CI docs state the ordering rule and how it is enforced.
+4. Amendment 1 (2026-12-28): the `pf-db` `AGENTS.md` and CI docs state the ordering rule and how it is enforced, on top of the path text written by `IMP-044`.
 
 Discovered in: the portfolio review of GitHub Actions workflows, 2026-12-12 (`IMP-047` intake).

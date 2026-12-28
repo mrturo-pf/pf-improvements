@@ -923,12 +923,13 @@
       "type": "data/schema",
       "owner": "pf-db",
       "affected": [
-        "pf-db"
+        "pf-db",
+        "pf-base"
       ],
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/83",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md",
-      "next_action": "Replace the unguarded downgrades with guarded or refusing ones that follow the model of migration 0030, and reconcile the `AGENTS.md` statements about automatic versus controlled migration."
+      "next_action": "Owner approval of the 2026-12-28 recommendation; then pf-db: refusing 0026/0027 downgrades, PR-CI downgrade and real-seed checks, owner-aware `04_seed_real.sql`, production real-seed step removed, docs reconciled to the GitHub Actions `migrate` job; root `AGENTS.md` lists `pf-svc-user`."
     },
     {
       "id": "IMP-045",

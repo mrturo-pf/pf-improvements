@@ -37,6 +37,7 @@ See [`investigation.md`](investigation.md).
 - Applied Alembic migrations are not edited.
 - Schema and seed changes follow the `pf-db` workflow.
 - No real employer names, payslips, salaries, or personal data in new artifacts.
+- 2026-12-28: keep the owner-aware form of `db/04_seed_real.sql` from `IMP-044` and keep `make seed-real-check` green.
 
 ## Acceptance criteria
 
@@ -55,7 +56,7 @@ See [`investigation.md`](investigation.md).
 ## Testing expectations
 
 Existing template unit tests pass with the synthetic fixture. `pf-db` CI
-(`alembic upgrade head`, seed application) passes. A read-only production check
+(`alembic upgrade head`, the `IMP-044` downgrade and real-seed checks) passes. A read-only production check
 confirms the template row is unaffected.
 
 ## Cost and operational questions

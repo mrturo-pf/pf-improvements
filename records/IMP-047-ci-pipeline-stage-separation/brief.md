@@ -50,7 +50,7 @@ Inventory by three read-only readers on 2026-12-12, to be re-verified (and refre
 - The services call `modules/pf-svc-common/.github/workflows/deploy-reusable.yml` (pinned to a SHA) on `pull_request` and on push to `main`. Its `test` job (`:210-286`) runs the same commands in both events. Post-merge only: the secret pre-flight (`:418-492`, `continue-on-error`, references the retired `api_key_secret_name`), the Artifact Registry scanning guard (`:496-517`), revision and traffic verification (`:674-708`), and the `/health` smoke test (`:769-878`).
 - `pf-svc-common` has no workflow that validates `deploy-reusable.yml` before it reaches three production deploys.
 - `test` installs without the lockfile (`setup-python-deps/action.yml:39`) and checks out `pf-svc-common` and `pf-db` at their default branch (`deploy-reusable.yml:222-252`).
-- `pf-db` `deploy.yml`: `check` (`:49-95`) runs on PR and on push; `migrate` is push only and re-verifies against production (`:173-176`).
+- `pf-db` `deploy.yml`: job `check` ("Database migration validation") runs on PR and on push; job `migrate` is push only and re-verifies against production (step "Run migrations"); the earlier line numbers moved on 2026-12-28. After `IMP-044`, `check` also runs the downgrade and real-seed acceptance checks; they are PR validation and must stay in a required PR check.
 - `pf-sheets` `deploy.yml:97-98` repeats lint and tests on push; `pf-postman` `sync-postman.yml` repeats `validate.yml` and `jq` again inside the publish jobs; `pf-improvements` `improvement-validation.yml` repeats on push.
 - Not verifiable from the repositories: live GCP state, the recent results of the secret pre-flight, and the environment protection rules.
 

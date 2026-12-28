@@ -37,6 +37,7 @@ employers.
 3. `pf-db/.github/workflows/deploy.yml:202` applies `db/04_seed_real.sql` to
    production on deployment. The seed upserts and never deletes, so removing a
    section does not remove existing production rows.
+   Correction 2026-12-28: that step was gated by a repository variable absent on 2026-12-13, and `IMP-044` removes it; the seed also has two `DELETE`s, which `IMP-044` scopes to the owner.
 4. The same seed and `pf-db/docs/tables.md` list three real employers (current and
    previous) as seed rows of `INC_EMPLOYER`.
 5. `pf-svc-income/tests/unit/infrastructure/pdf_import/test_templates.py` mirrors the
