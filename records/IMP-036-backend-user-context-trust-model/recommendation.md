@@ -133,7 +133,7 @@ Sanitized: short service account names, no project identifiers, no personal emai
 - The `pf-svc-user`, `pf-svc-income` and `pf-svc-user-identity-outbox` runtime SAs have NO service-account-level bindings. Their effective `actAs` comes only from the project-level grant to the three deployers, so step 5(a) must ADD `actAs` on the `pf-svc-user` runtime SA for `pf-svc-user-deployer` and on the `pf-svc-income` runtime SA for `pf-svc-income-deployer` before step 5(b).
 - The `pf-svc-reference` runtime SA already has `iam.serviceAccountUser` held directly by `pf-svc-reference-deployer`, so for reference only the project-level binding is removed.
 - The outbox runtime SA also holds the custom role `pfIdentityOutboxRuntime` at project level. After the removal no deployer can act as the outbox SA; its job is deployed by hand by the owner.
-- Still unread (Cloud Shell, non-blocking): secret-level IAM; the permission lists of the custom roles `pfAgentCloudRead`, `pfIdentityOutboxRuntime` and `pfSchedulerOperator`; conditional or inherited bindings.
+- Read later (2026-12-28, section 12): secret-level IAM, the custom-role permission lists, Artifact Registry repository policies, bucket policies and the absence of an organization or folder ancestor; see "Read-only IAM evidence, second read".
 
 ## 11. Steps 1 to 4 evidence (2026-12-25)
 
@@ -165,4 +165,16 @@ Sanitized: short service account names, no hosts, project identifiers or persona
 - Invoker lists after the three deploys equal the 2026-12-25 listing: `pf-svc-user` (proxy, `pf-svc-user-deployer`), `pf-svc-income` (proxy, income deployer), `pf-svc-reference` (proxy, `pf-svc-income` runtime SA), `pf-ops-billing` (proxy only).
 - Runtime SA policies: user, income and reference each have `serviceAccountUser` held only by their own deployer; the identity-outbox runtime SA has an empty policy; the proxy runtime SA has `serviceAccountTokenCreator` only for the Google-managed API Gateway service agent and `serviceAccountUser` for the proxy deployer and that agent.
 - Deployer SAs hold `serviceAccountTokenCreator` on themselves plus the WIF principal (expected). User-managed keys: none on the five deployers; `github-actions-deployer` has two, both disabled (not deleted), and holds no `actAs` at project level or on any runtime SA (closes that unknown of the 2026-12-25 residual for that scope).
-- Still unread: secret-level IAM, custom-role permission lists, other resource policies (Artifact Registry other than the `pf-svc-user` repository, buckets).
+- Read afterwards, see the next subsection (secret-level IAM, custom-role permission lists, Artifact Registry, buckets).
+
+### Read-only IAM evidence, second read (2026-12-28, owner gcloud session, sanitized)
+
+`gcloud storage` failed on this machine, so the buckets were read over the Storage REST API with the owner's access token.
+
+- Custom roles: `pfAgentCloudRead` has 27 permissions, all get, list or getIamPolicy on IAM roles, service accounts and keys, Cloud Run, Cloud Scheduler and projects; no impersonation, token minting, deploy or IAM write. `pfIdentityOutboxRuntime` has exactly one permission, `firebaseauth.users.update`. `pfSchedulerOperator` has exactly `cloudscheduler.jobs.enable`, `pause` and `run`. Each is bound at project level to one service account only (the agent cloud-read, identity-outbox runtime and scheduler-operator service accounts).
+- Secret-level IAM, all five secrets: only `roles/secretmanager.secretAccessor` for the owning service's runtime service account(s); `PF_SVC_USER_DATABASE_URL` is read by the `pf-svc-user` and `pf-svc-user-identity-outbox` runtime service accounts; no secret-level admin binding.
+- Artifact Registry, seven repositories in the one region: `pf-svc-user` has `artifactregistry.writer` for `pf-svc-user-deployer` only; `gcp-scheduler-runner` has `writer` for `github-actions-deployer`; the other five (including `pf-svc-income`, `pf-svc-reference`, `pf-ops-billing`) have no repository-level bindings and depend on the known project-level roles.
+- Buckets, five: only the default project owner, editor and viewer legacy bindings, plus the proxy deployer's `objectCreator` and legacy reader on one `run-sources` bucket. Two `run-sources`-style buckets still carry bindings of the deleted former proxy deployer (`storage.admin`, `objectAdmin`): same stale-member cleanup as step 5b. The bucket `pf-payrolls` (a leftover of the old `pf-payroll` name; contents not read) has uniform bucket-level access and public access prevention enforced.
+- Conclusion: no new route to obtain a proxy-identity token or to deploy code onto `pf-svc-user` was found.
+- Still not read: the effective permissions of the two default editor service agents (already recorded, not re-judged), per-object ACLs and bucket contents. Organization-level policy: none (no ancestor).
+- New small follow-ups, no owner yet (the owner decides): remove the deleted-principal bindings on the two `run-sources` buckets together with step 5b; check what `pf-payrolls` still holds and whether it is needed.
