@@ -77,3 +77,12 @@ Once recorded, this amendment supersedes the "item or issue URL" selection in th
 - The `pf-base`-only issue URL rule applies to the two new forms; the Status form keeps its current check.
 - Duplicate `item-add`: proven in step 0 (item count unchanged, exit 0, stdout one item id); the guard does not detect it and the main session reads the item first (criterion 11).
 - The pull-request-number URL probe for `item-add` was run live on 2026-12-24 (criterion 13): the guard accepted the URL and a stray `PullRequest` item was created; see the plan's Live probe section.
+
+## Amendment 2 (2026-12-28, reads and guard-path publishing)
+
+Scope decided by the owner after the agent-tooling reviews. The owner approved this amendment on 2026-12-28 in conversation (the `Approved:` line at the end of this amendment); no Product-review or Tech-review line is recorded for it, and the top-of-file `Approved:` is unchanged.
+
+- Item 6 "no read form" is reversed the same way as in `IMP-062` Amendment 2: fixed `pf-base` Issue reads without the `title` and `body` fields, `gh project item-list 1` and branch-protection reads.
+- The rule that the owner publishes the guard files changes: `pf-agt-git` publishes `.claude/`, `.agents/` and guard files, owner-confirmed (ask, default permission mode). `.github/`, `.githooks/`, `scripts/quality/`, `Makefile`, `*.mk`, `.gitmodules`, `.pre-commit-config.yaml` and `.gitattributes` stay owner-only.
+
+Approved: 2026-12-28 by the owner (conversation)

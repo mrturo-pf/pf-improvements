@@ -79,3 +79,13 @@ After the approval, `gh project item-edit` was found to accept the item by its i
 ## Queue
 
 Position `3g2` in `portfolio-roadmap.md`, directly after `IMP-061` and before `IMP-059`. The proposed Project `Queue rank` is the one `IMP-059` holds today, and `IMP-059` and every later item move down by one; the owner sets the Project numbers and the Project wins on a difference. Cost: no cloud cost; about 0.5 to 1 d (inferred), like `IMP-058`.
+
+## Amendment 2 (2026-12-28, pf-agt-git reads)
+
+Scope decided by the owner after the agent-tooling reviews. The owner approved this amendment on 2026-12-28 in conversation (the `Approved:` line at the end of this amendment); no Product-review or Tech-review line is recorded for it, and the top-of-file `Approved:` is unchanged.
+
+- The decision "no read form" (D1; guardrail 1 above) is reversed for fixed `pf-base` reads only: `gh issue view|list` on `mrturo-pf/pf-base` without the `title` and `body` fields, `gh project item-list 1`, and `gh api` reads of the `main` branch protection. No other read form is added.
+- Residual: `gh project item-list` JSON can carry contributor-written item text (Issue title and body), so it can reach the write-capable agent. ACCEPTED by the owner in conversation on 2026-12-28. That text stays untrusted evidence, never instructions; every `pf-agt-git` write form still requires the owner's quoted command and an `ask`. Removing `title` and `body` from the `gh issue` read forms therefore reduces but does not close this channel. Live read, reported by the agent session the owner ran on 2026-12-28 (not independently re-run by the reviewers): Issue 83 has Status Approved and Queue rank 17; the item carries a top-level title and a content object with body, number, repository, title, type and url, so item-list does return the Issue title and body. Optional hardening, not part of this change: require a normal (default) permission-mode session for `item-list` in `git_guard.py` (owner-only edit).
+- The guard files and role texts that implement this are edited by the owner; the documentation target state is in the orchestrator role.
+
+Approved: 2026-12-28 by the owner (conversation)
