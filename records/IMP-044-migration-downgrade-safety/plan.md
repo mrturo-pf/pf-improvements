@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up steps FU1-FU4 of this plan open; not released (pf-db PR 61; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255); the three owner items are resolved (see Evidence) and brief criteria 1 to 10 are evidenced; both acceptance verdicts are recorded in the change log; the owner's release decision and the Project Status Released are not recorded; earlier state: implemented and merged 2026-12-29, owner items pending; the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
+Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up step FU4 DONE 2026-12-29; FU1 note pending publication (in progress in pf-db); FU1-FU3 and FU5 (pf-svc-user engine and connection budget) open; not released (pf-db PR 61; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255); the three owner items are resolved (see Evidence) and brief criteria 1 to 10 are evidenced; both acceptance verdicts are recorded in the change log; the owner's release decision and the Project Status Released are not recorded; earlier state: implemented and merged 2026-12-29, owner items pending; the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
 
 Level: L
 
@@ -156,7 +156,7 @@ The owner decided on 2026-12-29 (conversation) that no new Issue or IMP is creat
 - Done: the probe result (sanitized) or the owner's deferral reason is recorded in the Evidence section.
 - Depends on: nothing.
 
-### FU4 `pf-agt-recorder` retroactive record (agents)
+### FU4 `pf-agt-recorder` retroactive record (agents) - DONE 2026-12-29
 
 - Owner role: `pf-agt-coder` or the main session records it in this plan; no owner edit is needed.
 - Repository: `pf-improvements` (this plan only).
@@ -164,6 +164,36 @@ The owner decided on 2026-12-29 (conversation) that no new Issue or IMP is creat
 - Done: the plan names the artifacts that define the role and states that no separate IMP is created, by owner decision of 2026-12-29. Recorded here as retroactive documentation of IMP-044's scope extension (the recorder and guard-path publishing were delivered with this item's `pf-base` work): the role file `.agents/roles/pf-agt-recorder.md`; the hook `.claude/hooks/recorder_guard.py` and its tests; `docs/agents/hardening-status.md` items 15 to 17; `pf-base` PR 171 (`pf-agt-recorder` and guard-path publishing). No separate IMP exists or will be created for it, by owner decision.
 - Done check (observable): the plan lists these artifacts and each path exists in `pf-base` `main` (`ls .agents/roles/pf-agt-recorder.md .claude/hooks/recorder_guard.py` and `rg -n 'pf-agt-recorder' docs/agents/hardening-status.md` in `pf-base`, run by the owner or the main session).
 - Depends on: nothing.
+
+### FU5 `pf-svc-user` database engine and the connection budget (`pf-svc-user`, `pf-db`)
+
+Owner decision 2026-12-29 (conversation): the owner answered "Si" to a question offering FU5 inside IMP-044 or a separate item (applying the FU1 honest note, the "not yet covered" note in `connection-budget.md`, and carrying the `pf-svc-user` code fix as a step of this plan); no new Issue or IMP. The owner may still choose a separate item; FU5 then moves. This step changes service behavior in `pf-svc-user`, so it needs the owner's approval, its own reviewers and the rollout order below.
+
+- Owner role: owner approval required; implementer `pf-agt-coder` after `pf-agt-tester` writes the test first; the budget figure is the owner's decision with `pf-agt-tech-lead`.
+- Repositories: `pf-svc-user` (FU5c) and `pf-db` (FU5a, FU5b, FU5d).
+- Facts (read 2026-12-29 from the `pf-agt-tech-lead` capacity review and the assistant's reads; not all verified live):
+  - `modules/pf-svc-user/src/user_service/database.py`: `create_database_engine` passes only `connect_args` and `pool_pre_ping=True`; `session_factory()` builds a new engine on every call (about line 38) and the request dependencies call it for each business route, so no pool limit ever applies and connections are bounded only by Cloud Run request concurrency. The `pf-svc-user` deploy workflow sets none, so the reusable-workflow default applies. Theoretical worst case stated by the tech lead: 2 revisions x 2 instances x 80 = 320, where 80 is the tech lead's assumed Cloud Run default concurrency (the reusable workflow default was not read by the reviewer); theoretical, not verified live.
+  - The outbox job also creates an engine (one session per run, engine disposed in a finally block; `job.py` about lines 76 and 86).
+  - `pf-svc-reference` and `pf-svc-income` create the engine once per process with explicit limits.
+  - Cloud Run max instances read 2026-12-29: 2 for `pf-svc-user`, `pf-svc-reference` and `pf-svc-income` (minimum instances and concurrency were not exposed).
+  - The approved budget (`modules/pf-db/docs/connection-budget.md`, 80) covers two services; three services at pool 5 total 90, above 80.
+- Risk: the per-request engine is live in production today; traffic is low, so the visible cost is latency, not a verified incident.
+- Steps, in order:
+  - FU5a (owner reads and records, dated, in the `pf-db` doc "Provider evidence" section): `SHOW max_connections;`; the Neon compute size and autoscaling range; whether the service URLs use the Neon pooler (host only, never the secret); a per-role connection baseline (`SELECT usename, count(*) FROM pg_stat_activity GROUP BY 1;`); the Cloud Run concurrency and minimum instances of `pf-svc-user`.
+    - Allowed files: `modules/pf-db/docs/connection-budget.md` (Provider evidence section) or the plan Evidence.
+    - Done: dated entries exist for `max_connections`, compute size and autoscaling range, pooler yes/no (host only), per-role baseline, `pf-svc-user` concurrency and minimum instances.
+  - FU5b (owner decision with `pf-agt-tech-lead`): the budget figure. Option 100: 3 services x 2 instances x 2 revisions x pool 5 = 60, plus 5 + 5 + 20 = 90 used, margin 10; valid only if the ceiling keeps 100 a small share (the tech lead suggests at most 25 percent, so `max_connections` >= 400; the threshold is the owner's). Option 80 with headroom 10 if the ceiling is low. Capping `pf-svc-user` at 1 instance and pool 3 were considered and rejected by the tech lead.
+    - Allowed files: the plan Evidence and change log.
+    - Done: the owner's recorded budget figure and the threshold, with the `pf-agt-tech-lead` verdict.
+  - FU5c (`pf-agt-tester` first, then `pf-agt-coder`, in `pf-svc-user`): one lazily created process-wide engine so the missing-URL `RuntimeError` behavior holds; `pool_size=5`, `max_overflow=0`, `pool_recycle=300`, `pool_pre_ping=True` kept. First a failing unit test in `tests/test_infrastructure_unit.py` asserting that two `session_factory()` calls share the same engine and the pool settings. Decide whether to set Cloud Run concurrency explicitly. Needs the owner's approval and its own reviewers (sec, diff).
+    - Allowed files: `modules/pf-svc-user/src/user_service/database.py` and `modules/pf-svc-user/tests/test_infrastructure_unit.py` (test written first by `pf-agt-tester`).
+    - Done: the new test fails before and passes after, the repository suite passes, explicit `pool_size=5`, `max_overflow=0`, `pool_recycle=300` and `pool_pre_ping=True`, one process-wide engine.
+  - FU5d (`pf-db`): update the budget figure and add the `pf-svc-user` row only after FU5a is recorded; the release evidence includes the calculation against the new budget; list the outbox job as counted inside the headroom.
+    - Allowed files: `modules/pf-db/docs/connection-budget.md`.
+    - Done: approved figure, `pf-svc-user` row in the table and the calculation, outbox job counted in headroom, the FU1 "not yet covered" note removed or replaced, strict docs check passes.
+- Rollout order: `pf-db` documents the decision first, then the `pf-svc-user` merge (it deploys to production). Rollback is a revert.
+- Done check (observable): the `pf-db` doc has the dated provider evidence, the approved figure and a `pf-svc-user` row; the `pf-svc-user` test passes in the repository suite; the "not yet covered" note placed by FU1 in `connection-budget.md` is removed or replaced by the approved row.
+- Depends on: FU1 (the note FU5d replaces must be published first) and FU5a before FU5b and FU5d.
 
 ### Follow-ups that keep their homes (not part of this plan)
 
@@ -173,11 +203,11 @@ The owner decided on 2026-12-29 (conversation) that no new Issue or IMP is creat
 
 ### Closure condition
 
-`IMP-044` moves to released only when FU1 to FU4 are done or explicitly deferred by the owner in this plan, and the owner records the release decision (and sets the Project Status). Both acceptance entries of the change log stay as they are.
+`IMP-044` moves to released only when FU1 to FU5 are done or explicitly deferred by the owner in this plan, and the owner records the release decision (and sets the Project Status). Both acceptance entries of the change log stay as they are.
 
 ## Order and dependencies
 
-FU1 to FU4 are independent of each other and of the steps below; they run after the 2026-12-29 acceptance and before the release decision.
+FU1 to FU4 are independent of each other; FU5 follows FU1 (see FU5) (and its own FU5a to FU5d order); they run after the 2026-12-29 acceptance and before the release decision.
 
 R0 -> gates and owner approval -> O1 owner reads and O1b owner decision F2 -> T1 -> C1-C4 on one `pf-db` branch (optional fail-before: C1 and T1 before C2 and C3) -> V1 -> O3 owner publishes the whole `pf-db` PR (needs V1 passed and the approval; `pf-agt-git` does not touch `pf-db`) -> owner merge and run watch by SHA -> V2 post-merge `pf-svc-user` run (owner) -> O2 after-merge step -> C5 (`pf-agt-git` publishes the `pf-base` row on the owner's command) -> R1. The records PR (R0, R1) is published by `pf-agt-git` on the owner's command. Rollback of O3 is a revert of the `pf-db` PR.
 
@@ -241,6 +271,8 @@ Owner evidence resolved (2026-12-29, sanitized; owner statements marked as such)
 
 `IMP-032` rewrites the seed afterwards and keeps the owner-aware pattern; `IMP-049` and `IMP-047` amend their text to this item.
 
+FU4: pf-agt-recorder retroactive record (2026-12-29): retroactive documentation of IMP-044's scope extension (the recorder and guard-path publishing were delivered with this item's `pf-base` work). Artifacts: the role file `.agents/roles/pf-agt-recorder.md`; the hook `.claude/hooks/recorder_guard.py` and its tests `.claude/hooks/tests/test_recorder_guard.py`; `docs/agents/hardening-status.md` items 15 to 17 (item 15 at line 160 holds the recorder description, item 16 is the `pf-agt-git` guard-path relaxation, item 17 the open gaps of items 15 and 16; numbers verified by reading the file); `pf-base` PR 171 (merged 2026-12-29). No separate IMP is created, by owner decision (2026-12-28 and 2026-12-29). Done check run from `pf-base`: `ls .agents/roles/pf-agt-recorder.md .claude/hooks/recorder_guard.py .claude/hooks/tests/test_recorder_guard.py` printed the three paths (all exist); `rg -n 'pf-agt-recorder' docs/agents/hardening-status.md` hit lines 160 (item 15) and 167 (a bullet after item 17); items: 15 at line 160, 16 at 161, 17 at 162 (17(a) at 163). FU4 is DONE; FU1 (in progress in `pf-db`), FU2 and FU3 remain open; IMP-044 is NOT released (accepted with conditions).
+
 ## Change log
 
 - 2026-12-12: created as a four-line slice list.
@@ -257,3 +289,6 @@ Owner evidence resolved (2026-12-29, sanitized; owner statements marked as such)
 - 2026-12-29: IMP-044 product acceptance (pf-agt-product-owner): ACCEPTED WITH CONDITIONS; criteria 1-10 evidenced; conditions: record tech verdict, own open follow-ups, list residuals (criteria 4,6,7,9; finance registry file absent).
 - 2026-12-29: Tech acceptance (pf-agt-tech-lead): ACCEPTED WITH CONDITIONS; criteria 1-10 met (pf-db a3ef75e, run 52442411365); record deviations (AST ref, V1 not run, no pre-merge Neon read), PRs 254-255, follow-up owners before Released. The owner's release decision is NOT yet recorded.
 - 2026-12-29: owner decision (conversation): no new Issues or IMPs; the follow-ups without an owner are completed inside this item. Status reverted from released to accepted with conditions, not released; new section "Follow-up steps" (FU1-FU4, closure condition); the three owner items are resolved and recorded in Evidence (O2 variable absent, `main` run 52442411365 tied to head SHA `a3ef75e` with per-job conclusions, Neon route owner-confirmed as production); deviations and residual risks recorded in Evidence; Evidence wording corrected (V1 not run, whole-row digests, criterion 9 also proven by `make migration-check` against Neon); PRs 254 and 255 added to Merged; documentation only; no `Approved:`, `Product-review:`, `Tech-review:` or `Superseded-by:` line changed.
+- 2026-12-29: FU4 done (retroactive `pf-agt-recorder` record in Evidence; no separate IMP, by owner decision); FU1 (in progress in `pf-db`), FU2 and FU3 open; IMP-044 stays accepted with conditions, not released; documentation only; no `Approved:`, `Product-review:`, `Tech-review:` or `Superseded-by:` line changed.
+- 2026-12-29: FU5 added (owner decision, conversation: "Si" to applying the FU1 honest note and to carrying the `pf-svc-user` engine fix as a step of this plan; no new Issue or IMP): `pf-svc-user` database engine and the connection budget (FU5a to FU5d); needs owner approval and its own reviewers; the closure condition now reads FU1 to FU5; status: FU4 done, FU1 note pending publication, FU1-FU3 and FU5 open; IMP-044 stays accepted with conditions, not released; documentation only; no `Approved:`, `Product-review:`, `Tech-review:` or `Superseded-by:` line changed.
+- Correction 2026-12-29: the owner-decision entry above omitted that the same change (PR 256) also appended an accepted-with-conditions closure note to `records/IMP-021-multi-user-workspaces/plan.md`.

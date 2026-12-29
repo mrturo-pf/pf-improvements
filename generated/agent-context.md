@@ -501,7 +501,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `data/schema`
 - Owner: `pf-db`
 - Affected: `pf-db`, `pf-base`
-- Next action: Accepted with conditions 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253-255); not released. Complete follow-up steps FU1-FU4 of the plan within this Issue (connection-budget.md wording, finance registry owner decision, hardening probe 17(a), pf-agt-recorder record), then the owner records the release decision.
+- Next action: Accepted with conditions 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253-255); not released. FU4 done (pf-agt-recorder record); FU1 note pending publication (in progress in pf-db); FU1-FU3 and FU5 open: complete them within this Issue (connection-budget.md wording, finance registry owner decision, hardening probe 17(a), pf-svc-user engine and connection budget), then the owner records the release decision.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/83
 
