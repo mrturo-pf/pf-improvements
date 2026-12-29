@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: local evidence and the V2 consumer run recorded 2026-12-29, three owner items pending (see the plan Evidence section)
+Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up steps FU1-FU4 of the plan open; not released (pf-db PR 61; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255); criteria 1 to 10 evidenced (see "Acceptance marks" below); the three owner items are resolved (see the plan Evidence section); the release decision and the Project Status Released are the owner's and are not recorded
 
 Level: L
 
@@ -118,3 +118,18 @@ Incorporates the conditions of the 2026-12-28 technical review. The Product-revi
 9. Non-blocking follow-up, out of scope: `make rollback` (`Makefile:154-156`) runs `alembic downgrade -1` against whatever `.env` provides, with no loopback guard. Proposed to `IMP-049`; no `IMP-049` file is edited here.
 
 Product gate conditions of 2026-12-28 (`pf-agt-product-owner`, APPROVED WITH CONDITIONS, an input to the owner's approval, recorded in the recommendation's Product-review line): see "Product gate conditions (2026-12-28)" in the recommendation.
+
+## Acceptance marks (2026-12-29)
+
+Each criterion is marked against the plan Evidence section; "met" means evidenced there, nothing is claimed beyond it.
+
+- [x] 1 met: `downgrade_guards.sh` full run PASS (0027 downgrade refused, exit 1, message names 0027, digests over the 11 owned tables and the six `USR_*` tables unchanged, non-zero counts before); `Database migration validation` green on the `main` run.
+- [x] 2 met: same run, 0026 downgrade refused; revision still 0030 on a fresh connection after both refusals.
+- [x] 3 met: same run, the clean path reached 0025 and `upgrade head` reached 0030.
+- [x] 4 met, with a deviation: the AST comparison used `pf-db` commit `79eaa72` (`main` before the squash merge), not a fetched `origin/main`, and the assistant ran it, not the owner; `OK` for 0026-0030 with `downgrade()` bodies blanked; the diff `79eaa72` to `a3ef75e` touches only 0026 and 0027.
+- [x] 5 met: `seed_real_owner.sh` PASS (non-zero owner rows per owned table, re-run digest unchanged, second user byte-equal, missing, empty and unknown owner exit 3 with nothing written).
+- [x] 6 met: `downgrade-check` and `seed-real-check` are steps of the `Database migration validation` job in `deploy.yml` at `a3ef75e` (lines 114 and 123, read 2026-12-29); the job ran success on the `main` run; it is a required check (from the O1 read of 2026-12-29). The per-job result of the PR runs was not read (workflow-level success only).
+- [x] 7 met: `docs/ci.md` holds the only Cloud Run Job sentence (it says this workflow uses none) and `pf-svc-user` is in the `AGENTS.md` rows (`rg`, 2026-12-29); `pf-agt-diff-reviewer` READY. The `fix forward|downgrade` check of plan C4 was not re-run.
+- [x] 8 met: `pf-base` PR 173 merged; the root `AGENTS.md` schema ownership row lists `pf-svc-user`.
+- [x] 9 met: run 52442411365, head SHA `a3ef75e`, job `Apply migrations & seed database` success; Neon revision 0030 read through the auditor wrapper, route owner-confirmed as production (the time of day of the read is not recorded, which does not matter: the `migrate` job also ran `make migration-check` against Neon at head 0030 in the same run, `deploy.yml` migrate job and `Makefile` `migration-check`).
+- [x] 10 met: `rg -n '04_seed_real|PF_ENABLE_PRODUCTION_REAL_SEED|Seed real data' .github` finds nothing at `a3ef75e` (read 2026-12-29); the repository variable does not exist.

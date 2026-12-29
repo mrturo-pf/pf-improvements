@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 
-Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: local evidence and the V2 consumer run recorded 2026-12-29, three owner items pending (see the plan Evidence section)
+Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up steps FU1-FU4 of the plan open; not released (pf-db PR 61; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255); the three owner items are resolved (see the plan Evidence section); the release decision and the Project Status Released are the owner's and are not recorded
 
 Level: L
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: implemented and merged 2026-12-29 (R0 pf-improvements PR 253; pf-base PR 171, 172, 173; pf-db PR 61); NOT released: local evidence and the V2 consumer run recorded 2026-12-29, three owner items pending (see Evidence); earlier state: the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
+Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up steps FU1-FU4 of this plan open; not released (pf-db PR 61; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255); the three owner items are resolved (see Evidence) and brief criteria 1 to 10 are evidenced; both acceptance verdicts are recorded in the change log; the owner's release decision and the Project Status Released are not recorded; earlier state: implemented and merged 2026-12-29, owner items pending; the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
 
 Level: L
 
@@ -128,7 +128,56 @@ Paths below are in `modules/pf-db` unless stated. Publishing is one PR per repos
 - Done: sanitized evidence of the watched merge run (`check` green, `migrate` green as a no-op at the assumed 0030, by SHA) and the Neon revision read by the owner; validation scripts pass.
 - Rollback: revert the records PR.
 
+## Follow-up steps (owner decision 2026-12-29: completed within IMP-044)
+
+The owner decided on 2026-12-29 (conversation) that no new Issue or IMP is created: the follow-ups that had no owner are completed inside this item (Issue 83) by the steps below. No step invents a rule, a figure or an approval.
+
+### FU1 `connection-budget.md` wording (`pf-db`)
+
+- Owner role: `pf-agt-coder` writes it; the owner publishes the PR only if it touches guard paths (`docs/` does not; `pf-agt-git` is not used for `pf-db`, see the header, so the owner publishes the `pf-db` PR on an explicit command).
+- Repository: `pf-db`.
+- Allowed files: `docs/connection-budget.md` only (approximate, unverified line numbers about 11, 33 and 55 at `a3ef75e`; the line numbers drift and the wording wins).
+- Done: the "migration job" wording is removed (migrations run in the CI `migrate` job, not in a Cloud Run Job) and `pf-svc-user` is added to the consumers row; `rg -n -i 'migration job|cloud run job' docs` in `modules/pf-db` finds no stale claim (the one `docs/ci.md` sentence saying this workflow uses no Cloud Run Job is the accepted exception); the `pf-db` docs check passes.
+- Depends on: nothing.
+
+### FU2 financial rules registry (`pf-svc-income` / ecosystem)
+
+- Owner role: the owner decides; owner decision needed: create the registry or defer.
+- Repository: `pf-svc-income` (file `modules/pf-svc-income/docs/financial-rules.md`, referenced by `pf-agt-finance-reviewer`).
+- Allowed files: that file only, and only with content the owner supplies or approves. No financial rule or figure is invented by an agent.
+- Done: EITHER the file exists with owner-approved content (and is published through a `pf-svc-income` PR), OR this plan records that the owner defers it with a stated reason and a date. The step states which; until then it is open.
+- Depends on: nothing.
+
+### FU3 hardening probe 17(a) (`pf-base`)
+
+- Owner role: the owner runs the probe, or records why it is deferred.
+- Repository: `pf-base` (`docs/agents/hardening-status.md`, item 17(a); read-only for this step).
+- Allowed files: none (the result goes to this plan's Evidence).
+- Done: the probe result (sanitized) or the owner's deferral reason is recorded in the Evidence section.
+- Depends on: nothing.
+
+### FU4 `pf-agt-recorder` retroactive record (agents)
+
+- Owner role: `pf-agt-coder` or the main session records it in this plan; no owner edit is needed.
+- Repository: `pf-improvements` (this plan only).
+- Allowed files: this `plan.md`.
+- Done: the plan names the artifacts that define the role and states that no separate IMP is created, by owner decision of 2026-12-29. Recorded here as retroactive documentation of IMP-044's scope extension (the recorder and guard-path publishing were delivered with this item's `pf-base` work): the role file `.agents/roles/pf-agt-recorder.md`; the hook `.claude/hooks/recorder_guard.py` and its tests; `docs/agents/hardening-status.md` items 15 to 17; `pf-base` PR 171 (`pf-agt-recorder` and guard-path publishing). No separate IMP exists or will be created for it, by owner decision.
+- Done check (observable): the plan lists these artifacts and each path exists in `pf-base` `main` (`ls .agents/roles/pf-agt-recorder.md .claude/hooks/recorder_guard.py` and `rg -n 'pf-agt-recorder' docs/agents/hardening-status.md` in `pf-base`, run by the owner or the main session).
+- Depends on: nothing.
+
+### Follow-ups that keep their homes (not part of this plan)
+
+- `make rollback` has no loopback guard, and the optional `LOCK TABLE` before the guard counts: suggested home `IMP-049` (a suggested home, not yet agreed with that item's owner).
+- The `IMP-032` collision test with synthetic names: stays in `IMP-032`.
+- Python 3.14 (check) vs 3.12 (migrate): pre-existing; suggested home `IMP-047` (a suggested home, not yet agreed with that item's owner).
+
+### Closure condition
+
+`IMP-044` moves to released only when FU1 to FU4 are done or explicitly deferred by the owner in this plan, and the owner records the release decision (and sets the Project Status). Both acceptance entries of the change log stay as they are.
+
 ## Order and dependencies
+
+FU1 to FU4 are independent of each other and of the steps below; they run after the 2026-12-29 acceptance and before the release decision.
 
 R0 -> gates and owner approval -> O1 owner reads and O1b owner decision F2 -> T1 -> C1-C4 on one `pf-db` branch (optional fail-before: C1 and T1 before C2 and C3) -> V1 -> O3 owner publishes the whole `pf-db` PR (needs V1 passed and the approval; `pf-agt-git` does not touch `pf-db`) -> owner merge and run watch by SHA -> V2 post-merge `pf-svc-user` run (owner) -> O2 after-merge step -> C5 (`pf-agt-git` publishes the `pf-base` row on the owner's command) -> R1. The records PR (R0, R1) is published by `pf-agt-git` on the owner's command. Rollback of O3 is a revert of the `pf-db` PR.
 
@@ -142,7 +191,7 @@ Recorded 2026-12-29, sanitized. Entries marked `owner-reported` or `run id only,
 
 Merged (2026-12-29):
 
-- `pf-improvements` PR 253 (records, gates, approval, Amendment 3).
+- `pf-improvements` PR 253 (records, gates, approval, Amendment 3), PR 254 (records marking IMP-044 implemented, evidence pending), PR 255 (local and consumer evidence).
 - `pf-base` PR 171 (`pf-agt-recorder` and guard-path publishing), PR 172 (coder guard blocks `seed-real`, `downgrade-check` and `seed-real-check`), PR 173 (C5: `pf-svc-user` listed as a consumer in the root `AGENTS.md` schema row).
 - `pf-db` PR 61 (T1, C1, C2, C3, C4; branch `fix/imp-044-migration-downgrade-safety`, head commit `aee6b5b`).
 
@@ -160,26 +209,35 @@ O1 owner-side reads (via the `pf-agt-git` fixed read forms, 2026-12-29):
 CI (fixed read form `gh run list`; fields `databaseId`, `status`, `conclusion`, `event`, `createdAt`, `updatedAt` only; no SHA, workflow name or jobs):
 
 - PR branch runs 52442229739, 52442229198, 52442229301: `pull_request`, all completed/success, 2026-12-29 03:36 UTC. Run id only, not tied to a SHA.
-- `main` push run 52442411365: completed/success, 2026-12-29 03:37:34 to 03:39:25 UTC. Run id only, not tied to a SHA.
-- Production `migrate` run: completed successfully, `owner-reported` (not recorded by a read).
+- `main` push run 52442411365: completed/success, 2026-12-29 03:37:34 to 03:39:25 UTC. Run id only, not tied to a SHA (tied to head SHA `a3ef75e` with per-job conclusions below).
+- Production `migrate` run: completed successfully, `owner-reported` (superseded: job `Apply migrations & seed database` success, recorded below).
 
 O1b owner decision F2: option A (owner, 2026-12-29), done in `pf-base` PR 172.
 
-Follow-ups not done: `docs/connection-budget.md` still mentions a migration job and Cloud Run; `make rollback` has no loopback guard (proposed to `IMP-049`); `IMP-032` adds the collision test with synthetic names; hardening-status probe 17(a) not run; no `IMP` exists for `pf-agt-recorder`.
+Follow-ups (owner decision 2026-12-29: no new Issue or IMP; FU1-FU4 are completed inside this plan, see "Follow-up steps"): the finance registry file `modules/pf-svc-income/docs/financial-rules.md` is absent (FU2); `docs/connection-budget.md` still mentions a migration job and Cloud Run (FU1); hardening-status probe 17(a) not run (FU3); no `IMP` exists for `pf-agt-recorder` (FU4). Follow-ups outside this plan: `make rollback` has no loopback guard; `IMP-032` adds the collision test with synthetic names; Python 3.14 vs 3.12 between check and migrate.
+
+Deviations from the plan (recorded 2026-12-29, accepted with the conditions of the acceptance entries):
+
+- V1 (pre-publish gate; step O3 says "Depends on: V1 passed") did NOT run before the `pf-db` PR was published. Consumer compatibility was proven after the merge by V2.
+- No Neon read existed before the merge (O1 pre-merge read not done); the only Neon evidence is post-merge.
+- The C2 AST comparison was run by the assistant against commit `79eaa72` (direct parent of `a3ef75e`), not by the owner against a fetched `origin/main`; per the `pf-agt-tech-lead` acceptance report (2026-12-29), the tech lead also read the diff itself and confirmed that only the `downgrade()` bodies of 0026 and 0027 changed.
+
+Residual risks accepted (2026-12-29): finance reviewer NEEDS INFORMATION (registry file absent; no financial literal changed, `VALUES` byte-identical to `origin/main`); weak points of criteria 4 (AST reference and runner), 6 (per-job result of the PR runs not read), 7 (`fix forward|downgrade` check of C4 not re-run) and 9 (time of day of the Neon read missing; covered by the `migrate` job running `make migration-check` against Neon at head 0030 in run 52442411365).
 
 Local and consumer evidence (observed 2026-12-29 by the assistant in the owner's session, on a disposable local PostgreSQL 16 container on the loopback interface, removed afterwards, with the `pf-db` virtual environment; no host, port, password or connection string recorded):
 
 - C2 whole-module AST comparison of `alembic/versions` 0026, 0027, 0028, 0029 and 0030 against `pf-db` commit `79eaa72` (`main` before the squash merge of PR 61), with the `downgrade()` bodies replaced by `ast.Pass`: `OK` for all five files. The diff of `alembic/versions` between `79eaa72` and `pf-db` `main` `a3ef75e` (after the merge) touches only 0026 (+24/-1) and 0027 (+25/-1).
 - T1 negative cases, `tests/acceptance/downgrade_guards.sh` and `tests/acceptance/seed_real_owner.sh`, modes `negative-host` (refused, each exit 1: a non-routable test address, a reserved invalid name, `0.0.0.0`, `PGSERVICE`, `PGHOSTADDR`) and `negative-preexisting` (a pre-existing scratch name refused, exit 1, left untouched): all four PASS.
-- Full runs: `downgrade_guards.sh` PASS (fixtures at 0030 with no duplicate invitations; the 0027 then 0026 downgrades refused with exit 1, business-column digests unchanged, revision still 0030 on a fresh connection; the clean path reached 0025 and `upgrade head` reached 0030). `seed_real_owner.sh` PASS (missing, empty and unknown owner refused with exit 3 and nothing written; the first load puts non-zero owner rows in every seeded table and leaves the second user's rows byte-equal; a re-run leaves the owner business digest unchanged). `make downgrade-check` and `make seed-real-check`: PASS both. No `pf_accept_*` database was left behind.
-- V1 (on the branch) is superseded: the branch merged. V2 on `main` `a3ef75e`: `PF_DB_PATH=<pf-db checkout> make -C modules/pf-svc-user test` with `PF_SVC_USER_DATABASE_URL` unset: header line "pf-svc-user integration database: disposable PostgreSQL started for integration tests", 171 passed, 1 warning, zero skipped, exit 0.
-- Neon revision: `pf-agt-cloud-auditor` read it through its fixed query `neon-migration-version` (wrapper `pf_cloud_read.py`): one row, version 0030, dated 2026-12-29 (time of day not captured). CAVEAT: the wrapper does not show which database it points at, so this read is not confirmed as the production database; the owner must confirm the route is production.
+- Full runs: `downgrade_guards.sh` PASS (fixtures at 0030 with no duplicate invitations; the 0027 then 0026 downgrades refused with exit 1, digests over whole rows of the 11 owned tables and the six `USR_*` tables unchanged, revision still 0030 on a fresh connection; the clean path reached 0025 and `upgrade head` reached 0030). `seed_real_owner.sh` PASS (missing, empty and unknown owner refused with exit 3 and nothing written; the first load puts non-zero owner rows in every seeded table and leaves the second user's rows byte-equal; a re-run leaves the owner business digest unchanged). `make downgrade-check` and `make seed-real-check`: PASS both. No `pf_accept_*` database was left behind.
+- V1 not run; consumer compatibility proven post-merge by V2. V2 on `main` `a3ef75e`: `PF_DB_PATH=<pf-db checkout> make -C modules/pf-svc-user test` with `PF_SVC_USER_DATABASE_URL` unset: header line "pf-svc-user integration database: disposable PostgreSQL started for integration tests", 171 passed, 1 warning, zero skipped, exit 0.
+- Neon revision: `pf-agt-cloud-auditor` read it through its fixed query `neon-migration-version` (wrapper `pf_cloud_read.py`): one row, version 0030, dated 2026-12-29 (time of day not captured). The wrapper does not show which database it points at; the owner confirmed the route is production (see "Owner evidence resolved" below).
 
-PENDING OWNER EVIDENCE (three items; nothing below is claimed; R1 closure, the `IMP-021` closure note and the released state wait for them):
+Owner evidence resolved (2026-12-29, sanitized; owner statements marked as such):
 
-- O2: the owner deletes the repository variable `PF_ENABLE_PRODUCTION_REAL_SEED` of `pf-db` if it exists (`gh variable list` first): PENDING.
-- The `main` run tied to a SHA with the per-job conclusions of `check` and `migrate` (owner: `gh run view 52442411365 --repo mrturo-pf/pf-db --json headSha,conclusion,jobs`): PENDING.
-- Owner confirmation that the Neon route used for the revision read is production: PENDING.
+- O2: the repository variable `PF_ENABLE_PRODUCTION_REAL_SEED` of `pf-db` does not exist: `gh variable list --repo mrturo-pf/pf-db --json name,updatedAt` returned `[]` and the Actions variables API `total_count` was 0. Nothing was deleted; O2 is satisfied.
+- Main run tied to a SHA: run 52442411365 (event `push`, branch `main`), head SHA `a3ef75e5490fee475b814bf7f4ade2279906dacb`, conclusion success. Jobs: `Detect release changes` success; `Database migration validation` success; `Apply migrations & seed database` success (2026-12-29 03:38:40 to 03:39:08 UTC); `Notify - Success` success; `Notify - Failure` skipped. PR head `aee6b5b` runs: `CI / Documentation links`, `CI / Documentation language` and `CI / Deploy migrations to Neon`, all `pull_request`, success.
+- Neon route: owner-confirmed (conversation, 2026-12-29, answer "Si" to the assistant's question) that the Neon route read by the `pf-agt-cloud-auditor` wrapper is the production database; the revision 0030 read above is therefore production evidence. The time of day of that read was not captured, so its order relative to the `migrate` run is not recorded; criterion 9 does not depend on it, because the `migrate` job also ran `make migration-check` against Neon at head 0030 in run 52442411365 (`deploy.yml` migrate job, `Makefile` `migration-check`).
+- Read-only checks of the `pf-db` checkout at `a3ef75e` (clean), 2026-12-29: `rg -n '04_seed_real|PF_ENABLE_PRODUCTION_REAL_SEED|Seed real data' .github` finds nothing; `downgrade-check` and `seed-real-check` are steps of the `Database migration validation` job (`deploy.yml` lines 114 and 123, before the `migrate` job at line 131); `rg -n -i 'cloud run job|pf-db-migrate|no automatic deployment' AGENTS.md docs Makefile` finds only the `docs/ci.md` sentence; `pf-svc-user` appears in the `AGENTS.md` consumer and domain rows.
 
 `IMP-032` rewrites the seed afterwards and keeps the owner-aware pattern; `IMP-049` and `IMP-047` amend their text to this item.
 
@@ -196,3 +254,6 @@ PENDING OWNER EVIDENCE (three items; nothing below is claimed; R1 closure, the `
 - 2026-12-28: the Product-review and Tech-review verdicts (APPROVED WITH CONDITIONS, inputs to the owner's approval) and `Approved:` (by the owner, conversation) are now recorded; the earlier "no approval or review verdict recorded" and "pending" entries above are history.
 - 2026-12-29: R1 draft (intermediate state): merged items and sanitized evidence recorded in Evidence (pf-improvements PR 253, pf-base PR 171, 172, 173, pf-db PR 61); status lines moved to implemented and merged, not released; owner evidence still pending (listed in Evidence); no closure, no `IMP-021` note, no approval or review line changed.
 - 2026-12-29: evidence update (documentation only): C2 AST comparison, T1 negative and full runs, both make targets, V2 on `main` and the Neon revision read (with the production-route caveat) recorded in Evidence; PENDING list reduced to three owner items (O2 variable deletion, the `main` run tied to a SHA with per-job conclusions, Neon route confirmation); the "Project not read" wording of earlier entries is history, the Project was read 2026-12-29 (O1 reads in Evidence); status lines, manifest `next_action` and roadmap aligned; not released, no closure, no `IMP-021` note, no `Approved:`, `Product-review:`, `Tech-review:` or `Superseded-by:` line changed.
+- 2026-12-29: IMP-044 product acceptance (pf-agt-product-owner): ACCEPTED WITH CONDITIONS; criteria 1-10 evidenced; conditions: record tech verdict, own open follow-ups, list residuals (criteria 4,6,7,9; finance registry file absent).
+- 2026-12-29: Tech acceptance (pf-agt-tech-lead): ACCEPTED WITH CONDITIONS; criteria 1-10 met (pf-db a3ef75e, run 52442411365); record deviations (AST ref, V1 not run, no pre-merge Neon read), PRs 254-255, follow-up owners before Released. The owner's release decision is NOT yet recorded.
+- 2026-12-29: owner decision (conversation): no new Issues or IMPs; the follow-ups without an owner are completed inside this item. Status reverted from released to accepted with conditions, not released; new section "Follow-up steps" (FU1-FU4, closure condition); the three owner items are resolved and recorded in Evidence (O2 variable absent, `main` run 52442411365 tied to head SHA `a3ef75e` with per-job conclusions, Neon route owner-confirmed as production); deviations and residual risks recorded in Evidence; Evidence wording corrected (V1 not run, whole-row digests, criterion 9 also proven by `make migration-check` against Neon); PRs 254 and 255 added to Merged; documentation only; no `Approved:`, `Product-review:`, `Tech-review:` or `Superseded-by:` line changed.

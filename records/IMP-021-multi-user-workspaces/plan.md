@@ -724,3 +724,10 @@ Follow-ups found by the review that have no owner or priority yet (decision rese
   deactivated test identity was not individually confirmed.
 - Whether the owner's production period identifiers should be scrubbed from the cutover evidence
   (integers of a private database; no credentials).
+
+Closure note (2026-12-29, from `IMP-044`, merged via pf-db PR 61 and pf-base PR 173; `IMP-044` itself is accepted with conditions and not released): the `pf-db` follow-up above (unguarded `downgrade` of
+migrations 0026 and 0027, inconsistent `pf-db` migration documentation, `pf-svc-user` missing from the
+consumers) is resolved. Both downgrades now refuse with an explicit message when rows exist and change
+nothing (pf-db PR 61); a disposable-PostgreSQL check runs in the pull-request `check` job; the `pf-db` docs
+describe only the GitHub Actions `migrate` job to Neon and list `pf-svc-user`; the root `AGENTS.md` row
+lists it too (pf-base PR 173). Evidence: `records/IMP-044-migration-downgrade-safety/plan.md`.
