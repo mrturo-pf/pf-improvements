@@ -501,7 +501,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `data/schema`
 - Owner: `pf-db`
 - Affected: `pf-db`, `pf-base`
-- Next action: Owner approval of the 2026-12-28 recommendation; then pf-db: refusing 0026/0027 downgrades, PR-CI downgrade and real-seed checks, owner-aware `04_seed_real.sql`, production real-seed step removed, docs reconciled to the GitHub Actions `migrate` job; root `AGENTS.md` lists `pf-svc-user`.
+- Next action: Implemented and merged 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253); not released. Owner evidence pending: C2 AST output, T1 negative cases and local make runs, V1 and V2 pf-svc-user runs, Neon revision 0030 read, deletion of PF_ENABLE_PRODUCTION_REAL_SEED, run tied to a SHA with per-job conclusions.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/83
 

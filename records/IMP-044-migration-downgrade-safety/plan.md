@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: not started; the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
+Status: implemented and merged 2026-12-29 (R0 pf-improvements PR 253; pf-base PR 171, 172, 173; pf-db PR 61); NOT released: owner acceptance evidence pending (see Evidence); earlier state: the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
 
 Level: L
 
@@ -138,7 +138,47 @@ Estimate 1.5-2.5 d (inferred); stop rule about 3 d. Stop and report if: the seed
 
 ## Evidence
 
-Empty until the steps run: whole-module AST comparison output (C2), negative-case outputs (T1), V1 and V2 passed counts with zero skipped, owner pre-merge reads (O1), the F2 decision (O1b). `IMP-032` rewrites the seed afterwards and keeps the owner-aware pattern; `IMP-049` and `IMP-047` amend their text to this item.
+Recorded 2026-12-29, sanitized. Entries marked `owner-reported` or `run id only, not tied to a SHA` are exactly that and are not verified by a read of the run.
+
+Merged (2026-12-29):
+
+- `pf-improvements` PR 253 (records, gates, approval, Amendment 3).
+- `pf-base` PR 171 (`pf-agt-recorder` and guard-path publishing), PR 172 (coder guard blocks `seed-real`, `downgrade-check` and `seed-real-check`), PR 173 (C5: `pf-svc-user` listed as a consumer in the root `AGENTS.md` schema row).
+- `pf-db` PR 61 (T1, C1, C2, C3, C4; branch `fix/imp-044-migration-downgrade-safety`, head commit `aee6b5b`).
+
+Reviews:
+
+- `pf-agt-sec-reviewer`: CLEAR on C1, C2 and C3; only Low findings on T1 (finding 2 fixed; findings 1 and 3 handled in C1 and the docs).
+- `pf-agt-finance-reviewer`: NEEDS INFORMATION. The registry file `modules/pf-svc-income/docs/financial-rules.md` does not exist; the `VALUES` literals are byte-identical to `origin/main`.
+- `pf-agt-diff-reviewer`: READY on the `pf-db` change.
+
+O1 owner-side reads (via the `pf-agt-git` fixed read forms, 2026-12-29):
+
+- Issue 83 is open at Project 1 rank 17 with Status Approved.
+- `Database migration validation`, `Documentation language` and `docs-links / Documentation links` are the required checks of `pf-db` `main` (strict).
+
+CI (fixed read form `gh run list`; fields `databaseId`, `status`, `conclusion`, `event`, `createdAt`, `updatedAt` only; no SHA, workflow name or jobs):
+
+- PR branch runs 52442229739, 52442229198, 52442229301: `pull_request`, all completed/success, 2026-12-29 03:36 UTC. Run id only, not tied to a SHA.
+- `main` push run 52442411365: completed/success, 2026-12-29 03:37:34 to 03:39:25 UTC. Run id only, not tied to a SHA.
+- Production `migrate` run: completed successfully, `owner-reported` (not recorded by a read).
+
+O1b owner decision F2: option A (owner, 2026-12-29), done in `pf-base` PR 172.
+
+Follow-ups not done: `docs/connection-budget.md` still mentions a migration job and Cloud Run; `make rollback` has no loopback guard (proposed to `IMP-049`); `IMP-032` adds the collision test with synthetic names; hardening-status probe 17(a) not run; no `IMP` exists for `pf-agt-recorder`.
+
+PENDING OWNER EVIDENCE (nothing below is claimed; R1 closure, the `IMP-021` closure note and the released state wait for it):
+
+- C2 whole-module AST comparison output for 0026-0030 (owner runs the snippet; every file must print `OK`): PENDING.
+- T1 negative cases (non-loopback host refuses; pre-existing scratch name refuses), outputs from the owner's local run: PENDING.
+- Owner local runs of `make downgrade-check` and `make seed-real-check`: PENDING.
+- V1 (`pf-svc-user` suite on the branch): passed count, zero skipped, pytest header "disposable PostgreSQL started for integration tests", `PF_SVC_USER_DATABASE_URL` unset: PENDING.
+- V2 (same, on `main` after the merge): PENDING.
+- Neon revision read (expected 0030, unchanged): PENDING.
+- O2: deletion of the repository variable `PF_ENABLE_PRODUCTION_REAL_SEED`: PENDING.
+- The `main` run tied to a SHA and the per-job conclusions of `check` and `migrate`: PENDING.
+
+`IMP-032` rewrites the seed afterwards and keeps the owner-aware pattern; `IMP-049` and `IMP-047` amend their text to this item.
 
 ## Change log
 
@@ -151,3 +191,4 @@ Empty until the steps run: whole-module AST comparison output (C2), negative-cas
 - 2026-12-28: Amendment 3 (technical gate conditions): seed re-run digest over business columns (not "no row changes"), V1 and V2 with `PF_SVC_USER_DATABASE_URL` unset and the pytest header recorded, C3 `USER_ID` done-check limited to the six owned-table inserts, upgrade path "AST-identical outside `downgrade()`", wider C4 list, guard references by function name and C5 from a clean `main`, owner as default T1 negative-case runner, `_OWNED_TABLES` iteration, `make rollback` loopback follow-up proposed to `IMP-049`; no approval or review verdict recorded.
 - 2026-12-28: product gate conditions (`pf-agt-product-owner`, APPROVED WITH CONDITIONS, an input) added to the recommendation: O1 reads before merge, F2 before T1, stop rules, V1/V2 zero skipped, acceptance records, unchanged `VALUES` literals; no approval or review verdict recorded.
 - 2026-12-28: the Product-review and Tech-review verdicts (APPROVED WITH CONDITIONS, inputs to the owner's approval) and `Approved:` (by the owner, conversation) are now recorded; the earlier "no approval or review verdict recorded" and "pending" entries above are history.
+- 2026-12-29: R1 draft (intermediate state): merged items and sanitized evidence recorded in Evidence (pf-improvements PR 253, pf-base PR 171, 172, 173, pf-db PR 61); status lines moved to implemented and merged, not released; owner evidence still pending (listed in Evidence); no closure, no `IMP-021` note, no approval or review line changed.

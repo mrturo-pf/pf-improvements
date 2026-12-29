@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 
-Status: designed
+Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: owner acceptance evidence pending (see the plan Evidence section)
 
 Level: L
 
