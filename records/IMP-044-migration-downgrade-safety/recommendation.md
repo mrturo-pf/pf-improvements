@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 
-Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: owner acceptance evidence pending (see the plan Evidence section)
+Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: local evidence and the V2 consumer run recorded 2026-12-29, three owner items pending (see the plan Evidence section)
 
 Level: L
 
@@ -127,7 +127,7 @@ Decision proposed: Option 1. Nothing in this section is an approval by itself: t
 
 ### Owner decisions already recorded (2026-12-28)
 
-`IMP-044` authorized at Project Queue rank 17 (owner-stated 2026-12-28, Project not read; verify in O1; `Approved:` recorded by the owner 2026-12-28); production path is the GitHub Actions `migrate` job to Neon; `0026` and `0027` refuse (no data-preserving path); the downgrade check and the `04_seed_real.sql` failure belong to `IMP-044`; the production real-seed step is removed; `pf-agt-coder` does not run `make downgrade-check` or `make seed-real-check`; C5 is part of this item.
+`IMP-044` authorized at Project Queue rank 17 (owner-stated 2026-12-28, Project not read at that time; read 2026-12-29: rank 17, see the plan Evidence; `Approved:` recorded by the owner 2026-12-28); production path is the GitHub Actions `migrate` job to Neon; `0026` and `0027` refuse (no data-preserving path); the downgrade check and the `04_seed_real.sql` failure belong to `IMP-044`; the production real-seed step is removed; `pf-agt-coder` does not run `make downgrade-check` or `make seed-real-check`; C5 is part of this item.
 
 ### Self-check (not an approval)
 
@@ -158,7 +158,7 @@ Verification discipline mapping (`docs/agents/verification-discipline.md`):
 
 ### Unverified (kept explicit)
 
-GitHub Issue 83 and its Project item (rank 17, owner-stated 2026-12-28, Project not read; verify in O1; Status); the live `pf-db-migrate` job; the variable `PF_ENABLE_PRODUCTION_REAL_SEED` (last read absent on 2026-12-13); the current Neon revision (assumed `0030`); whether `Database migration validation` is a required check. The owner reads these four before the merge (plan step O1) and records them in sanitized form.
+GitHub Issue 83 and its Project item (rank 17, owner-stated 2026-12-28, Project not read at that time; read 2026-12-29: rank 17, see the plan Evidence; Status); the live `pf-db-migrate` job; the variable `PF_ENABLE_PRODUCTION_REAL_SEED` (last read absent on 2026-12-13); the current Neon revision (assumed `0030`); whether `Database migration validation` is a required check. The owner reads these four before the merge (plan step O1) and records them in sanitized form.
 
 ### Gate conditions incorporated (Amendment 2, 2026-12-28)
 
