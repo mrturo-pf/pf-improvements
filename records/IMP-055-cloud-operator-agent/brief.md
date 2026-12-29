@@ -234,3 +234,13 @@ Three runs of the owner-run script `scripts/imp-055-gcp-02.sh` (local, not in Gi
 - Condition on `resource.name`: IAM accepts it with the project ID and with the project number, but job A (the allowed one) is denied on resume, run and pause in both runs, so Cloud Scheduler does not appear to evaluate it for job isolation. This is an inference from two tries (project ID and project number) plus a control run that proved the harness, not a documented provider statement. Job B was denied too, so the isolation result is not valid.
 - Control run (project-wide grant, no condition, typed confirmation): job A and job B both pass resume, run and pause, and `testIamPermissions` returns the three permissions. The probe harness works, so the failure was the condition. The `update` probe is denied in every run and is not evidence for criterion 2 (the role has no `jobs.get`); the role permission list and `testIamPermissions` are.
 - Consequence: IAM cannot isolate one Scheduler job; the limit lives in the wrapper (D21-5, option A).
+
+## Amendment (2026-12-28, execute parked)
+
+Scope decided by the owner after the agent-tooling reviews. The owner approved this amendment on 2026-12-28 in conversation (the `Approved:` line at the end of this amendment); the approval covers only the parking of `execute`, no Product-review or Tech-review line is recorded for it, and the top-of-file `Approved:` is unchanged.
+
+- `execute` of Cloud Run Jobs (the `pf-db-migrate` migration job) stays out of scope for this item. Parked, not rejected. The operator stays Scheduler-only (`pause`, `resume`, `run`).
+- Re-entry trigger: a concrete migration case that re-running the failed migrate job in GitHub Actions (or a `workflow_dispatch`) cannot serve.
+- Conditions before it re-enters: one authoritative production migration path or a shared concurrency lock; the Job image checked against `main`; the seed flag readable for Jobs, with a Job-shaped test; a named rollback; `modules/pf-db/AGENTS.md` corrected.
+
+Approved: 2026-12-28 by the owner (conversation)
