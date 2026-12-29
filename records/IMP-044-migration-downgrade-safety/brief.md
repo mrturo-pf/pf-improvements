@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: owner acceptance evidence pending (see the plan Evidence section)
+Status: implemented and merged 2026-12-29 (pf-db PR 61); not released: local evidence and the V2 consumer run recorded 2026-12-29, three owner items pending (see the plan Evidence section)
 
 Level: L
 
@@ -66,7 +66,7 @@ Original criteria (2026-12-12), kept for history; the table below supersedes the
 
 ### Owner decisions (2026-12-28)
 
-1. `IMP-044` is authorized at Project Queue rank 17 (owner-stated 2026-12-28, Project not read; verify in O1); `Approved:` was recorded by the owner on 2026-12-28 (conversation).
+1. `IMP-044` is authorized at Project Queue rank 17 (owner-stated 2026-12-28, Project not read at that time; read 2026-12-29: rank 17, see the plan Evidence); `Approved:` was recorded by the owner on 2026-12-28 (conversation).
 2. The real production migration path is the GitHub Actions `migrate` job to Neon.
 3. The 0026 and 0027 downgrades refuse when data exists; no data-preserving path.
 4. The disposable-PostgreSQL downgrade check belongs to `IMP-044` (amending `IMP-049` and `IMP-047` where needed).
@@ -94,7 +94,7 @@ Incorporates the blocking conditions of the product-owner and tech-lead recommen
 
 - Scratch-database safety, assertions, whole-module AST check and criterion 10: see Constraints and the table above.
 - Seed design: `ON CONFLICT ... DO UPDATE WHERE` clauses (`04_seed_real.sql` about `:129`, `:223`) and the `NOT EXISTS` predicates (about `:13-18`, `57-63`, `150-155`, `192-198`) are scoped to the owner; the script runs under `psql --single-transaction` with every refusal before any write. `psql` treats `:'var'` inside `DO $$...$$` as literal text and `\quit` exits 0, so the refusal is built to exit non-zero and the check asserts exit code and message. `VALUES` literals stay unchanged (the finance reviewer confirms).
-- Pre-merge owner reads, recorded in sanitized form before the merge (unverified until recorded): the Neon revision is 0030; `PF_ENABLE_PRODUCTION_REAL_SEED` is absent or false; Issue 83 is at Project rank 17 (owner-stated 2026-12-28, Project not read; verify in O1); `Database migration validation` is a required check.
+- Pre-merge owner reads, recorded in sanitized form before the merge (unverified until recorded): the Neon revision is 0030; `PF_ENABLE_PRODUCTION_REAL_SEED` is absent or false; Issue 83 is at Project rank 17 (owner-stated 2026-12-28, Project not read at that time; read 2026-12-29: rank 17, see the plan Evidence); `Database migration validation` is a required check.
 - Owner step after merge: delete the repository variable `PF_ENABLE_PRODUCTION_REAL_SEED` if it exists, so reverting the PR cannot re-arm the old step.
 - Documentation scope (C4) grows: `docs/ci.md:14-93` (old test job, Python 3.12, `alembic check`, `docker run`), `:147`, `:209-254` (`alembic downgrade -1` "connect directly", a `pf-db-rollback` job); `docs/migrations.md:400,412` ("every migration reversible", "critical for production safety") and `:560-578`; `README.md:20-21`; `AGENTS.md:216-217,225` and the "separate controlled operation" sentence in the Workflow section. Every `alembic downgrade` or `make rollback` mention in `AGENTS.md`, `README.md` and `docs` is reviewed by hand as local or disposable only. The `pf-db` `AGENTS.md` consumer row takes the `pf-svc-user` database variable name from its source (`PF_SVC_USER_DATABASE_URL` is read at `modules/pf-svc-user/src/user_service/database.py:16`, verified 2026-12-28).
 - Residuals recorded at acceptance: the collision refusal (a seeded employer name or template id owned by another user) is covered by review only, because a test would put real employer names in an artifact; `IMP-032` adds a collision test with synthetic names. The job names `Database migration validation` and `Apply migrations & seed database` and branch protection are unchanged. `IMP-047` accepts the `migrate needs: check` coupling until its rewiring.

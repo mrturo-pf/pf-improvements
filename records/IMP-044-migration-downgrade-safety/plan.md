@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: implemented and merged 2026-12-29 (R0 pf-improvements PR 253; pf-base PR 171, 172, 173; pf-db PR 61); NOT released: owner acceptance evidence pending (see Evidence); earlier state: the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
+Status: implemented and merged 2026-12-29 (R0 pf-improvements PR 253; pf-base PR 171, 172, 173; pf-db PR 61); NOT released: local evidence and the V2 consumer run recorded 2026-12-29, three owner items pending (see Evidence); earlier state: the recommendation of 2026-12-28 has the Product-review and Tech-review lines recorded as inputs (APPROVED WITH CONDITIONS, 2026-12-28) and `Approved:` recorded by the owner (2026-12-28, conversation) (rewritten 2026-12-28; publication model changed 2026-12-28)
 
 Level: L
 
@@ -84,7 +84,7 @@ Paths below are in `modules/pf-db` unless stated. Publishing is one PR per repos
 ### O1 owner pre-merge reads (before the merge)
 
 - Allowed files: none (owner reads; the main session records sanitized results in this plan).
-- Done: recorded in sanitized form, unverified until then: the Neon revision is 0030; `PF_ENABLE_PRODUCTION_REAL_SEED` is absent or false; Issue 83 is at Project rank 17 (owner-stated 2026-12-28, Project not read; verify in O1); `Database migration validation` is a required check. Brief criterion 9 stays (post-merge `migrate` run succeeds with the revision still 0030).
+- Done: recorded in sanitized form, unverified until then: the Neon revision is 0030; `PF_ENABLE_PRODUCTION_REAL_SEED` is absent or false; Issue 83 is at Project rank 17 (owner-stated 2026-12-28, Project not read at that time; read 2026-12-29: rank 17, see Evidence); `Database migration validation` is a required check. Brief criterion 9 stays (post-merge `migrate` run succeeds with the revision still 0030).
 - Rollback: n/a.
 
 ### O1b owner decision F2 (before T1)
@@ -167,16 +167,19 @@ O1b owner decision F2: option A (owner, 2026-12-29), done in `pf-base` PR 172.
 
 Follow-ups not done: `docs/connection-budget.md` still mentions a migration job and Cloud Run; `make rollback` has no loopback guard (proposed to `IMP-049`); `IMP-032` adds the collision test with synthetic names; hardening-status probe 17(a) not run; no `IMP` exists for `pf-agt-recorder`.
 
-PENDING OWNER EVIDENCE (nothing below is claimed; R1 closure, the `IMP-021` closure note and the released state wait for it):
+Local and consumer evidence (observed 2026-12-29 by the assistant in the owner's session, on a disposable local PostgreSQL 16 container on the loopback interface, removed afterwards, with the `pf-db` virtual environment; no host, port, password or connection string recorded):
 
-- C2 whole-module AST comparison output for 0026-0030 (owner runs the snippet; every file must print `OK`): PENDING.
-- T1 negative cases (non-loopback host refuses; pre-existing scratch name refuses), outputs from the owner's local run: PENDING.
-- Owner local runs of `make downgrade-check` and `make seed-real-check`: PENDING.
-- V1 (`pf-svc-user` suite on the branch): passed count, zero skipped, pytest header "disposable PostgreSQL started for integration tests", `PF_SVC_USER_DATABASE_URL` unset: PENDING.
-- V2 (same, on `main` after the merge): PENDING.
-- Neon revision read (expected 0030, unchanged): PENDING.
-- O2: deletion of the repository variable `PF_ENABLE_PRODUCTION_REAL_SEED`: PENDING.
-- The `main` run tied to a SHA and the per-job conclusions of `check` and `migrate`: PENDING.
+- C2 whole-module AST comparison of `alembic/versions` 0026, 0027, 0028, 0029 and 0030 against `pf-db` commit `79eaa72` (`main` before the squash merge of PR 61), with the `downgrade()` bodies replaced by `ast.Pass`: `OK` for all five files. The diff of `alembic/versions` between `79eaa72` and `pf-db` `main` `a3ef75e` (after the merge) touches only 0026 (+24/-1) and 0027 (+25/-1).
+- T1 negative cases, `tests/acceptance/downgrade_guards.sh` and `tests/acceptance/seed_real_owner.sh`, modes `negative-host` (refused, each exit 1: a non-routable test address, a reserved invalid name, `0.0.0.0`, `PGSERVICE`, `PGHOSTADDR`) and `negative-preexisting` (a pre-existing scratch name refused, exit 1, left untouched): all four PASS.
+- Full runs: `downgrade_guards.sh` PASS (fixtures at 0030 with no duplicate invitations; the 0027 then 0026 downgrades refused with exit 1, business-column digests unchanged, revision still 0030 on a fresh connection; the clean path reached 0025 and `upgrade head` reached 0030). `seed_real_owner.sh` PASS (missing, empty and unknown owner refused with exit 3 and nothing written; the first load puts non-zero owner rows in every seeded table and leaves the second user's rows byte-equal; a re-run leaves the owner business digest unchanged). `make downgrade-check` and `make seed-real-check`: PASS both. No `pf_accept_*` database was left behind.
+- V1 (on the branch) is superseded: the branch merged. V2 on `main` `a3ef75e`: `PF_DB_PATH=<pf-db checkout> make -C modules/pf-svc-user test` with `PF_SVC_USER_DATABASE_URL` unset: header line "pf-svc-user integration database: disposable PostgreSQL started for integration tests", 171 passed, 1 warning, zero skipped, exit 0.
+- Neon revision: `pf-agt-cloud-auditor` read it through its fixed query `neon-migration-version` (wrapper `pf_cloud_read.py`): one row, version 0030, dated 2026-12-29 (time of day not captured). CAVEAT: the wrapper does not show which database it points at, so this read is not confirmed as the production database; the owner must confirm the route is production.
+
+PENDING OWNER EVIDENCE (three items; nothing below is claimed; R1 closure, the `IMP-021` closure note and the released state wait for them):
+
+- O2: the owner deletes the repository variable `PF_ENABLE_PRODUCTION_REAL_SEED` of `pf-db` if it exists (`gh variable list` first): PENDING.
+- The `main` run tied to a SHA with the per-job conclusions of `check` and `migrate` (owner: `gh run view 52442411365 --repo mrturo-pf/pf-db --json headSha,conclusion,jobs`): PENDING.
+- Owner confirmation that the Neon route used for the revision read is production: PENDING.
 
 `IMP-032` rewrites the seed afterwards and keeps the owner-aware pattern; `IMP-049` and `IMP-047` amend their text to this item.
 
@@ -192,3 +195,4 @@ PENDING OWNER EVIDENCE (nothing below is claimed; R1 closure, the `IMP-021` clos
 - 2026-12-28: product gate conditions (`pf-agt-product-owner`, APPROVED WITH CONDITIONS, an input) added to the recommendation: O1 reads before merge, F2 before T1, stop rules, V1/V2 zero skipped, acceptance records, unchanged `VALUES` literals; no approval or review verdict recorded.
 - 2026-12-28: the Product-review and Tech-review verdicts (APPROVED WITH CONDITIONS, inputs to the owner's approval) and `Approved:` (by the owner, conversation) are now recorded; the earlier "no approval or review verdict recorded" and "pending" entries above are history.
 - 2026-12-29: R1 draft (intermediate state): merged items and sanitized evidence recorded in Evidence (pf-improvements PR 253, pf-base PR 171, 172, 173, pf-db PR 61); status lines moved to implemented and merged, not released; owner evidence still pending (listed in Evidence); no closure, no `IMP-021` note, no approval or review line changed.
+- 2026-12-29: evidence update (documentation only): C2 AST comparison, T1 negative and full runs, both make targets, V2 on `main` and the Neon revision read (with the production-route caveat) recorded in Evidence; PENDING list reduced to three owner items (O2 variable deletion, the `main` run tied to a SHA with per-job conclusions, Neon route confirmation); the "Project not read" wording of earlier entries is history, the Project was read 2026-12-29 (O1 reads in Evidence); status lines, manifest `next_action` and roadmap aligned; not released, no closure, no `IMP-021` note, no `Approved:`, `Product-review:`, `Tech-review:` or `Superseded-by:` line changed.

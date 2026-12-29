@@ -501,7 +501,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `L`; type: `data/schema`
 - Owner: `pf-db`
 - Affected: `pf-db`, `pf-base`
-- Next action: Implemented and merged 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253); not released. Owner evidence pending: C2 AST output, T1 negative cases and local make runs, V1 and V2 pf-svc-user runs, Neon revision 0030 read, deletion of PF_ENABLE_PRODUCTION_REAL_SEED, run tied to a SHA with per-job conclusions.
+- Next action: Implemented and merged 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253); not released. Local evidence and the V2 consumer run recorded 2026-12-29; three owner items pending: delete PF_ENABLE_PRODUCTION_REAL_SEED if it exists, the main run tied to a SHA with per-job conclusions, confirm the Neon route is production.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/83
 
