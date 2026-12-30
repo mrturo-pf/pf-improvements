@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `81`
+- Items: `82`
 
 ## Improvement references
 
@@ -738,3 +738,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-24; Issue #167. Both gates passed and the owner approved the brief 2026-12-24; Project Queue rank 20, directly before IMP-047. Next: evidence setup, then the conftest change in pf-svc-reference.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-071-reference-ci-skip-guard/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/167
+
+### IMP-072 — payroll-rounding-and-tolerances
+
+- Level: `L`; type: `reliability`
+- Owner: `pf-svc-income`
+- Affected: `pf-svc-income`, `pf-improvements`
+- Next action: Registered 2026-12-30; Issue #188. Intake review done 2026-12-30; brief approval pending recorder. Queue rank 19 ordered by the owner 2026-12-30; not yet set in the Project as of 2026-12-30; until it is set the Project wins. Next: pf-agt-planner writes the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-072-payroll-rounding-and-tolerances/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/188
