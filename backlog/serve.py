@@ -9,6 +9,7 @@ GitHub, about 4 seconds), so opening or reloading the page shows the current que
 Only the page is served: no directory listing and no other file. Bound to 127.0.0.1.
 """
 import argparse
+import errno
 import html
 import os
 import subprocess
@@ -68,7 +69,14 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-open", action="store_true", help="do not open the browser")
     args = ap.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    except OSError as e:
+        if e.errno != errno.EADDRINUSE:
+            raise
+        sys.exit("serve: port %d is already in use, probably this server already running at "
+                 "http://127.0.0.1:%d/ . Open that URL, stop the other process, or pass --port <other>."
+                 % (args.port, args.port))
     url = "http://127.0.0.1:%d/" % args.port
     print("serve: %s (Ctrl+C to stop; every load rebuilds the page)" % url)
     if not args.no_open:
