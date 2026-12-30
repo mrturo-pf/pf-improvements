@@ -929,7 +929,7 @@
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/83",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-044-migration-downgrade-safety/plan.md",
-      "next_action": "Accepted with conditions 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253-255); not released. FU4 done (pf-agt-recorder record); FU1 note pending publication (in progress in pf-db); FU1-FU3 and FU5 open: complete them within this Issue (connection-budget.md wording, finance registry owner decision, hardening probe 17(a), pf-svc-user engine and connection budget), then the owner records the release decision."
+      "next_action": "Accepted with conditions 2026-12-29 (pf-db PR 61, pf-base PR 171-173, pf-improvements PR 253-255); not released. FU4 and FU1 done (pf-db PR 62); FU5c merged and deployed 2026-12-30 (revision Ready, traffic split not read; pf-svc-user PR 42, before FU5a, FU5b, FU5d by owner decision); open: FU2 (finance registry owner decision), FU3 (hardening probe 17(a)), FU5a (owner reads), FU5b (budget figure, D1, D2), FU5d (budget document), the authenticated call and a repeat log read (post-deploy health read 2026-12-30: no 5xx or crash seen in a short, low-traffic window; budget still covers two services while the early merge leaves pf-svc-user at pool_size=5 and max_overflow=0; authenticated call still to verify); then the owner records the release decision."
     },
     {
       "id": "IMP-045",

@@ -2,7 +2,7 @@
 
 Date: 2026-12-12
 
-Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up steps FU1-FU3 and FU5 of the plan open (FU4 done); not released (pf-db PR 61; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255); criteria 1 to 10 evidenced (see "Acceptance marks" below); the three owner items are resolved (see the plan Evidence section); the release decision and the Project Status Released are the owner's and are not recorded
+Status: accepted with conditions 2026-12-29 (technical and product acceptance gates); follow-up steps FU2, FU3 and FU5 of the plan open (FU1 and FU4 done; FU5c MERGED AND DEPLOYED (revision seen Ready; traffic split not read) 2026-12-30, before FU5a, FU5b, FU5d by owner decision); not released (pf-db PR 61, 62; pf-svc-user PR 42; pf-base PR 171, 172, 173; pf-improvements PR 253, 254, 255, 257, 258); criteria 1 to 10 evidenced (see "Acceptance marks" below); the three owner items are resolved (see the plan Evidence section); the release decision and the Project Status Released are the owner's and are not recorded
 
 Level: L
 
