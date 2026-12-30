@@ -1343,6 +1343,21 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/167",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-071-reference-ci-skip-guard/plan.md",
       "next_action": "Registered 2026-12-24; Issue #167. Both gates passed and the owner approved the brief 2026-12-24; Project Queue rank 20, directly before IMP-047. Next: evidence setup, then the conftest change in pf-svc-reference."
+    },
+    {
+      "id": "IMP-072",
+      "slug": "payroll-rounding-and-tolerances",
+      "level": "L",
+      "type": "reliability",
+      "owner": "pf-svc-income",
+      "affected": [
+        "pf-svc-income",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/188",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-072-payroll-rounding-and-tolerances/plan.md",
+      "next_action": "Registered 2026-12-30; Issue #188. Intake review done 2026-12-30; brief approval pending recorder. Queue rank 19 ordered by the owner 2026-12-30; not yet set in the Project as of 2026-12-30; until it is set the Project wins. Next: pf-agt-planner writes the recommendation."
     }
   ]
 }
