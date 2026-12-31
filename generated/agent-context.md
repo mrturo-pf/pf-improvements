@@ -753,7 +753,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Level: `S`; type: `security`
 - Owner: `pf-svc-income`
 - Affected: `pf-svc-income`, `pf-db`, `pf-improvements`
-- Next action: Registered 2026-12-31; Issue #185. Intake reviews approved with conditions 2026-12-31, conditions applied; brief approval and verdicts recorded 2026-12-31. Open step: the owner destroys version 1 of the pf-svc-income database secret (owner-only, reminder 2027-01-06); Released only after the owner reports the date. Queue rank 22 (already set; tie with IMP-071 accepted 2026-12-31). Next: after the registration pull request merges, the owner orders the Issue 185 title edit and comment; the owner sets the Project fields; the destroy step stays the owner's.
+- Next action: Registered 2026-12-31; Issue #185. Intake reviews approved with conditions 2026-12-31, conditions applied; brief approval and verdicts recorded 2026-12-31. Open step: the owner destroys version 1 of the pf-svc-income database secret (owner-only, reminder 2027-01-06); Released only after the owner reports the date. Queue rank 22 (already set; tie with IMP-071 accepted 2026-12-31). Issue 185 title edited and comment posted 2026-12-31. Next: the owner sets the Project fields; the destroy step stays the owner's (from 2027-01-06).
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-073-payroll-runtime-role-finding/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/185
 

@@ -4,7 +4,7 @@ Date: 2026-12-30
 
 ID: `IMP-074`, slug `issue-imp-one-to-one`; `IMP-073` stays reserved for the registration of Issue 185 (its own item, decided by the owner 2026-12-30).
 
-Status: Issue 189 created 2026-12-30; Project item and Queue rank 18 pending; brief approval and gate verdicts recorded 2026-12-30; brief approved by the owner 2026-12-30 (version 3); intake review done 2026-12-30 (product approve with conditions, technical approved with conditions, applied). Requested by the owner on 2026-12-30 after finding that `pf-base` Issue 185 has no IMP of its own.
+Status: Issue 189 created 2026-12-30; Issue 189 is in Project 1 at Queue rank 18 since 2026-12-30; the recommendation was approved 2026-12-31 (PR 275); brief approval and gate verdicts recorded 2026-12-30; brief approved by the owner 2026-12-30 (version 3); intake review done 2026-12-30 (product approve with conditions, technical approved with conditions, applied). Requested by the owner on 2026-12-30 after finding that `pf-base` Issue 185 has no IMP of its own.
 
 Level: M. One repository (`pf-improvements`); a process rule plus a check in `scripts/validate-improvements.py`; no schema, no HTTP contract, no production system.
 
