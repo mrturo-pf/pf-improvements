@@ -437,7 +437,7 @@
       "metadata_status": "approved for execution; issue intake and operational status pending",
       "next_action": "Inventory consumers and prepare the reversible RAT_* to REF_* migration before execution.",
       "owner": "pf-base",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-rates-to-reference/plan.md",
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "slug": "pf-svc-reference-to-reference",
       "type": "data/schema"
@@ -1358,6 +1358,22 @@
       "issue_url": "https://github.com/mrturo-pf/pf-base/issues/188",
       "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-072-payroll-rounding-and-tolerances/plan.md",
       "next_action": "Registered 2026-12-30; Issue #188. Intake review done 2026-12-30; brief approval and gate verdicts recorded 2026-12-30; Project Queue rank 20 since 2026-12-30 (19 until IMP-074 took 18). Next: pf-agt-planner writes the recommendation."
+    },
+    {
+      "id": "IMP-073",
+      "slug": "payroll-runtime-role-finding",
+      "level": "S",
+      "type": "security",
+      "owner": "pf-svc-income",
+      "affected": [
+        "pf-svc-income",
+        "pf-db",
+        "pf-improvements"
+      ],
+      "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
+      "issue_url": "https://github.com/mrturo-pf/pf-base/issues/185",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-073-payroll-runtime-role-finding/plan.md",
+      "next_action": "Registered 2026-12-31; Issue #185. Intake reviews approved with conditions 2026-12-31, conditions applied; brief approval and verdicts recorded 2026-12-31. Open step: the owner destroys version 1 of the pf-svc-income database secret (owner-only, reminder 2027-01-06); Released only after the owner reports the date. Queue rank 22 (already set; tie with IMP-071 accepted 2026-12-31). Next: after the registration pull request merges, the owner orders the Issue 185 title edit and comment; the owner sets the Project fields; the destroy step stays the owner's."
     },
     {
       "id": "IMP-074",

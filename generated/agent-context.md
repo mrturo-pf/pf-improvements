@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `83`
+- Items: `84`
 
 ## Improvement references
 
@@ -259,7 +259,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-reference`, `pf-db`, `pf-svc-common`, `pf-svc-income`, `pf-sheets`, `pf-postman`
 - Next action: Inventory consumers and prepare the reversible RAT_* to REF_* migration before execution.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-rates-to-reference/plan.md
 - Issue: pending coordination issue
 
 ### IMP-014 — backend-request-correlation-id
@@ -747,6 +747,15 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-30; Issue #188. Intake review done 2026-12-30; brief approval and gate verdicts recorded 2026-12-30; Project Queue rank 20 since 2026-12-30 (19 until IMP-074 took 18). Next: pf-agt-planner writes the recommendation.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-072-payroll-rounding-and-tolerances/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/188
+
+### IMP-073 — payroll-runtime-role-finding
+
+- Level: `S`; type: `security`
+- Owner: `pf-svc-income`
+- Affected: `pf-svc-income`, `pf-db`, `pf-improvements`
+- Next action: Registered 2026-12-31; Issue #185. Intake reviews approved with conditions 2026-12-31, conditions applied; brief approval and verdicts recorded 2026-12-31. Open step: the owner destroys version 1 of the pf-svc-income database secret (owner-only, reminder 2027-01-06); Released only after the owner reports the date. Queue rank 22 (already set; tie with IMP-071 accepted 2026-12-31). Next: after the registration pull request merges, the owner orders the Issue 185 title edit and comment; the owner sets the Project fields; the destroy step stays the owner's.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-073-payroll-runtime-role-finding/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/185
 
 ### IMP-074 — issue-imp-one-to-one
 
