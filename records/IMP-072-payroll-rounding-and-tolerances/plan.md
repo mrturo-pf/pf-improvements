@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-Status: registered 2026-12-30, Issue 188; intake review done 2026-12-30; brief approval and the gate verdicts pending their recording by pf-agt-recorder; Project Queue rank 19 ordered by the owner but not yet set in the Project (the Project wins until it is set); not started
+Status: registered 2026-12-30, Issue 188; intake review done 2026-12-30; brief approval and gate verdicts recorded 2026-12-30; Queue rank 19 set in the Project 2026-12-30 (ranks 19 to 44 shifted by one); not started
 
 Level: L
 
@@ -19,7 +19,7 @@ Related artifacts: `brief.md` (criteria 1 to 15 and decisions D1 to D12).
 ## Steps
 
 - [x] 0a. Intake review 2026-12-30: product round 1 and round 2, technical round 1, all approved with conditions, applied to the brief.
-- [ ] 0. Owner approval recorded by `pf-agt-recorder`, Issue created, Project item and Queue rank 19 set, manifest, index and roadmap entry (`improvements/README.md`, "Registering a new improvement").
+- [x] 0. Owner approval recorded by `pf-agt-recorder`, Issue created, Project item and Queue rank 19 set, manifest, index and roadmap entry (`improvements/README.md`, "Registering a new improvement"). Done 2026-12-30: owner approval and gate verdicts recorded, Issue 188, Project item and Queue rank 19, manifest, index, roadmap.
 - [ ] 1. `pf-agt-planner` writes the recommendation (design: the single-rounding sites, a table of every rounding site before and after, the constants for the tolerances, the route-level behaviour of the 422).
 - [ ] 2. Product gate and technical gate on the recommendation; the owner approves.
 - [ ] 3. `pf-agt-tester` creates `tests/contract/` and `tests/acceptance/` in `modules/pf-svc-income` (documented in its `AGENTS.md`) with synthetic tests first: criteria 1 to 9, including the route-level 422 and 200 tests.
@@ -36,3 +36,4 @@ Related artifacts: `brief.md` (criteria 1 to 15 and decisions D1 to D12).
 - 2026-12-30: drafted from the owner decisions recorded in the financial rules registry (`IMP-044` FU2 work).
 - 2026-12-30: intake review done (three runs); conditions applied to the brief.
 - 2026-12-30: owner answers applied to the brief as D1 to D12 (import blocking: option (a)), Queue rank 19 ordered (not yet set in the Project), dates for criteria 14 and 15; brief approval pending recorder.
+- 2026-12-30: the recorder lines (brief approval and both gate verdicts) were recorded; Queue rank 19 was set in the Project (ranks 19 to 44 shifted by one); step 0 done.

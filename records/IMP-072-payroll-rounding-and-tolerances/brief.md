@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-Status: registered 2026-12-30, Issue 188; brief approval and the gate verdicts pending their recording by pf-agt-recorder; Project Queue rank 19 ordered by the owner but not yet set in the Project (the Project wins until it is set); not started. ID `IMP-072` (next free after `IMP-071`), slug `payroll-rounding-and-tolerances`. Intake review done 2026-12-30. This version applies the review conditions and the owner's answers of 2026-12-30 (defaults accepted; import blocking: option (a); rank 19; the two dates below).
+Status: registered 2026-12-30, Issue 188; brief approval and gate verdicts recorded 2026-12-30; Queue rank 19 set in the Project 2026-12-30 (ranks 19 to 44 shifted by one); not started. ID `IMP-072` (next free after `IMP-071`), slug `payroll-rounding-and-tolerances`. Intake review done 2026-12-30. This version applies the review conditions and the owner's answers of 2026-12-30 (defaults accepted; import blocking: option (a); rank 19; the two dates below).
 
 Level: L (confirmed by both roles). Reasons from `.agents/shared/change-levels.md`: a user-visible behavior change that is not the fix of a defect against documented behavior (a few amounts move by 1 CLP; reconciliation warnings appear or disappear; imports that pass today can fail with 422), and it changes a money calculation. One repository (`pf-svc-income`); no schema, no migration, no endpoint or response-shape change.
 
@@ -40,15 +40,15 @@ Rollback: reverting the pull request redeploys the old code; there is no schema 
 
 Related artifacts: `records/IMP-044-migration-downgrade-safety/plan.md` (FU2, the financial rules registry; this item is NOT part of IMP-044, which is pf-db downgrade safety, accepted with conditions and not released), `IMP-051` (reserved for the registry home; not a prerequisite, the registry file already exists).
 
-Queue rank and roadmap position: Queue rank 19 ordered by the owner 2026-12-30; not yet set in the Project as of 2026-12-30; until it is set the Project wins. Position directly after `IMP-032` (rank 18); it displaces `IMP-025` first slice (rank 19) and every later ranked item by one place (the export of 2026-12-30 shows ranks 19 to 44 occupied without gaps, so 26 items shift). Roadmap row `10a`, between `IMP-032` (row 10) and `IMP-025` first slice (row 13). Reason: correctness is first in the value order, but no wrong figure is known today and the owner is the only user; `IMP-032` (a privacy cleanup of real data already in the repository, per the product role) should not wait behind this item. The sequencing with `IMP-044` FU2 (D9) holds. The live Queue rank is confirmed when it is set and the Project wins.
+Queue rank and roadmap position: Queue rank 19 set in the Project 2026-12-30 (ranks 19 to 44 shifted by one); brief approval and gate verdicts recorded 2026-12-30. Position directly after `IMP-032` (rank 18); it displaces `IMP-025` first slice (rank 19) and every later ranked item by one place (the export of 2026-12-30 shows ranks 19 to 44 occupied without gaps, so 26 items shift). Roadmap row `10a`, between `IMP-032` (row 10) and `IMP-025` first slice (row 13). Reason: correctness is first in the value order, but no wrong figure is known today and the owner is the only user; `IMP-032` (a privacy cleanup of real data already in the repository, per the product role) should not wait behind this item. The sequencing with `IMP-044` FU2 (D9) holds. The Project wins on a difference.
 
-Product-review: pending (copied by `pf-agt-recorder` from the verdicts of 2026-12-30: approved with conditions, both rounds, conditions applied)
+Product-review: approved with conditions (pf-agt-product-owner, 2026-12-30, rounds 1 and 2; conditions applied)
 
-Tech-review: pending (copied by `pf-agt-recorder` from the verdict of 2026-12-30: approved with conditions for registering only; the technical recommendation gate comes later)
+Tech-review: approved with conditions for registering only (pf-agt-tech-lead, 2026-12-30; the technical gate on the recommendation is still to come; conditions applied)
 
 Architect: not required (no new service, no ownership move, no cross-repository contract)
 
-Approved: pending
+Approved: 2026-12-30 by the owner (brief v3, Level L; the recommendation gates and the later owner approvals are still required)
 
 Superseded-by: none
 
