@@ -259,7 +259,7 @@ Query the Project before making planning decisions; this generated file stores n
 - Owner: `pf-base`
 - Affected: `pf-svc-reference`, `pf-db`, `pf-svc-common`, `pf-svc-income`, `pf-sheets`, `pf-postman`
 - Next action: Inventory consumers and prepare the reversible RAT_* to REF_* migration before execution.
-- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-rates-to-reference/plan.md
 - Issue: pending coordination issue
 
 ### IMP-014 — backend-request-correlation-id

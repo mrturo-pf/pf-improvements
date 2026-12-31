@@ -437,7 +437,7 @@
       "metadata_status": "approved for execution; issue intake and operational status pending",
       "next_action": "Inventory consumers and prepare the reversible RAT_* to REF_* migration before execution.",
       "owner": "pf-base",
-      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-svc-reference-to-reference/plan.md",
+      "plan_url": "https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-013-pf-rates-to-reference/plan.md",
       "project_url": "https://github.com/orgs/mrturo-pf/projects/1",
       "slug": "pf-svc-reference-to-reference",
       "type": "data/schema"
