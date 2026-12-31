@@ -3,7 +3,7 @@
 > Generated from `improvements.json`. Do not edit manually.
 
 - Schema version: `1`
-- Items: `82`
+- Items: `83`
 
 ## Improvement references
 
@@ -747,3 +747,12 @@ Query the Project before making planning decisions; this generated file stores n
 - Next action: Registered 2026-12-30; Issue #188. Intake review done 2026-12-30; brief approval and gate verdicts recorded 2026-12-30; Project Queue rank 19 set 2026-12-30. Next: pf-agt-planner writes the recommendation.
 - Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-072-payroll-rounding-and-tolerances/plan.md
 - Issue: https://github.com/mrturo-pf/pf-base/issues/188
+
+### IMP-074 — issue-imp-one-to-one
+
+- Level: `M`; type: `process`
+- Owner: `pf-base`
+- Affected: `pf-improvements`
+- Next action: Registered 2026-12-30; Issue #189. Intake review done 2026-12-30; brief approval and gate verdicts recorded 2026-12-30. Queue rank 18 ordered by the owner 2026-12-30, directly after IMP-044; not yet set in the Project (the Project wins until then). Next: pf-agt-planner writes the recommendation.
+- Plan: https://github.com/mrturo-pf/pf-improvements/blob/main/records/IMP-074-issue-imp-one-to-one/plan.md
+- Issue: https://github.com/mrturo-pf/pf-base/issues/189
