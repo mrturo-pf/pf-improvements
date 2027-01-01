@@ -39,6 +39,10 @@ served with a red banner that gives the reason. It serves only the page (no othe
 directory listing), is bound to localhost and stops with Ctrl+C. It is a local reading aid
 like the page itself, not a service.
 
+Start it from your own terminal, or with the `!` prefix in a session that allows it. An agent
+session such as `pf-agt-orchestrator` cannot start it: its shell is read-only by design and the
+server refreshes from GitHub and rewrites `backlog.html` (decision of `IMP-075`, declined 2027-01-01).
+
 ## Generating the page
 
 Run from the `improvements` root, or from anywhere (paths are resolved from the
