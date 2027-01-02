@@ -13,7 +13,7 @@ Effort estimate: 3 to 4.5 days (reliability medium-low). Rank and order: see `po
 - Hard: `IMP-025` first slice (same files: `deploy-reusable.yml` and the pin lines in the services; it also pins the `pf-svc-common` checkout to the caller's SHA).
 - Hard: `IMP-044` and `IMP-032` before the `pf-db` slice (same repository and workflow). The `pf-db` queue is `IMP-044`, `IMP-032`, `IMP-049`, `IMP-047`, `IMP-034`.
 - Hard: `IMP-043` and `IMP-025` are not run in parallel on `pf-svc-common`.
-- Hard: `IMP-049` before the `pf-db` slice (queue order above) and `IMP-037` before the `pf-postman` slice (never in parallel on that repository, after `IMP-032`); both rank ahead of `IMP-047` since 2026-12-22.
+- Hard: `IMP-049` before the `pf-db` slice (queue order above) and `IMP-037` before the `pf-postman` slice (never in parallel on that repository, after `IMP-032`); both ranked ahead of `IMP-047` from 2026-12-22, behind it from 2026-12-23, and ahead of it again since 2027-01-01 (`IMP-049` rank 22, `IMP-037` rank 23, `IMP-047` rank 26).
 - Feeds `IMP-024`: rule D disappears with build once.
 
 ## Slices
