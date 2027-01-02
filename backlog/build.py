@@ -92,7 +92,6 @@ if missing:
 
 # ---- dependencies: hard lines only (Blocked by / Depends on / Blocks / Starts only after) ----
 edges = {}  # (blocker, blocked) -> source text
-outside = {x: set() for x in ids}  # ids that block x but are not pending
 
 
 def add(blocker, blocked, src):
@@ -100,8 +99,6 @@ def add(blocker, blocked, src):
         return
     if blocker in idset and blocked in idset:
         edges.setdefault((blocker, blocked), src)
-    elif blocked in idset and blocker not in idset:
-        outside[blocked].add(blocker)
 
 
 def scan(me, text, label):
@@ -268,7 +265,6 @@ for it in items:
         "resumen": es[x]["resumen"],
         "blockedBy": sorted(a for a, b in edges if b == x),
         "blocks": sorted(b for a, b in edges if a == x),
-        "done": sorted(f"{o} ({status_of[o]})" for o in outside[x] if status_of.get(o) in EXCLUDED),
     }
 
 
